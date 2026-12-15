@@ -37,13 +37,13 @@ asks for something else, and the repository is not there.
 | Requirement | Status | Where |
 |---|---|---|
 | Method formulated, sourced, derived | ✅ | `docs/formulas/` (17 located references) |
-| Verifiable, typed, tested implementation | ✅ | clean `mypy --strict`, 89 % coverage |
+| Verifiable, typed, tested implementation | ✅ | clean `mypy --strict`; coverage 95.1 % lines, 84.8 % branches (2026-12-15; branch gate 90 % not met, `docs/plans/tech-debt.md` D4) |
 | Performance budgets met | ✅ | `benchmarks/`, `ARCHITECTURE.md` §9 |
 | **Measured daylight labels** | ❌ | closed form only — [ground truth](data/ground-truth.md) |
-| **Real corpus loaded** | ❌ | WKT loader to write (`data/loaders.py`) |
+| **Real corpus loaded** | ✅ | `data.loaders.load_msd`, `load_sd_labels`: MSD (400 dwellings, [`j7_msd_idempotence`](https://github.com/joeylukoji/archlux/blob/main/results/j7_msd_idempotence.md)) and Swiss Dwellings labels (2 000 dwellings); corpora not redistributed |
 | **Baseline: 3 public generative models** | ❌ | `MILESTONE-2.md` §8; never built: `j2_brut.csv` contained 2 hand-made plans (removed); review [`j2`](revues/j2.md) |
-| **Conformal coverage measured on a real corpus** | ❌ | `n = 18` in synthetic calibration |
-| Ablation study (tokens, window imputation, active vs random) | ⚠️ | scripts present, results at toy scale |
+| **Conformal coverage measured on a real corpus** | ⚠️ | 90.2 % at α = 0.10 on Swiss Dwellings, 426 calibration dwellings split by site, but intervals 4× the target's spread and no surrogate beats the constant baseline ([`j7_sd_labels`](https://github.com/joeylukoji/archlux/blob/main/results/j7_sd_labels.md)); under selection: 87.8 % (`results/j5_coverage_200.md`) |
+| Ablation study (tokens, window imputation, active vs random) | ⚠️ | `results/ablations.md` (270 synthetic cases) and active vs random (`j6_active.csv`, 30 paired campaigns, no significant difference); not on generated plans |
 | Comparison with the state of the art | ❌ | none |
 
 **Honest reading:** milestones 1–6 show that an *architecture* holds — two

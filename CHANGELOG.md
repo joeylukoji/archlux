@@ -8,6 +8,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Changed — tooling and debt recount (2026-12-15)
+
+- `ruff` 0.14.10 → 0.17.6 (`pyproject.toml` and the pre-commit rev, kept together). The new formatter also formats Python blocks in Markdown: 14 documentation pages reformatted, no content change (the unit comments of the `Room` example in `ARCHITECTURE.md` §6 put back on every field).
+- New ratchet `tests/test_module_size.py`: the 400-line module rule counts **code lines** (docstrings, comments and blank lines excluded), which settles the open question of `docs/plans/tech-debt.md` D1. 6 modules are over, frozen as `MAX_OVER = 6`.
+- `docs/plans/tech-debt.md` recounted on `main`: D1 by code lines (6 modules instead of 32 by raw lines), D3 18 experiment scripts over 50 lines, D4 95.1 % lines / 84.8 % branches, D5 79 mypy errors in `experiments/`.
+- `docs/release-1.0.md` / `.fr.md`: the status table no longer says "89 % coverage", "WKT loader to write" and "`n = 18`"; it gives the measured figures and their sources.
+- `docs/revues/index.md`: `resultats/` and `make resultats` replaced by `results/` and `make results`, the names since chantier E.
+
 ### Fixed — CI back to green
 
 - `scripts/neutrality.py`: the certificate's `validation.plan_fingerprint` (added on 2026-10-25) hashes the exact coordinates, which the rounding of the neutrality fingerprint cannot reach; the last bit of the LP solution differs between Linux and Windows, so the Windows job failed from that day. The key is kept, its value is masked; the reference is re-recorded (geometry fingerprint unchanged: no behaviour change).
