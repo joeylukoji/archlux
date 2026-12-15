@@ -58,8 +58,8 @@ Une pièce en L = deux rectangles + une contrainte les rendant solidaires.
 @dataclass(frozen=True)
 class RectilinearRoom:
     id: str
-    rectangles: tuple[Room, ...]          # 2 à 4
-    fusions: tuple[tuple[int, int, str], ...]   # (i, j, "partage_bord_droit")
+    rectangles: tuple[Room, ...]  # 2 à 4
+    fusions: tuple[tuple[int, int, str], ...]  # (i, j, "partage_bord_droit")
 ```
 
 **Le polytope reste linéaire** : les contraintes de fusion sont des égalités.
@@ -73,6 +73,7 @@ class RectilinearRoom:
 @given(poly=polygones_rectilineaires())
 def test_decomposition_recompose(poly):
     assert recompose(decompose(poly)).equals(poly)
+
 
 @given(plan=plans_avec_pieces_en_L())
 def test_validite_preservee(plan):
@@ -156,6 +157,7 @@ d'utilité industrielle.
 def test_export_valide(plan):
     assert to_ifc(plan, tmp, validate=True).valid
 
+
 def test_taux_de_survie_avec_wilson():
     taux, (lo, hi) = survival_rate(SORTIES_MODELES_PUBLICS)
     assert 0 <= lo <= taux <= hi <= 1
@@ -179,7 +181,7 @@ class Manifest:
     data_fingerprint: str
     split: str
     environnement: dict[str, str]
-    model: dict[str, str | int | float]     # poids, calibration_n, alpha
+    model: dict[str, str | int | float]  # poids, calibration_n, alpha
     parameters: dict
 ```
 
@@ -193,6 +195,7 @@ class Manifest:
 def test_manifeste_complet():
     m = bench.run(...).manifest
     assert m.model["poids"] and m.model["calibration_n"] > 0
+
 
 def test_evaluate_by_obligatoire():
     with pytest.raises(TypeError):
@@ -273,8 +276,17 @@ plan **réel**, jamais fictif.
 ```python
 def test_api_publique_stable():
     """Verrouille l'interface : toute suppression casse ce test."""
-    attendu = {"legalize", "Plan", "Contexte", "Certificat",
-               "Infaisable", "InvariantViole", "light", "bench", "feasibility"}
+    attendu = {
+        "legalize",
+        "Plan",
+        "Contexte",
+        "Certificat",
+        "Infaisable",
+        "InvariantViole",
+        "light",
+        "bench",
+        "feasibility",
+    }
     assert attendu <= set(archlux.__all__)
 ```
 

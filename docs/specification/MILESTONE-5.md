@@ -23,10 +23,10 @@ diagnostic dual.
 ```python
 def test_couverture_empirique():
     """Sur le jeu de TEST, jamais sur celui de calibration."""
-    bornes  = [model.borne(p) for p in JEU_TEST]
+    bornes = [model.borne(p) for p in JEU_TEST]
     verites = [ORACLE.evaluate(p, CTX) for p in JEU_TEST]  # SplitFluxOracle (forme fermée)
     couv = np.mean([v >= b.borne for v, b in zip(verites, bornes)])
-    assert 0.86 <= couv <= 0.94          # visée 0,90
+    assert 0.86 <= couv <= 0.94  # visée 0,90
 ```
 
 **La borne haute compte autant que la borne basse.** Une couverture de 0,97 quand on
@@ -58,9 +58,11 @@ calibration.
 ```python
 @dataclass(frozen=True)
 class JetonCalibration:
-    empreinte_modele: str      # sha256 des poids
+    empreinte_modele: str  # sha256 des poids
     horodatage: str
+
     def verifier(self) -> None: ...
+
 
 def geler_et_emettre(model) -> JetonCalibration:
     """Émet le jeton donnant accès au jeu de calibration.
@@ -92,18 +94,23 @@ def test_calibration_refuse_un_modele_modifie():
 ```python
 class CalibrateurConforme:
     def ajuster(self, predictions, verites, incertitudes, *, alpha=0.10) -> None:
-        scores = np.abs(verites - predictions) / incertitudes      # normalisés
+        scores = np.abs(verites - predictions) / incertitudes  # normalisés
         n = len(scores)
-        niveau = np.ceil((n + 1) * (1 - alpha)) / n                # ← correction finie
+        niveau = np.ceil((n + 1) * (1 - alpha)) / n  # ← correction finie
         self.q = float(np.quantile(scores, min(niveau, 1.0)))
         self.n, self.alpha = n, alpha
 
     def borne(self, prediction, uncertainty, sens) -> PerformanceBound:
         marge = self.q * uncertainty
         val = prediction - marge if sens == ">=" else prediction + marge
-        return PerformanceBound(borne=val, prediction=prediction, marge=marge,
-                                couverture=1 - self.alpha, sens=sens,
-                                n_calibration=self.n)
+        return PerformanceBound(
+            borne=val,
+            prediction=prediction,
+            marge=marge,
+            couverture=1 - self.alpha,
+            sens=sens,
+            n_calibration=self.n,
+        )
 ```
 
 ### Le piège de la ligne 4
@@ -125,20 +132,23 @@ correction d'échantillon fini, elle n'est pas facultative.
 
 ```python
 def test_correction_echantillon_fini():
-    c = CalibrateurConforme(); c.ajuster(P[:100], V[:100], S[:100], alpha=0.10)
-    assert c.q > np.quantile(scores[:100], 0.90)    # strictement plus large
+    c = CalibrateurConforme()
+    c.ajuster(P[:100], V[:100], S[:100], alpha=0.10)
+    assert c.q > np.quantile(scores[:100], 0.90)  # strictement plus large
+
 
 @given(alpha=st.floats(0.01, 0.30))
 def test_couverture_sur_donnees_synthetiques(alpha):
     """Sur des données i.i.d., la couverture doit tenir."""
-    c = CalibrateurConforme(); c.ajuster(*CAL_SYNTH, alpha=alpha)
-    couv = np.mean([v >= c.borne(p, s, ">=").borne
-                    for p, v, s in zip(*TEST_SYNTH)])
+    c = CalibrateurConforme()
+    c.ajuster(*CAL_SYNTH, alpha=alpha)
+    couv = np.mean([v >= c.borne(p, s, ">=").borne for p, v, s in zip(*TEST_SYNTH)])
     assert couv >= 1 - alpha - 0.03
+
 
 def test_sens_ase_inverse():
     b = CAL.borne(prediction=6.1, uncertainty=1.0, sens="<=")
-    assert b.borne > b.prediction       # ASE : borne SUPÉRIEURE
+    assert b.borne > b.prediction  # ASE : borne SUPÉRIEURE
 ```
 
 - [ ] Les 3 tests passent
@@ -150,8 +160,9 @@ def test_sens_ase_inverse():
 **Fichier :** `src/archlux/uq/fiabilite.py`
 
 ```python
-def diagramme_fiabilite(predictions, verites, incertitudes,
-                        niveaux=np.linspace(0.5, 0.99, 20)) -> Figure: ...
+def diagramme_fiabilite(
+    predictions, verites, incertitudes, niveaux=np.linspace(0.5, 0.99, 20)
+) -> Figure: ...
 def crps(predictions, verites, incertitudes) -> float: ...
 ```
 
@@ -226,8 +237,9 @@ réseau**. Personne n'a quantifié ce phénomène sur un substitut environnement
 un résultat scientifique en soi.
 
 ```python
-def mesurer_derive(optimiseur, surrogate, simulateur, plans, ctx,
-                   *, n_echantillons=50) -> RapportDerive: ...
+def mesurer_derive(
+    optimiseur, surrogate, simulateur, plans, ctx, *, n_echantillons=50
+) -> RapportDerive: ...
 ```
 
 - [ ] Prélèvement périodique parmi les plans produits par l'optimiseur
@@ -243,7 +255,9 @@ def mesurer_derive(optimiseur, surrogate, simulateur, plans, ctx,
 
 ```python
 def test_derive_bornee():
-    r = mesurer_derive(FW, RESEAU, ORACLE, PLANS, CTX)  # ORACLE = SplitFluxOracle (forme fermée, pas Radiance)
+    r = mesurer_derive(
+        FW, RESEAU, ORACLE, PLANS, CTX
+    )  # ORACLE = SplitFluxOracle (forme fermée, pas Radiance)
     assert r.derive_moyenne < SEUIL, "l'optimiseur exploite le substitut"
     assert r.tendance.pvalue > 0.05 or r.tendance.pente <= 0
 ```
@@ -263,12 +277,21 @@ si je relâchais cette contrainte d'une unité ?*
 
 ```python
 def translate_duals(duaux, origines, *, threshold=1e-6) -> tuple[PrixDual, ...]:
-    return tuple(sorted(
-        (PrixDual(contrainte=origines[i], prix=float(d),
-                  interpretation=phrase(origines[i], d),
-                  validite=intervalle_validite(i))
-         for i, d in enumerate(duaux) if abs(d) > threshold),
-        key=lambda p: -abs(p.prix)))
+    return tuple(
+        sorted(
+            (
+                PrixDual(
+                    contrainte=origines[i],
+                    prix=float(d),
+                    interpretation=phrase(origines[i], d),
+                    validite=intervalle_validite(i),
+                )
+                for i, d in enumerate(duaux)
+                if abs(d) > threshold
+            ),
+            key=lambda p: -abs(p.prix),
+        )
+    )
 ```
 
 Sortie :
@@ -296,7 +319,8 @@ non. Un diagnostic sans intervalle serait trompeur.
 ```python
 def test_le_diagnostic_est_lisible():
     d = translate_duals(DUAUX, ORIGINES)
-    assert all(len(p.interpretation) > 20 for p in d)     # pas "ligne 47"
+    assert all(len(p.interpretation) > 20 for p in d)  # pas "ligne 47"
+
 
 def test_prix_nul_pour_contrainte_non_active():
     d = translate_duals(DUAUX, ORIGINES)
@@ -347,10 +371,13 @@ def test_certificat_separe_les_natures():
     r = plan.certificate.rapport()
     assert "[EXACT]" in r and "[PREDICTION" in r
 
+
 def test_pas_de_borne_sans_calibration():
     with pytest.raises(ValueError):
-        PerformanceBound(borne=51.4, prediction=56.2, marge=4.8,
-                         couverture=0.90, sens=">=", n_calibration=0)
+        PerformanceBound(
+            borne=51.4, prediction=56.2, marge=4.8, couverture=0.90, sens=">=", n_calibration=0
+        )
+
 
 def test_non_evaluable_toujours_present():
     assert "NON EVALUABLE" in plan.certificate.rapport()

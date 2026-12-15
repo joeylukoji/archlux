@@ -81,8 +81,7 @@ schema; the API reference, glossary, specification, ADRs and reviews are English
 **NumPy** style. Every public function must have the sections marked ✱.
 
 ```python
-def legalize(plan: Plan, ctx: Context, *, objective=None,
-             budget: float | None = None) -> Plan:
+def legalize(plan: Plan, ctx: Context, *, objective=None, budget: float | None = None) -> Plan:
     """Repair a plan towards the closest valid plan.                 ✱ 1-line summary
 
     With ``objective=None``, minimizes the displacement of the walls ✱ description

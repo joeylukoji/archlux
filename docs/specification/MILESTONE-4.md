@@ -27,8 +27,8 @@ assert mae(reseau, JEU_TEST) < mae(ANALYTIQUE, JEU_TEST)
 # ORACLE = SplitFluxOracle (forme fermée, pas Radiance)
 rapport = ax.light.valider_gradient(reseau, ORACLE, echantillon(80), CTX)
 assert rapport.accord_de_signe > 0.80, (
-    "Le substitut n'indique pas la bonne direction. "
-    "NE PAS passer au jalon 5 avant correction.")
+    "Le substitut n'indique pas la bonne direction. NE PAS passer au jalon 5 avant correction."
+)
 ```
 
 **Hors périmètre** : prédiction conforme (jalon 5), apprentissage actif (jalon 6).
@@ -68,10 +68,10 @@ franchissent alors les frontières et contaminent le jeu de test.
 ```python
 class GestionDonnees:
     def for_training(self) -> Dataset:
-        return load(self._train)            # seul chemin exposé ici
+        return load(self._train)  # seul chemin exposé ici
 
     def for_calibration(self, token: JetonCalibration) -> Dataset:
-        token.verifier()                       # émis après gel du modèle
+        token.verifier()  # émis après gel du modèle
         return load(self._calib)
 ```
 
@@ -106,9 +106,11 @@ def test_aucun_identifiant_partage():
     t, c, s = charger_splits()
     assert not (set(t) & set(c)) and not (set(t) & set(s)) and not (set(c) & set(s))
 
+
 def test_aucun_doublon_franchit_une_frontiere():
     for a, b in near_duplicate_pairs(threshold=0.02):
         assert split_de(a) == split_de(b)
+
 
 def test_distributions_comparables():
     """Les trois jeux doivent avoir des statistiques proches."""
@@ -161,6 +163,7 @@ def test_simulation_deterministe():
     b = oracle.evaluate(x, orientation)
     assert a == b
 
+
 def test_simulateur_respecte_le_protocole():
     assert isinstance(SplitFluxOracle(), Surrogate)
 ```
@@ -211,6 +214,7 @@ def test_jetons_continus(plan):
     j2, _ = plan_vers_jetons(deplacer_mur(plan, 0.02), CTX)
     assert not np.allclose(j1, j2)
 
+
 @given(plan=plans_quelconques())
 def test_invariance_par_permutation(plan):
     """L'ordre des pièces dans l'ensemble ne doit pas changer la prédiction."""
@@ -250,11 +254,11 @@ class SubstitutAppris(L.LightningModule):
         self.save_hyperparameters()
         self.proj = nn.Linear(d_entree, d)
         self.enc = nn.TransformerEncoder(
-            nn.TransformerEncoderLayer(d, n_tetes, 4 * d,
-                                       batch_first=True, norm_first=True),
-            couches)
-        self.tete_valeur = nn.Linear(d, 4)      # sDA, ASE, UDI, vue
-        self.tete_ecart  = nn.Linear(d, 4)      # log σ
+            nn.TransformerEncoderLayer(d, n_tetes, 4 * d, batch_first=True, norm_first=True),
+            couches,
+        )
+        self.tete_valeur = nn.Linear(d, 4)  # sDA, ASE, UDI, vue
+        self.tete_ecart = nn.Linear(d, 4)  # log σ
 
     def forward(self, jetons, masque):
         h = self.enc(self.proj(jetons), src_key_padding_mask=masque)
@@ -263,7 +267,7 @@ class SubstitutAppris(L.LightningModule):
 
     def training_step(self, lot, _):
         mu, sigma = self(lot["jetons"], lot["masque"])
-        perte = F.smooth_l1_loss(mu, lot["cible"])            # robuste aux aberrants
+        perte = F.smooth_l1_loss(mu, lot["cible"])  # robuste aux aberrants
         perte = perte + 0.1 * nll_gaussienne(mu, sigma, lot["cible"])
         self.log("train/perte", perte, prog_bar=True)
         return perte
@@ -277,9 +281,13 @@ class SubstitutAppris(L.LightningModule):
 ```python
 L.seed_everything(17, workers=True)
 trainer = L.Trainer(
-    max_epochs=200, precision="bf16-mixed", deterministic=True,
-    callbacks=[ModelCheckpoint(monitor="val/mae_sda", mode="min"),
-               EarlyStopping(monitor="val/mae_sda", patience=20)],
+    max_epochs=200,
+    precision="bf16-mixed",
+    deterministic=True,
+    callbacks=[
+        ModelCheckpoint(monitor="val/mae_sda", mode="min"),
+        EarlyStopping(monitor="val/mae_sda", patience=20),
+    ],
     logger=CSVLogger("journaux/"),
 )
 ```
@@ -306,10 +314,12 @@ petit vaut mieux qu'un modèle plus juste en moyenne.
 def test_meilleur_que_analytique():
     assert mae(RESEAU, JEU_TEST) < mae(ANALYTIQUE, JEU_TEST)
 
+
 def test_erreur_stratifiee_par_orientation():
     """Une bonne moyenne peut cacher un mauvais comportement au nord."""
     for sector, jeu in stratifier(JEU_TEST, par_orientation=8).items():
         assert mae(RESEAU, jeu) < SEUIL_MAX, f"échec sur {sector}"
+
 
 def test_taille_raisonnable():
     assert sum(p.numel() for p in RESEAU.parameters()) < 2_000_000
@@ -333,9 +343,13 @@ Le système tournerait, convergerait, et optimiserait dans la mauvaise direction
 
 ```python
 def valider_gradient(
-    surrogate: Surrogate, simulateur: SplitFluxOracle,
-    plans: list[Plan], ctx: Context,
-    *, pas: float = 0.10, variables: list[str] | None = None,
+    surrogate: Surrogate,
+    simulateur: SplitFluxOracle,
+    plans: list[Plan],
+    ctx: Context,
+    *,
+    pas: float = 0.10,
+    variables: list[str] | None = None,
 ) -> RapportGradient:
     """Compare le gradient du substitut aux différences finies de l'oracle gelé.
 
@@ -387,7 +401,7 @@ def valider_gradient(
 def test_pas_d_evaluation_circulaire():
     """L'API de comparaison doit exiger un évaluateur explicite."""
     with pytest.raises(TypeError):
-        ax.bench.compare(plans=..., methods=[...])     # evaluate_by manquant
+        ax.bench.compare(plans=..., methods=[...])  # evaluate_by manquant
 ```
 
 ---
