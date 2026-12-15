@@ -17,9 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from archlux.bench import breakdown as bd
-from archlux.bench import repro
-from archlux.bench import room_selection as rs
+from archlux.bench import breakdown as bd, repro, room_selection as rs
 from archlux.bench.ensemble import fit_dense_ensemble
 from archlux.bench.selection import fit_affine
 from archlux.data.provenance import check_no_group_leakage, split_by_group

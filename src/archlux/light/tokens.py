@@ -15,8 +15,7 @@ from archlux._deprecation import Alias, lazy_aliases, renamed_parameters
 from archlux.errors import InvalidInput
 from archlux.light.protocol import Glazing
 from archlux.orient.circular import encode, encode_orientation
-from archlux.types import Context, Opening, Orientation, Plan, Wall
-from archlux.types import vectorize as _vectorize
+from archlux.types import Context, Opening, Orientation, Plan, Wall, vectorize as _vectorize
 
 __all__ = [
     "FIELDS_PER_ROOM",

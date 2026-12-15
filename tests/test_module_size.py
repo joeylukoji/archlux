@@ -22,10 +22,10 @@ SRC = ROOT / "src" / "archlux"
 LIMIT = 400
 """Code lines allowed per module."""
 
-MAX_OVER = 6
-"""Modules above ``LIMIT`` on 2026-12-15: ``certify/validation.py``,
+MAX_OVER = 0
+"""Six modules were above ``LIMIT`` on 2026-12-15 (``certify/validation.py``,
 ``bench/reconcile.py``, ``data/loaders.py``, ``solve/frank_wolfe.py``, ``api.py``,
-``io/json_io.py``. Lower it in the commit that splits one; never raise it."""
+``io/json_io.py``); all six were split the same day. Zero is the gate: never raise it."""
 
 
 def _is_string_statement(node: ast.stmt) -> bool:
