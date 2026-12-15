@@ -28,6 +28,9 @@ Paid off when `MAX_OVER` in `tests/test_module_size.py` is 0.
 
 ### D2. Functions over cyclomatic complexity 10 (gate: `radon cc src -n C` empty)
 
+**Paid off 2026-12-15**: the 17 functions below were split, `MAX_VIOLATIONS = 0`, and CI
+runs `make check-complexity`.
+
 17 left, frozen by the ratchet `tests/test_complexity.py` (`MAX_VIOLATIONS = 17`): lower
 the constant each time one is split.
 
