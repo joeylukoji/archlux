@@ -16,7 +16,7 @@ import ifcopenshell.validate
 
 import archlux as ax
 from archlux.data.corruption import corrupt
-from archlux.data.synthetic import MAX_SIZE, generate_corpus
+from archlux.data.synthetic import MAX_SIZE, b1_context, generate_corpus
 from archlux.export import to_ifc
 from archlux.export.wilson import wilson_interval
 from archlux.seeds import derive
@@ -28,20 +28,15 @@ with tempfile.TemporaryDirectory() as tmp, OUT.open("w", newline="", encoding="u
     writer.writerow(("plan_id", "exported", "validator_errors"))
     accepted = 0
     for plan_id, plan in sorted(generate_corpus(N, seed=17).items()):
-        cut = next(r.x + r.w for r in plan.rooms if r.id == "sw")
-        wall = ax.Wall(id="lb", a=(cut, 0.0), b=(cut, 9.0), load_bearing=True)
-        ctx = ax.Context(
-            structure=ax.Structure((wall,)),
-            orientation=ax.Orientation(0.0),
-            outline=plan.outline,
-            regulation=ax.Regulation((), 1.0),
-        )
+        ctx = b1_context(plan, min_areas=False)  # the load-bearing wall alone
         repaired = ax.legalize(
             corrupt(plan, seed=derive(17, f"ifc/{plan_id}"))[0], ctx, tiling=True
         )
         path = Path(tmp) / f"{plan_id}.ifc"
         exported = to_ifc(
-            ax.Plan(repaired.rooms, (wall,), (), plan.outline), path, validate=True
+            ax.Plan(repaired.rooms, ctx.structure.load_bearing_walls, (), plan.outline),
+            path,
+            validate=True,
         ).valid
         logger = ifcopenshell.validate.json_logger()  # type: ignore[no-untyped-call]
         if exported:

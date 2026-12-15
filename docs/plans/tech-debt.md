@@ -58,6 +58,17 @@ new ones: `j9_review.py` (699), `j7_msd_summary.py` (239), `j9_inputs.py` (207),
 `archlux.bench.generation` did for `j8_generation.py`, and check the outputs
 byte for byte against the real data (`D:/archlux-donnees`).
 
+**Synthetic half paid off 2026-12-15**: the nine synthetic scripts over the limit
+(`j7_sd_groups.py` 118 → 24 lines, `ablations.py` 88 → 16 lines, `j5_rooms.py` 83 → 21, `j4_reliability.py` 81 → 49,
+`j5_coverage.py` 66 → 23, `j3_orientation.py` 62 → 35, `j6_active.py` 55 → 35,
+`j2_validity.py` 53 → 20, `j6_ifc.py` 52 → 47) moved their code into `archlux.bench`
+(`validity`, `orientation`, `gradient_reliability`, `coverage`, `active_campaign`,
+`ablation_study`, `rooms_study`, `breakdown_study`; `data.synthetic.b1_context` gained `orientation` and
+`min_areas`). Every output is byte-identical: `scripts/results.py --check` for the
+fingerprinted ones, a run before and after for `ablations.py`, `j5_rooms.py` and `j7_sd_groups.py`.
+`tests/test_experiment_size.py` names the 10 corpus scripts still over the limit
+(`j7_*`, `j8_*`, `j9_*`) and fails on any new one. Paid off when that list is empty.
+
 ### D4. Not measured at closure
 
 - Coverage, remeasured 2026-12-15 on `main` (`10811d8`): **95.1 % lines** (gate met),

@@ -33,11 +33,18 @@ MAX_SIZE = _N_CUTS_X * _N_CUTS_Y
 """Number of distinct cuts of the grid: beyond this, the corpus would repeat."""
 
 
-def b1_context(plan: Plan, *, min_width: float = 1.0) -> Context:
+def b1_context(
+    plan: Plan,
+    *,
+    min_width: float = 1.0,
+    orientation: Orientation | None = None,
+    min_areas: bool = True,
+) -> Context:
     """The B1 context of a corpus plan: load-bearing wall on its cut, minima at 80 %.
 
-    Shared by ``experiments/j2_validity.py``, ``experiments/b1_naive.py`` and the
-    reference cases, so that the three read the same benchmark.
+    Shared by ``experiments/j2_validity.py``, ``experiments/b1_naive.py``, the
+    reference cases, the ablation study (at each case's azimuth) and the IFC export
+    review (without minimum areas), so that they all read the same benchmark.
 
     Parameters
     ----------
@@ -45,12 +52,18 @@ def b1_context(plan: Plan, *, min_width: float = 1.0) -> Context:
         A plan of :func:`generate_corpus` (it has a room ``sw``).
     min_width : float, optional
         Minimum room width in metres (default 1.0).
+    orientation : Orientation or None, optional
+        Azimuth of the context; ``None`` (default) means north, 0 degrees.
+    min_areas : bool, optional
+        Whether to impose the minimum areas (default ``True``). ``False`` keeps the
+        load-bearing wall alone, as the IFC export review does.
 
     Returns
     -------
     Context
-        A load-bearing wall at the east side of ``sw``, orientation 0, the plan's
-        outline, and a minimum area per room type of 80 % of its smallest room.
+        A load-bearing wall at the east side of ``sw``, the given orientation (north by
+        default), the plan's outline and, when ``min_areas``, a minimum area per room
+        type of 80 % of its smallest room.
 
     Examples
     --------
@@ -61,11 +74,11 @@ def b1_context(plan: Plan, *, min_width: float = 1.0) -> Context:
     """
     cut = next(r.x + r.w for r in plan.rooms if r.id == "sw")
     wall = Wall(id="lb", a=(cut, 0.0), b=(cut, 9.0), load_bearing=True)
-    kinds = sorted({r.type for r in plan.rooms})
+    kinds = sorted({r.type for r in plan.rooms}) if min_areas else []
     minima = tuple((t, 0.8 * min(r.w * r.h for r in plan.rooms if r.type == t)) for t in kinds)
     return Context(
         structure=Structure((wall,)),
-        orientation=Orientation(0.0),
+        orientation=Orientation(0.0) if orientation is None else orientation,
         outline=plan.outline,
         regulation=Regulation(minima, min_width),
     )
