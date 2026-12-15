@@ -7,8 +7,7 @@ import sys
 from pathlib import Path
 
 import archlux as ax
-from archlux.bench import repro
-from archlux.bench import selection as sel
+from archlux.bench import repro, selection as sel
 from archlux.data.synthetic import TWO_ROOM_OUTLINE, two_room_plan
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.split_flux import SplitFluxOracle

@@ -15,9 +15,7 @@ import sys
 from pathlib import Path
 
 import archlux as ax
-from archlux.bench import repro
-from archlux.bench import room_selection as rs
-from archlux.bench import selection as sel
+from archlux.bench import repro, room_selection as rs, selection as sel
 from archlux.bench.ensemble import fit_dense_ensemble
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.split_flux import SplitFluxOracle
