@@ -112,6 +112,11 @@ ignore = [
 # qui entre, une valeur JSON quelconque. Le typage reprend ses droits dès la sortie des
 # fonctions, qui rendent toutes des types du modèle.
 "src/archlux/io/json_io.py" = ["ANN401"]
+"src/archlux/io/_json_certificate.py" = ["ANN401"]  # split from json_io (tech-debt D1)
+
+[tool.ruff.lint.isort]
+# One statement per split module re-export block (tech-debt D1), not one per name.
+combine-as-imports = true
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

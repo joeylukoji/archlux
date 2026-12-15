@@ -282,7 +282,7 @@ archlux/
 ├── src/archlux/
 │   ├── __init__.py          # public interface ONLY
 │   ├── _version.py          # single source of the version
-│   ├── api.py               # legalize
+│   ├── api/                 # legalize (`_policy`, `_scope`: split helpers)
 │   ├── errors.py            # typed exceptions (`erreurs.py`: deprecated alias module)
 │   ├── tolerances.py        # registry of numerical tolerances
 │   ├── validation.py        # `validate_inputs`: InvalidInput at the door of legalize
@@ -301,7 +301,10 @@ archlux/
 │   ├── data/{loaders,corruption,splits,dedup,imputation,synthetic,generated}.py
 │   ├── export/{ifc,dxf,svg,pathologies,survival,wilson}.py
 │   ├── bench/{seeds,manifest,protocol,report,run,stats,generation,naive,failures,three_states}.py
-│   ├── io/json_io.py
+│   ├── io/json_io.py        # + `_json_certificate`; `dxf_io`, `ifc_io` readers
+│   ├── …/_*.py              # private halves of a split module (`certify/_validation_*`,
+│   │                        #   `solve/_fw_*`, `data/_msd_*`, `data/_sd_labels`,
+│   │                        #   `bench/_reconcile_*`): import from the public module
 │   └── …                    # French module names (`geom/pavage.py`, `lmo/coupes.py`,
 │                            #   `certify/preuve.py`, …): deprecated shims (ADR 0001)
 ├── tests/{unites,proprietes,references,docs}/   # + checkers.py, test_dependencies.py,

@@ -13,9 +13,8 @@ Formulas: ``docs/formulas/frank-wolfe.md``.
 
 from __future__ import annotations
 
-import warnings
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -32,6 +31,29 @@ if TYPE_CHECKING:
     from archlux.light.protocol import Glazing, Surrogate
     from archlux.lmo.solver import LPSolution
     from archlux.types import Indicator, Orientation
+from archlux.solve._fw_checks import (  # split, re-exported
+    _active_bounds as _active_bounds,
+    _check_parameters as _check_parameters,
+    _check_start as _check_start,
+    _gradient_refused as _gradient_refused,
+    _oracle_consistent as _oracle_consistent,
+    _parameters as _parameters,
+    _stalled as _stalled,
+    _worst_violation as _worst_violation,
+    budget_saturation as budget_saturation,
+)
+from archlux.solve._fw_steps import (  # split, re-exported
+    _LINE_SEARCH as _LINE_SEARCH,
+    _MIN_WEIGHT as _MIN_WEIGHT,
+    AwayStepStrategy as AwayStepStrategy,
+    StepStrategy as StepStrategy,
+    _line_search as _line_search,
+    _normalize as _normalize,
+    _resolve_strategy as _resolve_strategy,
+    _step_away as _step_away,
+    _update_weights as _update_weights,
+    _vertex_index as _vertex_index,
+)
 
 __all__ = [
     "AwayStepStrategy",
@@ -41,8 +63,6 @@ __all__ = [
     "frank_wolfe",
     "restrict_to_budget",
 ]
-
-_MIN_WEIGHT = 1e-12
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,190 +180,6 @@ def restrict_to_budget(
     return replace(poly, bounds=tuple(bounds))
 
 
-def _vertex_index(vertices: list[FloatVector], candidate: FloatVector) -> int | None:
-    """Index of an already stored vertex, up to tolerance.
-
-    Parameters
-    ----------
-    vertices
-        Stored vertices.
-    candidate
-        Vertex to look up.
-
-    Returns
-    -------
-    int or None
-        Index of the matching vertex, or ``None``.
-    """
-    for rank, vertex in enumerate(vertices):
-        if np.allclose(vertex, candidate, atol=1e-9, rtol=0.0):
-            return rank
-    return None
-
-
-def _normalize(weights: list[float]) -> None:
-    """Scale the weights so that they sum to 1, in place.
-
-    Numerically null masses are filtered **before** the call, by the caller, which alone
-    can drop the matching vertex at the same time: pruning weights here would
-    desynchronize the two lists.
-
-    Parameters
-    ----------
-    weights
-        Weights, rescaled in place.
-    """
-    total = sum(weights)
-    if total <= 0.0:
-        return
-    for rank, mass in enumerate(weights):
-        weights[rank] = mass / total
-
-
-class StepStrategy(Protocol):
-    """The direction and its maximum step, computed once per iteration.
-
-    Injectable so a new step rule (e.g. pairwise Frank-Wolfe) does not require editing
-    :func:`frank_wolfe` itself, only a new class satisfying this protocol.
-    """
-
-    def propose(
-        self,
-        gradient: FloatVector,
-        x: FloatVector,
-        fw_vertex: FloatVector,
-        vertices: list[FloatVector],
-        weights: list[float],
-    ) -> tuple[FloatVector, float, bool, int | None]:
-        """Direction, its ``gamma_max``, whether it is an away step, and the away index.
-
-        Parameters
-        ----------
-        gradient
-            Gradient of the surrogate at ``x``.
-        x
-            Current iterate.
-        fw_vertex
-            Vertex returned by the linear oracle.
-        vertices
-            Active vertices.
-        weights
-            Weight of each active vertex.
-        """
-        ...
-
-
-def _step_away(
-    gradient: FloatVector,
-    x: FloatVector,
-    fw_direction: FloatVector,
-    vertices: list[FloatVector],
-    weights: list[float],
-) -> tuple[FloatVector, float, bool, int | None]:
-    """Away-step direction (Lacoste-Julien & Jaggi 2015), or the plain one.
-
-    Away is taken when it improves on the plain Frank-Wolfe direction and the worst
-    active vertex still has mass to give up.
-
-    Parameters
-    ----------
-    gradient
-        Gradient of the surrogate at ``x``.
-    x
-        Current iterate.
-    fw_direction
-        Plain Frank-Wolfe direction.
-    vertices
-        Active vertices.
-    weights
-        Weight of each active vertex.
-
-    Returns
-    -------
-    tuple
-        ``(direction, gamma_max, away, away_index)``.
-    """
-    if len(vertices) <= 1:
-        return fw_direction, 1.0, False, None
-    scores = [float(gradient @ vertex) for vertex in vertices]
-    away_index = int(np.argmin(scores))
-    away_direction = x - vertices[away_index]
-    if (
-        float(gradient @ away_direction) > float(gradient @ fw_direction)
-        and weights[away_index] < 1.0 - _MIN_WEIGHT
-    ):
-        gamma_max = weights[away_index] / (1.0 - weights[away_index])
-        return away_direction, gamma_max, True, away_index
-    return fw_direction, 1.0, False, None
-
-
-@dataclass(frozen=True, slots=True)
-class AwayStepStrategy:
-    """The built-in strategy: away steps when ``enabled``, plain Frank-Wolfe otherwise."""
-
-    enabled: bool = True
-
-    def propose(
-        self,
-        gradient: FloatVector,
-        x: FloatVector,
-        fw_vertex: FloatVector,
-        vertices: list[FloatVector],
-        weights: list[float],
-    ) -> tuple[FloatVector, float, bool, int | None]:
-        """See :class:`StepStrategy`.
-
-        Parameters
-        ----------
-        gradient
-            Gradient of the surrogate at ``x``.
-        x
-            Current iterate.
-        fw_vertex
-            Vertex returned by the linear oracle.
-        vertices
-            Active vertices.
-        weights
-            Weight of each active vertex.
-
-        Returns
-        -------
-        tuple
-            ``(direction, gamma_max, away, away_index)``.
-        """
-        fw_direction = fw_vertex - x
-        if not self.enabled:
-            return fw_direction, 1.0, False, None
-        return _step_away(gradient, x, fw_direction, vertices, weights)
-
-
-def _resolve_strategy(strategy: StepStrategy | None, *, away_steps: bool) -> StepStrategy:
-    """The injected strategy, or the built-in one; warns if ``away_steps=False`` is lost.
-
-    Parameters
-    ----------
-    strategy
-        Injected strategy, or ``None``.
-    away_steps
-        Whether the built-in strategy takes away steps.
-
-    Returns
-    -------
-    StepStrategy
-        The strategy to use.
-    """
-    if strategy is None:
-        return AwayStepStrategy(enabled=away_steps)
-    if not away_steps:
-        warnings.warn(
-            "frank_wolfe: away_steps=False is ignored because strategy= is given; "
-            "pass AwayStepStrategy(enabled=False) instead",
-            UserWarning,
-            stacklevel=3,
-        )
-    return strategy
-
-
 def _final_diagnostics(
     surrogate: Surrogate,
     orientation: Orientation,
@@ -397,117 +233,6 @@ def _final_diagnostics(
         extra = solve(domain, -gradient, start=x, duals=True)
         return gap, (extra.duals if extra.status == "optimal" else None)
     return gap, None
-
-
-def _line_search(
-    surrogate: Surrogate,
-    orientation: Orientation,
-    x: FloatVector,
-    value: float,
-    direction: FloatVector,
-    gamma_max: float,
-    k: int,
-    *,
-    glazing: Glazing | None,
-) -> tuple[FloatVector, float, float] | None:
-    """Backtrack from ``2/(k+2)`` (halved while the surrogate would decrease).
-
-    Returns ``(candidate, new_value, gamma)``, or ``None`` if no step in 12 tries
-    improved the surrogate (``status = "line_search_failed"`` for the caller).
-
-    Parameters
-    ----------
-    surrogate
-        Objective.
-    orientation
-        Azimuth of the plan.
-    x
-        Current iterate.
-    value
-        Objective at ``x``.
-    direction
-        Step direction.
-    gamma_max
-        Largest admissible step.
-    k
-        Iteration number.
-    glazing
-        Glazing, or ``None``.
-
-    Returns
-    -------
-    tuple or None
-        ``(candidate, new_value, gamma)``, or ``None`` if no step improved.
-    """
-    gamma = min(2.0 / (k + 2), gamma_max)
-    for _ in range(12):
-        candidate = x + gamma * direction
-        new_value = float(surrogate.evaluate(candidate, orientation, glazing=glazing))
-        if new_value >= value - 1e-12:
-            return candidate, new_value, gamma
-        gamma *= 0.5
-    return None
-
-
-def _update_weights(
-    vertices: list[FloatVector],
-    weights: list[float],
-    fw_vertex: FloatVector,
-    gamma: float,
-    *,
-    away: bool,
-    away_index: int | None,
-) -> tuple[list[FloatVector], list[float]]:
-    """Move ``gamma`` of mass onto ``fw_vertex`` (or off ``away_index``).
-
-    Also drops the vertices left with near-zero weight, and renormalizes.
-
-    Parameters
-    ----------
-    vertices
-        Active vertices.
-    weights
-        Weight of each active vertex.
-    fw_vertex
-        Vertex returned by the linear oracle.
-    gamma
-        Step taken.
-    away
-        Whether the step was an away step.
-    away_index
-        Index of the away vertex, or ``None``.
-
-    Returns
-    -------
-    tuple of list
-        The kept vertices and their renormalized weights.
-    """
-    if away and away_index is not None:
-        for rank in range(len(weights)):
-            weights[rank] *= 1.0 + gamma
-        weights[away_index] -= gamma
-    else:
-        for rank in range(len(weights)):
-            weights[rank] *= 1.0 - gamma
-        existing = _vertex_index(vertices, fw_vertex)
-        if existing is None:
-            vertices.append(fw_vertex.copy())
-            weights.append(gamma)
-        else:
-            weights[existing] += gamma
-
-    kept_vertices: list[FloatVector] = []
-    kept_weights: list[float] = []
-    for vertex, mass in zip(vertices, weights, strict=True):
-        if mass > _MIN_WEIGHT:
-            kept_vertices.append(vertex)
-            kept_weights.append(mass)
-    _normalize(kept_weights)
-    return kept_vertices, kept_weights
-
-
-_LINE_SEARCH = "2/(k+2), halved at most 12 times"
-"""The step rule of :func:`_line_search`, recorded verbatim in ``Trace.parameters``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -619,230 +344,6 @@ class _Objective:
         return 0.5 * self.penalty * float(np.sum((x - self.reference) ** 2))
 
 
-def _check_parameters(
-    max_iter: int, tol: float, penalty: float, stall_window: int | None, budget: float | None
-) -> None:
-    """Refuse settings that cannot describe a run.
-
-    Parameters
-    ----------
-    max_iter
-        Iteration budget, ``>= 0``.
-    tol
-        Gap tolerance, ``>= 0``.
-    penalty
-        Displacement penalty, ``>= 0``.
-    stall_window
-        Stagnation window, ``None`` or ``>= 1``.
-    budget
-        Displacement budget, ``None`` or ``>= 0``.
-
-    Raises
-    ------
-    InvariantViolation
-        A setting out of its range.
-    """
-    problems = [
-        f"{name} = {value!r} must be >= {low}"
-        for name, value, low in (
-            ("max_iter", max_iter, 0),
-            ("tol", tol, 0),
-            ("penalty", penalty, 0),
-            ("stall_window", stall_window, 1),
-            ("budget", budget, 0),
-        )
-        if value is not None and not value >= low
-    ]
-    if problems:
-        raise InvariantViolation(tuple(problems))
-
-
-def _worst_violation(domain: Polytope, x: FloatVector) -> tuple[float, str]:
-    """The largest violation of the domain at ``x``, and the constraint that carries it.
-
-    Parameters
-    ----------
-    domain
-        Polytope.
-    x
-        Point to check.
-
-    Returns
-    -------
-    tuple of float and str
-        The violation in the unit of the row (metres here), and its label.
-    """
-    names = {column: name for name, column in domain.index.items()}
-    worst = (0.0, "")
-    if domain.A.shape[0]:
-        excess = domain.A @ x - domain.b
-        row = int(np.argmax(excess))
-        worst = max(worst, (float(excess[row]), domain.origins[row]))
-    if domain.A_eq.shape[0]:
-        residual = np.abs(domain.A_eq @ x - domain.b_eq)
-        row = int(np.argmax(residual))
-        worst = max(worst, (float(residual[row]), domain.eq_labels()[row]))
-    for column, (low, high) in enumerate(domain.bounds):
-        label = names.get(column, f"column {column}")
-        worst = max(worst, (low - float(x[column]), f"{label} lower bound"))
-        worst = max(worst, (float(x[column]) - high, f"{label} upper bound"))
-    return worst
-
-
-def _check_start(domain: Polytope, x: FloatVector) -> None:
-    """Refuse a start outside the domain: every guarantee of the run would be void.
-
-    Parameters
-    ----------
-    domain
-        Polytope of the run.
-    x
-        Start point.
-
-    Raises
-    ------
-    InvariantViolation
-        ``x`` violates a constraint by more than ``tolerances.FW_FEASIBILITY_M``.
-    """
-    if domain.contains(x, tol=FW_FEASIBILITY_M):
-        return
-    excess, label = _worst_violation(domain, x)
-    raise InvariantViolation((f"Frank-Wolfe start outside its domain: {label} by {excess:.3g}",))
-
-
-def _oracle_consistent(
-    domain: Polytope, vertex: FloatVector, gradient: FloatVector, x: FloatVector
-) -> bool:
-    """Whether an "optimal" oracle vertex is in the domain and at least as good as ``x``.
-
-    ``x`` is a point of the domain, so the true minimiser of ``<-gradient, s>`` has a
-    gap ``<gradient, s - x> >= 0``. A gap below ``-FW_FEASIBILITY_M * ||gradient||_1``
-    cannot come from LP noise: the oracle was not minimised.
-
-    Parameters
-    ----------
-    domain
-        Polytope of the run.
-    vertex
-        Vertex returned by the oracle.
-    gradient
-        Gradient the oracle was given (negated).
-    x
-        Current iterate.
-
-    Returns
-    -------
-    bool
-        ``True`` if the vertex can be used.
-    """
-    if not domain.contains(vertex, tol=FW_FEASIBILITY_M):
-        return False
-    slack = FW_FEASIBILITY_M * max(float(np.abs(gradient).sum()), 1.0)
-    return float(gradient @ (vertex - x)) >= -slack
-
-
-def _active_bounds(domain: Polytope, x: FloatVector) -> tuple[str, ...]:
-    """Constraints tight at ``x``: bounds as ``<column>:lower|upper``, rows as ``row:``.
-
-    Parameters
-    ----------
-    domain
-        Polytope of the run.
-    x
-        Returned point.
-
-    Returns
-    -------
-    tuple of str
-        Labels, bounds by column order then rows by row order.
-    """
-    names = {column: name for name, column in domain.index.items()}
-    active: list[str] = []
-    for column, (low, high) in enumerate(domain.bounds):
-        label = names.get(column, f"column {column}")
-        if float(x[column]) <= low + FW_FEASIBILITY_M:
-            active.append(f"{label}:lower")
-        if float(x[column]) >= high - FW_FEASIBILITY_M:
-            active.append(f"{label}:upper")
-    if domain.A.shape[0]:
-        slack = domain.b - domain.A @ x
-        tight = np.flatnonzero(slack <= FW_FEASIBILITY_M)
-        active.extend(f"row:{domain.origins[row]}" for row in tight)
-    return tuple(active)
-
-
-def budget_saturation(
-    x: FloatVector, center: FloatVector, radius: float, index: dict[str, int]
-) -> tuple[str, ...]:
-    """Columns of ``x`` that sit on the budget box ``||x - center||_inf <= radius``.
-
-    A column listed here was stopped by the budget, not by the geometry: the surrogate
-    would have moved it further. See ``docs/formulas/frank-wolfe.md``, "Why the budget
-    saturates".
-
-    Parameters
-    ----------
-    x
-        Point to inspect.
-    center
-        Centre of the box (the proposed plan).
-    radius
-        Budget, in metres.
-    index
-        Column index of the polytope.
-
-    Returns
-    -------
-    tuple of str
-        Column names, in column order.
-    """
-    names = sorted(index, key=index.__getitem__)
-    moved = np.abs(np.asarray(x, dtype=float) - np.asarray(center, dtype=float))
-    return tuple(names[i] for i in np.flatnonzero(moved >= radius - FW_FEASIBILITY_M))
-
-
-def _parameters(
-    *,
-    max_iter: int,
-    tol: float,
-    budget: float | None,
-    away_steps: bool,
-    strategy: StepStrategy,
-    penalty: float,
-    stall_window: int | None,
-    stall_tol: float,
-    reference_given: bool,
-) -> tuple[tuple[str, str], ...]:
-    """Every setting of the run, as sorted ``(name, text)`` pairs.
-
-    Parameters
-    ----------
-    max_iter, tol, budget, away_steps, strategy, penalty, stall_window, stall_tol
-        As :func:`frank_wolfe`.
-    reference_given
-        Whether a ``reference`` was passed (otherwise the start is the reference).
-
-    Returns
-    -------
-    tuple of (str, str)
-        Sorted by name.
-    """
-    settings = {
-        "max_iter": str(max_iter),
-        "tol": f"{tol:g}",
-        "budget": "None" if budget is None else f"{budget:g}",
-        "away_steps": str(away_steps),
-        "strategy": repr(strategy),
-        "penalty": f"{penalty:g}",
-        "stall_window": str(stall_window),
-        "stall_tol": f"{stall_tol:g}",
-        "reference": "given" if reference_given else "start",
-        "line_search": _LINE_SEARCH,
-        "feasibility_tol": f"{FW_FEASIBILITY_M:g}",
-    }
-    return tuple(sorted(settings.items()))
-
-
 @dataclass(slots=True)
 class _Run:
     """Mutable state of one Frank-Wolfe run; :func:`frank_wolfe` owns it, nobody else."""
@@ -917,28 +418,6 @@ class _Run:
         self.penalised = penalised
         surrogate = self.objective.surrogate
         self.value = float(surrogate.evaluate(candidate, self.orientation, glazing=self.glazing))
-
-
-def _stalled(gains: list[float], window: int | None, stall_tol: float) -> bool:
-    """Whether the last ``window`` steps each gained less than ``stall_tol``.
-
-    Parameters
-    ----------
-    gains
-        Objective gain of every step so far.
-    window
-        Number of steps, or ``None`` (never stalled).
-    stall_tol
-        Gain under which a step counts as stagnant.
-
-    Returns
-    -------
-    bool
-        ``True`` if the run stagnates.
-    """
-    if window is None or len(gains) < window:
-        return False
-    return all(gain < stall_tol for gain in gains[-window:])
 
 
 def _iterate(run: _Run, k: int, tol: float, strategy: StepStrategy) -> StopStatus | None:
@@ -1166,25 +645,6 @@ def frank_wolfe(
     if status != "oracle_inconsistent" and _gradient_refused(surrogate):
         status = "untrusted_gradient"
     return _result(run, status, budget=budget, parameters=parameters)
-
-
-def _gradient_refused(surrogate: Surrogate) -> bool:
-    """Whether the objective refused its last gradient (optional ``refused`` member).
-
-    ``solve`` may not import :mod:`archlux.light.trust`; a guarded objective says so
-    through this attribute instead, which ordinary surrogates do not have.
-
-    Parameters
-    ----------
-    surrogate
-        Objective of the run.
-
-    Returns
-    -------
-    bool
-        ``True`` iff ``surrogate.refused`` exists and is true.
-    """
-    return bool(getattr(surrogate, "refused", False))
 
 
 def _result(

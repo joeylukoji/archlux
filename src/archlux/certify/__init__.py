@@ -16,15 +16,17 @@ if TYPE_CHECKING:
     from archlux.certify.bound import build_bound as build_bound
     from archlux.certify.dual import translate_duals as translate_duals
     from archlux.certify.proof import verify_exactly as verify_exactly
-    from archlux.certify.repair import RoomChange as RoomChange
-    from archlux.certify.repair import render_repair as render_repair
-    from archlux.certify.repair import room_changes as room_changes
+    from archlux.certify.repair import (
+        RoomChange as RoomChange,
+        render_repair as render_repair,
+        room_changes as room_changes,
+    )
     from archlux.certify.report import render as render
-    from archlux.certify.run import RunReport as RunReport
-    from archlux.certify.run import run_repair as run_repair
-    from archlux.certify.run import tally as tally
-    from archlux.certify.validation import ValidationReport as ValidationReport
-    from archlux.certify.validation import validate_plan as validate_plan
+    from archlux.certify.run import RunReport as RunReport, run_repair as run_repair, tally as tally
+    from archlux.certify.validation import (
+        ValidationReport as ValidationReport,
+        validate_plan as validate_plan,
+    )
 
 __all__ = [
     "RoomChange",

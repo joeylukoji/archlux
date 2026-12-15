@@ -8,6 +8,18 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Changed — no module over 400 code lines (tech-debt D1 paid off)
+
+- The six modules over the limit are split, behaviour and import paths unchanged: each public module re-exports what moved (explicit `name as name`), so `from archlux.certify.validation import ConstraintSpec`, `archlux.data.loaders._grid` and every monkeypatch target (`archlux.api.verify_exactly`, `archlux.solve.frank_wolfe.solve`, …) still resolve where they did.
+  - `certify/validation.py` (799 → 374 code lines) + `_validation_model.py` (specs, results, report) + `_validation_structure.py` (wall, opening and budget checks);
+  - `bench/reconcile.py` (633 → 117) + `_reconcile_base.py`, `_reconcile_synthetic.py` (B1–B5), `_reconcile_corpus.py` (B6–B9, synthesis); `results/RECONCILIATION.md` regenerates byte for byte;
+  - `data/loaders.py` (577 → 381) + `_msd_model.py`, `_msd_geometry.py`, `_sd_labels.py`;
+  - `solve/frank_wolfe.py` (526 → 335) + `_fw_steps.py`, `_fw_checks.py` (every caller of `solve` stays in `frank_wolfe`);
+  - `api.py` becomes the package `api/` (508 → 387 in `__init__.py`) + `_policy.py`, `_scope.py`; the layer is still `api`;
+  - `io/json_io.py` (413 → 266) + `_json_certificate.py`.
+- `tests/test_module_size.py`: `MAX_OVER` 6 → 0. The new modules join the language and identifier guards.
+- `[tool.ruff.lint.isort] combine-as-imports = true`, so a re-export block is one statement; a few import blocks elsewhere are regrouped accordingly (no other change).
+
 ### Added — coverage gate met: 97.0 % lines, 90.2 % branches (tech-debt D4, coverage part)
 
 - New tests for code that had none: `load_sd_labels`, `label` and `split_by_site` (`tests/unit/test_sd_labels.py`; the Swiss Dwellings loaders ran only on the real corpus); the refusals and the horizontal-cut fallback of the rectilinear decomposition (`test_rectilinear_edges.py`); every refusal of `uq.conformal` (`test_conformal_refusals.py`); `dominant_direction`, the acquisition strategies, outline pathologies and the validator on an empty plan (`test_input_refusals.py`); `Loop` settings and `run` inputs, the calibration registry, the untrained `DenseSurrogate` and its weight files, `RunReport` parsers.

@@ -36,12 +36,12 @@ from archlux.bench.selection import (
     PolicyFactory,
     ProtocolInfo,
     Variant,
+    _cuts as cuts_of,
+    _sector as sector_of,
+    _sets as sets_of,
+    _tercile as tercile_of,
     guarantee,
 )
-from archlux.bench.selection import _cuts as cuts_of
-from archlux.bench.selection import _sector as sector_of
-from archlux.bench.selection import _sets as sets_of
-from archlux.bench.selection import _tercile as tercile_of
 from archlux.data.provenance import SampleId, split_by_group
 from archlux.errors import InvariantViolation
 from archlux.light.protocol import Glazing, PerRoomSurrogate, Surrogate
