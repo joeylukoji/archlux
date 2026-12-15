@@ -10,11 +10,12 @@ the dwelling (``plan_id``), not the corruption."""
 import csv
 import sys
 from pathlib import Path
+from typing import Any
 
 import archlux as ax
 from archlux.certify import run_repair, verify_exactly
 from archlux.data.corruption import MODES, corrupt
-from archlux.data.loaders import load_msd
+from archlux.data.loaders import MSDApartment, load_msd
 from archlux.seeds import derive
 
 MSD, N = Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 300
@@ -24,11 +25,11 @@ AFTER = ("valid_after", "max_displacement_m", "seed", "n_rooms_after", "min_side
 CHECK = ("outcome", "validator_valid", "evidence", "refused_constraints")
 
 
-def attempt(plan: ax.Plan, apartment, pavage: bool) -> tuple[object, ...]:
+def attempt(plan: ax.Plan, apartment: MSDApartment, pavage: bool) -> tuple[object, ...]:
     """One repair through ``run_repair``; the returned plan is kept for its rooms."""
     returned: list[ax.Plan] = []
 
-    def legalize(*args, **kwargs):
+    def legalize(*args: Any, **kwargs: Any) -> ax.Plan:
         out = ax.legalize(*args, **kwargs)
         returned.append(out)
         return out

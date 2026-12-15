@@ -13,6 +13,7 @@ import numpy as np
 from archlux.bench.breakdown import breakdown, to_markdown as breakdown_table, write_breakdown_rows
 from archlux.data.loaders import (
     DEFAULT_SUN_COLUMN,
+    MSDApartment,
     label,
     load_msd,
     load_sd_labels,
@@ -24,6 +25,7 @@ from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.base import DenseSurrogate
 from archlux.light.evaluation import orientation_sector
 from archlux.light.protocol import Glazing
+from archlux.types import Orientation
 from archlux.uq.conformal import ConformalCalibrator
 
 MSD = Path(sys.argv[1] if len(sys.argv) > 1 else "D:/archlux-donnees/msd/mds_V2_5.372k.csv")
@@ -51,7 +53,9 @@ train, calib, test = split_by_site(kept, seed=SEED)
 index = {id(a): k for k, a in enumerate(kept)}
 
 
-def vectors(batch: list) -> tuple[tuple, np.ndarray, tuple, tuple]:
+def vectors(
+    batch: list[MSDApartment],
+) -> tuple[tuple[np.ndarray, ...], np.ndarray, tuple[Orientation, ...], tuple[Glazing, ...]]:
     xs, targets, oris, windows = [], [], [], []
     for apartment in batch:
         poly = build_polytope(deduce_order(apartment.plan), apartment.context)
@@ -142,9 +146,9 @@ def openings_bucket(glazing: Glazing) -> str:
     return "0" if n == 0 else "1-2" if n <= 2 else "3-5" if n <= 5 else "6+"
 
 
-def dominant_type(apartment: object) -> str:
+def dominant_type(apartment: MSDApartment) -> str:
     """Type of the largest room."""
-    rooms = apartment.plan.rooms  # type: ignore[attr-defined]
+    rooms = apartment.plan.rooms
     return max(rooms, key=lambda r: r.w * r.h).type
 
 

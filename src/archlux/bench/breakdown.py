@@ -24,6 +24,9 @@ from scipy import stats as scipy_stats
 
 from archlux.errors import InvariantViolation
 
+Values = Sequence[float] | np.ndarray
+"""Per-unit numbers: a sequence of floats or a 1-D array."""
+
 __all__ = ["GroupError", "breakdown", "to_markdown", "write_breakdown_rows"]
 
 _LEVEL = 0.95
@@ -168,8 +171,8 @@ def _group(
 
 
 def breakdown(
-    prediction: Sequence[float],
-    truth: Sequence[float],
+    prediction: Values,
+    truth: Values,
     clusters: Sequence[str],
     labels: Mapping[str, Sequence[str]],
     *,
@@ -180,7 +183,7 @@ def breakdown(
 
     Parameters
     ----------
-    prediction, truth : sequence of float
+    prediction, truth : sequence of float or ndarray
         Surrogate value and reference value of each row.
     clusters : sequence of str
         Unit of independence of each row (site, source plan).
@@ -252,8 +255,8 @@ def write_breakdown_rows(
     path: Path,
     ids: Sequence[str],
     clusters: Sequence[str],
-    predictions: Mapping[str, Sequence[float]],
-    truth: Sequence[float],
+    predictions: Mapping[str, Values],
+    truth: Values,
     labels: Mapping[str, Sequence[str]],
 ) -> None:
     """Write the raw rows: id, cluster, labels, reference, one column per model.
@@ -264,9 +267,9 @@ def write_breakdown_rows(
         Output CSV.
     ids, clusters : sequence of str
         Row identifier and cluster.
-    predictions : mapping of str to sequence of float
+    predictions : mapping of str to sequence of float or ndarray
         ``model name -> prediction per row``.
-    truth : sequence of float
+    truth : sequence of float or ndarray
         Reference value per row.
     labels : mapping of str to sequence of str
         ``grouping -> label per row``.

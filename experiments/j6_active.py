@@ -29,9 +29,14 @@ def campaign(acquire: object, seed: int) -> float:
     ys = np.array([oracle.evaluate(x, o) for x, o in zip(pool[:6], pool_o[:6], strict=True)])
     net.fit(pool[:6], ys, pool_o[:6], seed=derive(seed, "init"), epochs=25, lr=0.12)
     loop = Loop(net, oracle, acquire, budget=24, batch=4, seed=seed)  # type: ignore[arg-type]
-    kwargs = {"holdout": hold, "holdout_orientations": hold_o, "calibration": calib}
     report = loop.run(
-        pool, pool_o, optimizer_reference=reference, calibration_orientations=calib_o, **kwargs
+        list(pool),
+        list(pool_o),
+        optimizer_reference=reference,
+        holdout=list(hold),
+        holdout_orientations=list(hold_o),
+        calibration=list(calib),
+        calibration_orientations=list(calib_o),
     )
     assert report.independent_calibration
     return report.final_interval_width
