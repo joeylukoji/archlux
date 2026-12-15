@@ -57,12 +57,13 @@ Traduire « la pièce A est à gauche de la pièce B » en inégalité `x_A + w_
 ```python
 @dataclass(frozen=True)
 class RelativeOrder:
-    horizontal: tuple[tuple[str, str], ...]   # (a, b) : a est à gauche de b
-    vertical:   tuple[tuple[str, str], ...]   # (a, b) : a est en dessous de b
+    horizontal: tuple[tuple[str, str], ...]  # (a, b) : a est à gauche de b
+    vertical: tuple[tuple[str, str], ...]  # (a, b) : a est en dessous de b
+
 
 def build_graph(ordre: RelativeOrder, rooms: list[str]) -> ConstraintGraph: ...
 def transitive_reduction(g: ConstraintGraph) -> ConstraintGraph: ...
-def deduce_order(plan: Plan) -> RelativeOrder: ...   # depuis un plan proposé
+def deduce_order(plan: Plan) -> RelativeOrder: ...  # depuis un plan proposé
 ```
 
 ### Tâches
@@ -82,14 +83,16 @@ Le solveur est appelé 50 fois au jalon 3 : le gain se multiplie par 50.
 
 ```python
 def test_separation_simple():
-    o = RelativeOrder(horizontal=(("A","B"),), vertical=())
-    g = build_graph(o, ["A","B"])
-    assert ("A","B") in g.horizontal.edges
+    o = RelativeOrder(horizontal=(("A", "B"),), vertical=())
+    g = build_graph(o, ["A", "B"])
+    assert ("A", "B") in g.horizontal.edges
+
 
 def test_cycle_detecte():
-    o = RelativeOrder(horizontal=(("A","B"),("B","A")), vertical=())
+    o = RelativeOrder(horizontal=(("A", "B"), ("B", "A")), vertical=())
     with pytest.raises(InconsistentOrder):
-        build_graph(o, ["A","B"])
+        build_graph(o, ["A", "B"])
+
 
 @given(ordre=ordres_valides())
 def test_toute_paire_est_separee(ordre):
@@ -97,10 +100,11 @@ def test_toute_paire_est_separee(ordre):
     for a, b in itertools.combinations(ordre.rooms, 2):
         assert g.a_separation(a, b)
 
+
 @given(ordre=ordres_valides())
 def test_reduction_preserve_la_fermeture(ordre):
     complet = build_graph(ordre, ordre.rooms)
-    reduit  = transitive_reduction(complet)
+    reduit = transitive_reduction(complet)
     assert complet.fermeture() == reduit.fermeture()
 ```
 
@@ -127,8 +131,9 @@ class Polytope:
     A_eq: sparse.csr_matrix
     b_eq: np.ndarray
     bornes: list[tuple[float, float]]
-    index: dict[str, int]          # "sejour.x" -> 12
-    origines: list[str]            # ligne i -> "separation sejour|cuisine"
+    index: dict[str, int]  # "sejour.x" -> 12
+    origines: list[str]  # ligne i -> "separation sejour|cuisine"
+
 
 def build_polytope(ordre: RelativeOrder, ctx: Context) -> Polytope: ...
 ```
@@ -164,10 +169,12 @@ def test_dimensions_coherentes(ordre, ctx):
     assert p.A.shape[0] == len(p.origines)
     assert p.A.shape[1] == len(p.index)
 
+
 @given(plan=plans_valides())
 def test_un_plan_valide_est_dans_le_polytope(plan):
     p = build_polytope(deduce_order(plan), CTX)
     assert p.contient(vectorize(plan), tol=1e-9)
+
 
 def test_origines_sont_lisibles():
     p = build_polytope(ORDRE_T3, CTX)
@@ -195,10 +202,11 @@ def solve(
     poly: Polytope,
     c: np.ndarray,
     *,
-    start: np.ndarray | None = None,     # warm start — prévoir dès maintenant
+    start: np.ndarray | None = None,  # warm start — prévoir dès maintenant
     cuts: list[Cut] | None = None,
     duaux: bool = False,
 ) -> SolutionLP: ...
+
 
 @dataclass(frozen=True)
 class SolutionLP:
@@ -227,8 +235,9 @@ class SolutionLP:
 ```python
 def test_lp_trivial():
     # une seule pièce, minimiser x → x = 0
-    sol = solve(POLY_1_PIECE, c=np.array([1.,0.,0.,0.]))
+    sol = solve(POLY_1_PIECE, c=np.array([1.0, 0.0, 0.0, 0.0]))
     assert sol.statut == "optimal" and sol.x[0] == pytest.approx(0.0)
+
 
 @given(ordre=ordres_valides(), c=vecteurs_objectifs())
 def test_solution_est_admissible(ordre, c):
@@ -237,11 +246,13 @@ def test_solution_est_admissible(ordre, c):
     if sol.statut == "optimal":
         assert p.contient(sol.x, tol=1e-7)
 
+
 def test_infaisable_produit_un_certificat():
-    p = polytope_surcontraint()          # programme > enveloppe
+    p = polytope_surcontraint()  # programme > enveloppe
     sol = solve(p, c=ZERO)
     assert sol.statut == "infaisable"
     assert sol.certificat_farkas is not None
+
 
 def test_warm_start_est_plus_rapide(benchmark):
     p = build_polytope(ORDRE_T3, CTX)
@@ -301,6 +312,7 @@ def test_la_coupe_n_exclut_aucun_point_valide(w0, h0):
     for w, h in points_avec_produit_superieur(a, n=100):
         assert c.satisfait(w, h)
 
+
 @given(ordre=ordres_valides())
 def test_surfaces_minimales_respectees(ordre):
     sol = solve(build_polytope(ordre, CTX), C_PROXIMITE)
@@ -329,6 +341,7 @@ Vérifier, **indépendamment du solveur**, que le plan de sortie est valide.
 ```python
 def verifier_exactement(plan: Plan, ctx: Context) -> GeometricProof: ...
 
+
 @dataclass(frozen=True)
 class GeometricProof:
     valid: bool
@@ -356,8 +369,10 @@ def test_detecte_un_chevauchement():
     p = plan_avec_chevauchement(0.03)
     assert verifier_exactement(p, CTX).overlap is True
 
+
 def test_detecte_un_jour():
     assert verifier_exactement(plan_avec_jour(0.5), CTX).gaps is True
+
 
 @given(plan=plans_valides())
 def test_un_plan_valide_passe(plan):
@@ -379,7 +394,7 @@ def legalize(
     plan: Plan,
     ctx: Context,
     *,
-    objective=None,            # None = proximité. Utilisé au jalon 3.
+    objective=None,  # None = proximité. Utilisé au jalon 3.
     budget: float | None = None,
 ) -> Plan: ...
 ```

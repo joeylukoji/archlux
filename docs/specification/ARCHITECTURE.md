@@ -156,6 +156,7 @@ imports the package, all its submodules and every name of its `__all__`, then re
 ```python
 def test_le_noyau_n_importe_pas_torch():  # lang-ok: real test name in tests/test_dependencies.py
     import subprocess, sys
+
     code = "import archlux, sys; assert 'torch' not in sys.modules"
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
 ```
@@ -166,26 +167,32 @@ def test_le_noyau_n_importe_pas_torch():  # lang-ok: real test name in tests/tes
 ## 6. Data model — invariants
 
 ```python
-@dataclass(frozen=True, slots=True, kw_only=True)   # Piece, Mur, Ouverture: keyword-only
+@dataclass(frozen=True, slots=True, kw_only=True)  # Piece, Mur, Ouverture: keyword-only
 class Room:
-    id: str; type: str
-    x: float; y: float; w: float; h: float      # metres
+    id: str
+    type: str
+    x: float  # metres
+    y: float  # metres
+    w: float  # metres
+    h: float  # metres
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Opening:
     id: str
-    wall_id: str            # ← relative to a wall
-    s: float               # relative abscissa ∈ [0,1]
-    relative_width: float     # ∈ ]0,1]
+    wall_id: str  # ← relative to a wall
+    s: float  # relative abscissa ∈ [0,1]
+    relative_width: float  # ∈ ]0,1]
     sill_height: float = 1.00
     head_height: float = 2.15
+
 
 @dataclass(frozen=True, slots=True)
 class Plan:
     rooms: tuple[Room, ...]
     walls: tuple[Wall, ...] = ()
     openings: tuple[Opening, ...] = ()
-    outline: tuple[tuple[float, float], ...] = ()   # empty: taken from Contexte.contour
+    outline: tuple[tuple[float, float], ...] = ()  # empty: taken from Contexte.contour
     certificate: "Certificat | None" = None
 ```
 
