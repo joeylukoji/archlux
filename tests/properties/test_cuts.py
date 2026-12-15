@@ -6,8 +6,7 @@ Source of truth: the AM-GM inequality, not the code of ``area_cut``.
 from __future__ import annotations
 
 import numpy as np
-from hypothesis import assume, given, settings
-from hypothesis import strategies as st
+from hypothesis import assume, given, settings, strategies as st
 
 from archlux.geom.polytope import build_polytope
 from archlux.lmo.cuts import area_cut, solve_with_areas

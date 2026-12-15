@@ -10,8 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from archlux.bench.breakdown import breakdown, write_breakdown_rows
-from archlux.bench.breakdown import to_markdown as breakdown_table
+from archlux.bench.breakdown import breakdown, to_markdown as breakdown_table, write_breakdown_rows
 from archlux.data.loaders import (
     DEFAULT_SUN_COLUMN,
     label,

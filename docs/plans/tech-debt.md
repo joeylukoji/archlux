@@ -24,7 +24,8 @@ lines (rationale in `tests/test_module_size.py`, which enforces it as a ratchet)
 | 508 | 1332 | `api.py` |
 | 413 | 871 | `io/json_io.py` |
 
-Paid off when `MAX_OVER` in `tests/test_module_size.py` is 0.
+Paid off when `MAX_OVER` in `tests/test_module_size.py` is 0. **Paid off 2026-12-15**: the
+six were split into private sibling modules re-exported by the public one, `MAX_OVER = 0`.
 
 ### D2. Functions over cyclomatic complexity 10 (gate: `radon cc src -n C` empty)
 

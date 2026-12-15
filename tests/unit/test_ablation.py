@@ -8,8 +8,7 @@ from pathlib import Path
 import pytest
 
 import archlux as ax
-from archlux.bench import ablation as ab
-from archlux.bench import repro
+from archlux.bench import ablation as ab, repro
 from archlux.data.synthetic import generate_corpus, two_room_vectors
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.split_flux import SplitFluxOracle

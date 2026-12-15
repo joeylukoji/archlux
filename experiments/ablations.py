@@ -7,9 +7,7 @@ import sys
 from pathlib import Path
 
 import archlux as ax
-from archlux.bench import ablation as ab
-from archlux.bench import repro
-from archlux.bench import room_selection as rs
+from archlux.bench import ablation as ab, repro, room_selection as rs
 from archlux.bench.ensemble import fit_dense_ensemble
 from archlux.data.synthetic import generate_corpus, two_room_vectors
 from archlux.light.analytic import AnalyticSurrogate

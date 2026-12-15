@@ -29,8 +29,6 @@ from archlux._deprecation import Alias, lazy_aliases
 from archlux._version import __version__
 from archlux.errors import (
     DEPRECATED_NAMES as _DEPRECATED_EXCEPTIONS,
-)
-from archlux.errors import (
     ArchluxError,
     CalibrationLocked,
     GapNeedsTiling,
@@ -44,8 +42,8 @@ from archlux.errors import (
     ModelModified,
     UnsupportedInput,
 )
-from archlux.types import DEPRECATED_NAMES as _DEPRECATED_MODEL
 from archlux.types import (
+    DEPRECATED_NAMES as _DEPRECATED_MODEL,
     Certificate,
     Context,
     GeometricProof,
@@ -114,10 +112,8 @@ if TYPE_CHECKING:
     # dynamic (``Any``) for type checkers.
     import archlux.feasibility as feasibility
     import archlux.light as light
-    from archlux.api import legalize as legalize
-    from archlux.api import legalize_trace as legalize_trace
-    from archlux.regulations import Preset as Preset
-    from archlux.regulations import preset as preset
+    from archlux.api import legalize as legalize, legalize_trace as legalize_trace
+    from archlux.regulations import Preset as Preset, preset as preset
 
 # ``legalize`` drags in numpy, scipy.sparse, shapely and ortools (about 1 s): it is
 # resolved on first use, so that ``import archlux`` stays under 0.5 s (PLAN.md 3.13).
