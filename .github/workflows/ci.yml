@@ -22,6 +22,8 @@ jobs:
         run: mypy src/ examples/
       - name: Types (guarantee benchmark)
         run: mypy --strict --explicit-package-bases benchmarks/guarantees/measure.py benchmarks/guarantees/scenarios.py
+      - name: Complexity (PLAN.md phase 4 exit gate, no function above CC 10)
+        run: make check-complexity
       - name: Couverture des docstrings
         run: interrogate -f 95 src/archlux
       - name: Doctests (DOCUMENTATION.md §6)

@@ -364,22 +364,61 @@ def _areas(
         messages.
     """
     by_id = {room.id: room for room in rooms}
-    fused: set[str] = set()
+    groups = _fused_groups(by_id, merges)
     violations: list[str] = []
+    for fused_room, _ in groups:
+        violations.extend(_fused_area(fused_room, by_id, ctx))
+    fused = {member.id for _, members in groups for member in members}
+    for room in rooms:
+        if room.id not in fused:
+            violations.extend(_room_area(room, ctx))
+    return (not violations, tuple(violations))
+
+
+def _fused_groups(
+    by_id: dict[str, Room], merges: tuple[RectilinearRoom, ...]
+) -> list[tuple[RectilinearRoom, list[Room]]]:
+    """Each fused room with the plan rooms it is made of, if it has any.
+
+    Parameters
+    ----------
+    by_id
+        Plan rooms by id.
+    merges
+        Fused rooms, decomposed into sub-rectangles.
+
+    Returns
+    -------
+    list of tuple
+        ``(fused_room, members)`` for every fused room with at least one member.
+    """
+    groups = []
     for fused_room in merges:
         members = [by_id[r.id] for r in fused_room.rectangles if r.id in by_id]
-        fused.update(member.id for member in members)
         if members:
-            violations.extend(_fused_area(fused_room, by_id, ctx))
-    for room in rooms:
-        if room.id in fused:
-            continue
-        minimum = ctx.regulation.min_area(room.type)
-        if minimum <= 0.0:
-            continue
-        if room.area + _AREA_TOLERANCE_M2 < minimum:
-            violations.append(f"area {room.id}: {_format_m2(room.area)} < {_format_m2(minimum)}")
-    return (not violations, tuple(violations))
+            groups.append((fused_room, members))
+    return groups
+
+
+def _room_area(room: Room, ctx: Context) -> tuple[str, ...]:
+    """The area violation of one room that is not fused, if any.
+
+    Parameters
+    ----------
+    room
+        Room to check.
+    ctx
+        Context providing the regulation.
+
+    Returns
+    -------
+    tuple of str
+        One message when ``w h`` is below the type's minimum, else empty.
+    """
+    minimum = ctx.regulation.min_area(room.type)
+    if minimum > 0.0 and room.area + _AREA_TOLERANCE_M2 < minimum:
+        return (f"area {room.id}: {_format_m2(room.area)} < {_format_m2(minimum)}",)
+    return ()
 
 
 def _same_wall(a: Wall, b: Wall) -> bool:
@@ -426,16 +465,17 @@ def _interiors(
     list of tuple of str and Polygon
         ``(room id, interior)`` for each room, shrunk by ``tol``.
     """
-    by_id = {room.id: room for room in plan.rooms}
-    interiors: list[tuple[str, Polygon]] = []
-    fused: set[str] = set()
-    for fused_room in merges:
-        members = [by_id[r.id] for r in fused_room.rectangles if r.id in by_id]
-        if not members:
-            continue
-        fused.update(member.id for member in members)
-        union = unary_union([_rectangle(member) for member in members])
-        interiors.append((fused_room.id, union.buffer(-tol, join_style="mitre")))
+    groups = _fused_groups({room.id: room for room in plan.rooms}, merges)
+    interiors: list[tuple[str, Polygon]] = [
+        (
+            fused_room.id,
+            unary_union([_rectangle(member) for member in members]).buffer(
+                -tol, join_style="mitre"
+            ),
+        )
+        for fused_room, members in groups
+    ]
+    fused = {member.id for _, members in groups for member in members}
     for room in plan.rooms:
         if room.id in fused or room.w <= 2 * tol or room.h <= 2 * tol:
             continue  # a degenerate room has no interior to cross

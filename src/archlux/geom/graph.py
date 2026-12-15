@@ -528,10 +528,34 @@ def _compatible_sides(choices: list[list[WallSide]]) -> list[WallSide] | None:
     if not _opposite({ws.side for ws in best}):
         return best
     for pair in _QUADRANTS:
-        picked = [next((ws for ws in options if ws.side in pair), None) for options in choices]
-        if all(ws is not None for ws in picked):
-            return [ws for ws in picked if ws is not None]
+        picked = _within(choices, pair)
+        if picked is not None:
+            return picked
     return None
+
+
+def _within(choices: list[list[WallSide]], pair: tuple[Side, Side]) -> list[WallSide] | None:
+    """Each member's cheapest side within ``pair``, or ``None`` if one has none.
+
+    Parameters
+    ----------
+    choices
+        For each member, its candidate sides, best first.
+    pair
+        The two sides allowed.
+
+    Returns
+    -------
+    list of WallSide or None
+        One side per member, all in ``pair``.
+    """
+    picked: list[WallSide] = []
+    for options in choices:
+        side = next((ws for ws in options if ws.side in pair), None)
+        if side is None:
+            return None
+        picked.append(side)
+    return picked
 
 
 def _opposite(taken: set[str]) -> bool:

@@ -49,50 +49,137 @@ def _consolidate(
         ``(lines, borders, protected)`` reindexed, with no absorbable orphan line left.
     """
     while True:
-        support: dict[int, int] = dict.fromkeys(range(len(lines)), 0)
-        for low_line, high_line in borders:
-            support[low_line] += 1
-            support[high_line] += 1
-        candidates = sorted(
-            (k for k, n in support.items() if n < min_support and k not in protected),
-            key=lambda k: (support[k], k),
-        )
-        merge: tuple[int, int] | None = None
-        for orphan in candidates:
-            neighbours = sorted(
-                (j for j in range(len(lines)) if j != orphan),
-                key=lambda j: abs(lines[j] - lines[orphan]),
-            )
-            for target in neighbours:
-                replaced = {orphan: target}
-                # The nearest neighbor may lie on the other side of the moved
-                # edge: testing equality is not enough, strict order is needed,
-                # otherwise the room comes out with its edges reversed.
-                collapses = any(
-                    replaced.get(low_line, low_line) >= replaced.get(high_line, high_line)
-                    for low_line, high_line in borders
-                )
-                if not collapses:
-                    merge = (orphan, target)
-                    break
-            if merge is not None:
-                break
+        merge = _find_merge(lines, borders, protected, min_support)
         if merge is None:
             return lines, borders, protected
-        orphan, target = merge
-        borders = [
-            (
-                target if low_line == orphan else low_line,
-                target if high_line == orphan else high_line,
-            )
-            for low_line, high_line in borders
-        ]
-        # Reindex, removing the absorbed line, protected ones included.
-        kept = [k for k in range(len(lines)) if k != orphan]
-        new = {old: rank for rank, old in enumerate(kept)}
-        lines = [lines[k] for k in kept]
-        borders = [(new[low_line], new[high_line]) for low_line, high_line in borders]
-        protected = {new[k] for k in protected if k in new}
+        lines, borders, protected = _absorb(lines, borders, protected, *merge)
+
+
+def _support(n_lines: int, borders: list[tuple[int, int]]) -> dict[int, int]:
+    """Number of room edges carried by each line.
+
+    Parameters
+    ----------
+    n_lines
+        Number of lines.
+    borders
+        One ``(low_line, high_line)`` pair per room.
+
+    Returns
+    -------
+    dict of int to int
+        Line index -> number of edges it carries.
+    """
+    support: dict[int, int] = dict.fromkeys(range(n_lines), 0)
+    for low_line, high_line in borders:
+        support[low_line] += 1
+        support[high_line] += 1
+    return support
+
+
+def _collapses(orphan: int, target: int, borders: list[tuple[int, int]]) -> bool:
+    """Whether moving ``orphan`` onto ``target`` crushes or reverses a room.
+
+    The nearest neighbor may lie on the other side of the moved edge: testing equality
+    is not enough, strict order is needed, otherwise the room comes out with its edges
+    reversed.
+
+    Parameters
+    ----------
+    orphan
+        Line to absorb.
+    target
+        Line it would be merged into.
+    borders
+        One ``(low_line, high_line)`` pair per room.
+
+    Returns
+    -------
+    bool
+        True if some room would end with ``low >= high``.
+    """
+    replaced = {orphan: target}
+    return any(
+        replaced.get(low_line, low_line) >= replaced.get(high_line, high_line)
+        for low_line, high_line in borders
+    )
+
+
+def _find_merge(
+    lines: list[float],
+    borders: list[tuple[int, int]],
+    protected: set[int],
+    min_support: int,
+) -> tuple[int, int] | None:
+    """The first absorbable ``(orphan, target)`` pair, weakest orphan first.
+
+    Parameters
+    ----------
+    lines
+        Line positions, increasing.
+    borders
+        One ``(low_line, high_line)`` pair per room.
+    protected
+        Lines never absorbed.
+    min_support
+        Below this number of carried edges, an interior line is an orphan.
+
+    Returns
+    -------
+    tuple of int or None
+        The pair to merge, or ``None`` when no orphan can be absorbed.
+    """
+    support = _support(len(lines), borders)
+    candidates = sorted(
+        (k for k, n in support.items() if n < min_support and k not in protected),
+        key=lambda k: (support[k], k),
+    )
+    for orphan in candidates:
+        neighbours = sorted(
+            (j for j in range(len(lines)) if j != orphan),
+            key=lambda j: abs(lines[j] - lines[orphan]),
+        )
+        for target in neighbours:
+            if not _collapses(orphan, target, borders):
+                return orphan, target
+    return None
+
+
+def _absorb(
+    lines: list[float],
+    borders: list[tuple[int, int]],
+    protected: set[int],
+    orphan: int,
+    target: int,
+) -> tuple[list[float], list[tuple[int, int]], set[int]]:
+    """Merge ``orphan`` into ``target`` and reindex, removing the absorbed line.
+
+    Parameters
+    ----------
+    lines
+        Line positions, increasing.
+    borders
+        One ``(low_line, high_line)`` pair per room.
+    protected
+        Lines never absorbed; reindexed too.
+    orphan
+        Line removed.
+    target
+        Line that takes its edges.
+
+    Returns
+    -------
+    tuple
+        ``(lines, borders, protected)`` reindexed.
+    """
+    kept = [k for k in range(len(lines)) if k != orphan]
+    new = {old: rank for rank, old in enumerate(kept)}
+    new[orphan] = new[target]
+    return (
+        [lines[k] for k in kept],
+        [(new[low_line], new[high_line]) for low_line, high_line in borders],
+        {new[k] for k in protected if k != orphan},
+    )
 
 
 def _coverage(
@@ -248,19 +335,46 @@ def _repair_partition(
         surplus = (inside & (grid > 1)) | (~inside & (grid > 0))
         if not missing.any() and not surplus.any():
             return incidences
-        best: tuple[int, tuple[str, int, int, int, int], int] | None = None
-        for rank, incidence in enumerate(incidences):
-            for propose, cells, extension in _touch_ups(incidence, shape):
-                targeted = missing if extension else surplus
-                zone = targeted[cells]
-                if zone.size and bool(zone.all()):
-                    gain = int(zone.size)
-                    if best is None or gain > best[2]:
-                        best = (rank, propose, gain)
+        best = _best_touch_up(incidences, shape, missing, surplus)
         if best is None:
             return None
-        rank, propose, _ = best
+        rank, propose = best
         incidences[rank] = propose
     grid = _coverage(incidences, shape)
     rest = bool((inside & (grid != 1)).any() or (~inside & (grid > 0)).any())
     return None if rest else incidences
+
+
+def _best_touch_up(
+    incidences: list[tuple[str, int, int, int, int]],
+    shape: tuple[int, int],
+    missing: np.ndarray,
+    surplus: np.ndarray,
+) -> tuple[int, tuple[str, int, int, int, int]] | None:
+    """The one-step change that fixes the most cells, first one on ties.
+
+    Parameters
+    ----------
+    incidences
+        Current incidences.
+    shape
+        Shape of the cell array.
+    missing
+        Inside cells covered by no room.
+    surplus
+        Cells covered twice, or covered outside the outline.
+
+    Returns
+    -------
+    tuple or None
+        ``(rank, new_incidence)``, or ``None`` when no change fixes only faulty cells.
+    """
+    best: tuple[int, tuple[str, int, int, int, int], int] | None = None
+    for rank, incidence in enumerate(incidences):
+        for propose, cells, extension in _touch_ups(incidence, shape):
+            zone = (missing if extension else surplus)[cells]
+            if zone.size and bool(zone.all()):
+                gain = int(zone.size)
+                if best is None or gain > best[2]:
+                    best = (rank, propose, gain)
+    return None if best is None else (best[0], best[1])

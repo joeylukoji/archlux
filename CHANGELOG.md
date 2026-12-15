@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Changed — no function above cyclomatic complexity 10 (tech-debt D2 paid off)
+
+- The last 17 functions above CC 10 are split into named helpers, behaviour unchanged: `_consolidate`, `_repair_partition` (`geom/grid_repair.py`), `validate_gradient` (`light/validation.py`, NaN sign votes kept exactly as before), `diagnose` (`geom/diagnostic.py`), `split_by_site`, `_opening_from_window`, `_stitch` (`data/loaders.py`), `measure_coverage` (`uq/reliability.py`), `_areas`, `_interiors` (`certify/proof.py`), `overlap_constraints`, `extend_merges`, `_cut_up`, `_detect_merges`, `minimum_area_shares` (`geom/rectilinear.py`), `_compatible_sides` (`geom/graph.py`), `tiling_constraints` (`geom/tiling.py`).
+- `tests/test_complexity.py`: `MAX_VIOLATIONS` 17 → 0. CI runs `make check-complexity` in the quality job.
+
 ### Changed — tooling and debt recount (2026-12-15)
 
 - `ruff` 0.14.10 → 0.17.6 (`pyproject.toml` and the pre-commit rev, kept together). The new formatter also formats Python blocks in Markdown: 14 documentation pages reformatted, no content change (the unit comments of the `Room` example in `ARCHITECTURE.md` §6 put back on every field).
