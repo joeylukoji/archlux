@@ -79,9 +79,9 @@ def rate_table() -> list[str]:
         "|---|--:|--:|--:|--:|:--:|:--:|--:|",
     ]
     groups: dict[str, list[Case]] = defaultdict(list)
-    for (_, fault, amplitude), runs in sorted(cases.items()):
+    for (_, fault, amplitude), case in sorted(cases.items()):
         for group in (f"fault {fault}", "all faults", f"amplitude {amplitude} m"):
-            groups[group].append(runs)
+            groups[group].append(case)
     for group, runs in sorted(groups.items()):
         n = len(runs)
         kept = [fallback(r) for r in runs]

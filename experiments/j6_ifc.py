@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp, OUT.open("w", newline="", encoding="u
         exported = to_ifc(
             ax.Plan(repaired.rooms, (wall,), (), plan.outline), path, validate=True
         ).valid
-        logger = ifcopenshell.validate.json_logger()
+        logger = ifcopenshell.validate.json_logger()  # type: ignore[no-untyped-call]
         if exported:
             ifcopenshell.validate.validate(ifcopenshell.open(str(path)), logger, express_rules=True)
         accepted += exported and not logger.statements

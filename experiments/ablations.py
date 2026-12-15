@@ -37,8 +37,9 @@ cases = ab.make_cases(plans, context, seed=SEED, n_inits=INITS)
 configs = ab.configurations(
     model, reference, q_hat, budgets=(0.5, 1.0, 2.0, 3.0), gradient_free=True
 )
-kwargs = {"legalize_trace": ax.legalize_trace, "model": model, "reference": reference}
-rows = ab.run_ablations(cases, configs, **kwargs)
+rows = ab.run_ablations(
+    cases, configs, legalize_trace=ax.legalize_trace, model=model, reference=reference
+)
 ab.write_ablation_rows(OUT / "ablations_raw.csv", rows)
 
 # Non-constant sigma_hat: a bootstrap ensemble of K DenseSurrogate, trained on POOL
@@ -58,8 +59,9 @@ ens_configs = {
         "objective": Daylight(ensemble, q_hat=q_ens, pessimistic=False),
     },
 }
-ens_kwargs = {**kwargs, "model": ensemble}
-ens_rows = ab.run_ablations(cases, ens_configs, **ens_kwargs)
+ens_rows = ab.run_ablations(
+    cases, ens_configs, legalize_trace=ax.legalize_trace, model=ensemble, reference=reference
+)
 ab.write_ablation_rows(OUT / "ablations_ensemble_raw.csv", ens_rows)
 
 head = f"# Ablations\n\n{len(plans)} source plans x {INITS} initialisations, seed {SEED}, "
@@ -71,7 +73,13 @@ ens += "of the members. Surrogate gains are the ensemble's, paired against `repa
 ens += "rows: `ablations_ensemble_raw.csv`.\n\n"
 body = ab.summarize_ablations(rows, seed=SEED) + ens + ab.summarize_ablations(ens_rows, seed=SEED)
 (OUT / "ablations.md").write_text(head + body, encoding="utf-8")
-params = {"n_plans": N, "n_inits": INITS, "amplitude_m": 0.25, "q_hat": q_hat, "alpha": 0.10}
+params: dict[str, object] = {
+    "n_plans": N,
+    "n_inits": INITS,
+    "amplitude_m": 0.25,
+    "q_hat": q_hat,
+    "alpha": 0.10,
+}
 params |= {"budgets_m": (0.5, 1.0, 2.0, 3.0), "configs": list(configs)}
 params |= {"ensemble_k": K, "ensemble_pool": POOL, "ensemble_calibration": CAL, "q_ensemble": q_ens}
 outputs = [OUT / "ablations_raw.csv", OUT / "ablations_ensemble_raw.csv", OUT / "ablations.md"]

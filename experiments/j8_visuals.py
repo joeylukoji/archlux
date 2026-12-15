@@ -26,6 +26,8 @@ from archlux.certify.proof import verify_exactly
 from archlux.data.generated import generated_plan, generated_scale
 from archlux.errors import GridNotRecoverable
 from archlux.export.svg import compare, render
+from archlux.geom.diagnostic import Diagnostic
+from archlux.types import GeometricProof
 
 PLANS = Path(sys.argv[1] if len(sys.argv) > 1 else "D:/archlux-donnees/j8_plans.jsonl")
 LABEL = sys.argv[2] if len(sys.argv) > 2 else "etoile"
@@ -39,7 +41,21 @@ def _folder(status: str) -> str:
     return status.replace(" ", "-")
 
 
-def _sheet(plan_id: str, plan, diag, proof, fixed, status: str, scale: float) -> str:
+def _geometry(plan: ax.Plan) -> GeometricProof:
+    """Geometric proof of a plan returned by ``legalize``, which always certifies it."""
+    assert plan.certificate is not None
+    return plan.certificate.geometry
+
+
+def _sheet(
+    plan_id: str,
+    plan: ax.Plan,
+    diag: Diagnostic,
+    proof: GeometricProof,
+    fixed: ax.Plan | None,
+    status: str,
+    scale: float,
+) -> str:
     """Metrics of a plan, before and after, in Markdown."""
     rows = [
         f"# {plan_id}",
@@ -76,7 +92,7 @@ def _sheet(plan_id: str, plan, diag, proof, fixed, status: str, scale: float) ->
             "with a Farkas certificate.",
         ]
     else:
-        geo = fixed.certificate.geometry
+        geo = _geometry(fixed)
         rows += [
             "| quantity | value |",
             "|---|--:|",
@@ -103,7 +119,7 @@ def main() -> None:
         fixed, status = None, "repaired"
         try:
             fixed = ax.legalize(plan, context, tiling=True, repair_budget=BUDGET)
-            if not fixed.certificate.geometry.valid:
+            if not _geometry(fixed).valid:
                 status = "corrected but invalid"
         except ax.Infeasible:
             status = "proven infeasible"
@@ -135,8 +151,7 @@ def main() -> None:
                 outline=context.outline,
                 titles=(
                     f"before — {before}",
-                    f"after — {status}, displacement "
-                    f"{fixed.certificate.geometry.max_displacement:.2f} m",
+                    f"after — {status}, displacement {_geometry(fixed).max_displacement:.2f} m",
                 ),
             )
         name = plan_json["id"]

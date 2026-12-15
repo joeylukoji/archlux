@@ -13,25 +13,27 @@ from pathlib import Path
 import numpy as np
 
 import archlux as ax
+from archlux.arrays import FloatVector
 from archlux.light.base import DenseSurrogate
 from archlux.light.evaluation import EvaluationCase, compare_before_after
 from archlux.light.ood import fit_envelope
 from archlux.light.reference import ClosedFormReference
 from archlux.light.split_flux import SplitFluxOracle
 from archlux.light.tokens import plan_to_vector
-from archlux.light.trust import gradient_reliability, step_gain_audit
+from archlux.light.trust import StepAudit, gradient_reliability, step_gain_audit
 
+Pair = tuple[str, FloatVector, FloatVector, ax.Orientation, None]
 SEED, OUT = 17, Path(sys.argv[1] if len(sys.argv) > 1 else "results")
 ORACLE, rng = SplitFluxOracle(), np.random.default_rng(SEED)
 OUTLINE = ((0.0, 0.0), (12.0, 0.0), (12.0, 4.5), (0.0, 4.5))
 
 
-def draw(n):
+def draw(n: int) -> tuple[list[np.ndarray], list[ax.Orientation]]:
     xs = [np.array([0.0, 0.0, c, 4.5, c, 0.0, 12.0 - c, 4.5]) for c in rng.uniform(4, 8, n)]
     return xs, [ax.Orientation(float(d)) for d in rng.uniform(0.0, 360.0, n)]
 
 
-def optimize(k, x, deg):
+def optimize(k: int, x: np.ndarray, deg: float) -> tuple[Pair, tuple[StepAudit, ...]]:
     """L1 plan, Frank-Wolfe plan and step audit of one held-out plan at a sector azimuth."""
     rooms = tuple(ax.Room(id=f"r{i}", type="bedroom", x=x[4 * i], y=0.0, w=x[4 * i + 2], h=4.5)
                   for i in (0, 1))  # fmt: skip
@@ -39,6 +41,7 @@ def optimize(k, x, deg):
     ctx = ax.Context(structure=ax.Structure(()), orientation=ori, outline=OUTLINE,
                      regulation=ax.Regulation((), 1.0))  # fmt: skip
     out, trace = ax.legalize_trace(plan, ctx, objective=NET)
+    assert trace is not None  # an objective always yields a trace
     steps = step_gain_audit(NET, ORACLE, [it.x for it in trace.iterations], ori)
     before = plan_to_vector(ax.legalize(plan, ctx))
     return (f"t{k}", before, plan_to_vector(out), ori, None), steps
@@ -72,7 +75,7 @@ with (OUT / "j4_before_after.csv").open("w", newline="", encoding="utf-8") as ha
     w.writerow(("id", "azimuth", "predicted_gain_pct", "reference_gain_pct", "gap_pct",
                 "displacement_l1_m", "status", "ood"))  # fmt: skip
     rows = compare_before_after(NET, ClosedFormReference(ORACLE), pairs)
-    for p, r in zip(pairs, rows, strict=True):
-        w.writerow((r.id, p[3].deg, f"{r.predicted_gain_pct:.4f}", f"{r.reference_gain_pct:.4f}",
-                    f"{r.gap_pct:.4f}", f"{r.displacement_l1:.4f}", r.status,
+    for p, b in zip(pairs, rows, strict=True):
+        w.writerow((b.id, p[3].deg, f"{b.predicted_gain_pct:.4f}", f"{b.reference_gain_pct:.4f}",
+                    f"{b.gap_pct:.4f}", f"{b.displacement_l1:.4f}", b.status,
                     envelope.check(p[2], p[3]).uncertain))  # fmt: skip
