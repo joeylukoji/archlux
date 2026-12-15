@@ -40,9 +40,14 @@ from importlib import resources
 import jsonschema
 
 schema = json.loads(resources.files("archlux.io").joinpath("plan-v2.schema.json").read_text())
-plan = {"schema": "2", "outline": [[0, 0], [4, 0], [4, 3], [0, 3]],
-        "rooms": [{"id": "a", "type": "living_room", "x": 0, "y": 0, "w": 4, "h": 3}],
-        "walls": [], "openings": [], "certificate": None}
+plan = {
+    "schema": "2",
+    "outline": [[0, 0], [4, 0], [4, 3], [0, 3]],
+    "rooms": [{"id": "a", "type": "living_room", "x": 0, "y": 0, "w": 4, "h": 3}],
+    "walls": [],
+    "openings": [],
+    "certificate": None,
+}
 jsonschema.validate(plan, schema)
 ```
 

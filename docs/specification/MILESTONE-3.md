@@ -35,14 +35,16 @@ def test_tous_les_iteres_sont_valides(plan):
     r = ax.legalize(plan, CTX, objective=ANALYTIQUE, trace=True)
     assert all(POLY.contient(x) for x in r.trace.iteres)
 
+
 @given(plan=plans_quelconques())
 def test_objectif_monotone(plan):
     r = ax.legalize(plan, CTX, objective=ANALYTIQUE, trace=True)
     assert est_croissante(r.trace.objectif, tol=1e-9)
 
+
 @given(theta=st.floats(0, 360))
 def test_orientation_circulaire(theta):
-    a = ax.legalize(PLAN, ctx_avec(theta),       objective=ANALYTIQUE)
+    a = ax.legalize(PLAN, ctx_avec(theta), objective=ANALYTIQUE)
     b = ax.legalize(PLAN, ctx_avec(theta + 360), objective=ANALYTIQUE)
     assert np.allclose(a.vecteur(), b.vecteur(), atol=1e-6)
 ```
@@ -99,12 +101,14 @@ def test_moyenne_circulaire_franchit_zero():
     """Le piège classique : la moyenne de 350 et 10 vaut 0, pas 180."""
     assert moyenne_circulaire([350, 10]) == pytest.approx(0.0, abs=0.1)
 
+
 @given(deg=st.floats(0, 360))
 def test_encode_periodique(deg):
     assert np.allclose(encode(deg), encode(deg + 360), atol=1e-9)
 
+
 def test_rayleigh_detecte_concentration():
-    _, p = test_rayleigh([10, 12, 11, 9, 13])      # tous au nord
+    _, p = test_rayleigh([10, 12, 11, 9, 13])  # tous au nord
     assert p < 0.01
 ```
 
@@ -130,8 +134,8 @@ class Surrogate(Protocol):
 
 @dataclass(frozen=True)
 class Indicateurs:
-    sda: float          # autonomie lumineuse, ↑ mieux
-    ase: float          # éblouissement, ↓ mieux
+    sda: float  # autonomie lumineuse, ↑ mieux
+    ase: float  # éblouissement, ↓ mieux
     udi: float
     vue: float
 
@@ -169,7 +173,7 @@ class SubstitutAnalytique:
     faire mieux), repli (si le gradient appris est inexploitable, jalon 4).
     """
 
-    FACTEUR_PROFONDEUR = 2.5      # règle usuelle : profondeur utile ≈ 2,5 × linteau
+    FACTEUR_PROFONDEUR = 2.5  # règle usuelle : profondeur utile ≈ 2,5 × linteau
 
     def evaluate(self, plan, ctx):
         total = 0.0
@@ -213,16 +217,19 @@ def test_plus_de_baie_donne_plus_de_lumiere():
     p2 = plan_avec_baie(relative_width=0.60)
     assert SUB.evaluate(p2, CTX).sda > SUB.evaluate(p1, CTX).sda
 
+
 def test_piece_profonde_sature():
     """Au-delà de 2,5 × linteau, agrandir la pièce n'ajoute pas de lumière."""
     p1 = plan_profondeur(5.0)
     p2 = plan_profondeur(9.0)
     assert SUB.evaluate(p2, CTX).sda <= SUB.evaluate(p1, CTX).sda + 1e-9
 
+
 def test_orientation_change_le_resultat():
     nord = SUB.evaluate(PLAN, ctx_avec(0)).sda
-    sud  = SUB.evaluate(PLAN, ctx_avec(180)).sda
+    sud = SUB.evaluate(PLAN, ctx_avec(180)).sda
     assert abs(nord - sud) > 0.05
+
 
 def test_gradient_coherent_avec_differences_finies():
     g = SUB.gradient(PLAN, CTX)
@@ -274,11 +281,12 @@ def frank_wolfe(
     trace: bool = False,
 ) -> ResultatFW: ...
 
+
 @dataclass(frozen=True)
 class ResultatFW:
     x: np.ndarray
     value: float
-    ecart_dualite: float        # MAJORE l'écart à l'optimum — garantie
+    ecart_dualite: float  # MAJORE l'écart à l'optimum — garantie
     iterations: int
     valide_partout: bool
     trace: Trace | None = None
@@ -310,10 +318,12 @@ def test_monotonie(plan):
     r = frank_wolfe(POLY, OBJ, x0_valide(plan), trace=True)
     assert est_croissante(r.trace.objectif, tol=1e-9)
 
+
 @given(plan=plans_quelconques())
 def test_dualite_decroit(plan):
     r = frank_wolfe(POLY, OBJ, x0_valide(plan), trace=True)
     assert r.trace.ecarts[-1] <= r.trace.ecarts[0] + 1e-9
+
 
 def test_dualite_majore_l_ecart_reel():
     """Sur un petit cas résoluble exactement."""
@@ -321,10 +331,12 @@ def test_dualite_majore_l_ecart_reel():
     opt = resoudre_exactement(POLY_PETIT, OBJ)
     assert opt - r.value <= r.ecart_dualite + 1e-6
 
+
 def test_ecartement_converge_plus_vite():
-    a = frank_wolfe(POLY, OBJ, X0, pas="standard",   tol_dualite=1e-5)
+    a = frank_wolfe(POLY, OBJ, X0, pas="standard", tol_dualite=1e-5)
     b = frank_wolfe(POLY, OBJ, X0, pas="ecartement", tol_dualite=1e-5)
     assert b.iterations < a.iterations
+
 
 def test_warm_start_utilise(monkeypatch):
     """Vérifier qu'on ne repart pas de zéro à chaque tour."""

@@ -106,9 +106,7 @@ optimizer, whose coverage is then not guaranteed.
 from archlux.light.objective import Daylight
 
 objective = Daylight(model, q_chapeau=cal.q)  # pessimiste=True by default
-q = ax.legalize(
-    plan, ctx, objective=objective, calibration=cal.snapshot(), budget=0.5, tiling=True
-)
+q = ax.legalize(plan, ctx, objective=objective, calibration=cal.snapshot(), budget=0.5, tiling=True)
 assert q.certificate is not None and q.certificate.performance is not None
 assert q.certificate.performance.regime == "selected"
 print(q.certificate.report())
@@ -151,9 +149,7 @@ detected:
 strong_drift = check_drift(3.0 * production_scores, cal.snapshot(), seed=17)
 assert not strong_drift.echangeable
 assert (
-    build_bound(
-        prediction, cal.snapshot(), strong_drift, uncertainty=sigma, regime="exchangeable"
-    )
+    build_bound(prediction, cal.snapshot(), strong_drift, uncertainty=sigma, regime="exchangeable")
     is None
 )
 ```

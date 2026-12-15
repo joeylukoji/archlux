@@ -80,7 +80,9 @@ with_walls = ax.Plan.from_dxf("flat.dxf", load_bearing_layer="LOAD_BEARING")
 with_walls.to_ifc("flat.ifc")
 again = ax.Plan.from_ifc("flat.ifc")
 assert again.rooms == with_walls.rooms
-print([(wall.id, wall.load_bearing) for wall in ax.Structure.from_ifc("flat.ifc").load_bearing_walls])
+print(
+    [(wall.id, wall.load_bearing) for wall in ax.Structure.from_ifc("flat.ifc").load_bearing_walls]
+)
 ```
 
 ```text

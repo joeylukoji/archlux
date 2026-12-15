@@ -11,34 +11,20 @@ phase 5 could start. Measured on 2026-10-07, branch `phase4-block16-experiments`
 
 ### D1. Modules over 400 lines (gate: none)
 
-19 modules, against 12 at the start of phase 4 (`wc -l`, recounted 2026-10-10 after
-the PR #36 review fixes). Part of the growth is the numpydoc
-`Parameters`/`Returns` sections added in block 17, which count as lines.
+**Decided 2026-12-15: the rule counts code lines**, not docstrings, comments or blank
+lines (rationale in `tests/test_module_size.py`, which enforces it as a ratchet). Raw
+`wc -l` counted 32 modules over 400 lines; by code lines, 6 remain:
 
-| Lines | Module |
-|--:|---|
-| 1226 | `data/loaders.py` |
-| 1086 | `api.py` |
-| 986 | `certify/proof.py` |
-| 919 | `lmo/cuts.py` |
-| 886 | `geom/rectilinear.py` |
-| 785 | `geom/graph.py` |
-| 778 | `io/json_io.py` |
-| 742 | `active/loop.py` |
-| 729 | `types.py` |
-| 695 | `geom/polytope.py` |
-| 692 | `lmo/solver.py` |
-| 676 | `solve/frank_wolfe.py` |
-| 666 | `export/ifc.py` |
-| 597 | `bench/generation.py` |
-| 573 | `light/base.py` |
-| 480 | `uq/conformal.py` |
-| 455 | `orient/circular.py` |
-| 434 | `export/svg.py` |
-| 410 | `errors.py` |
+| Code lines | Raw lines | Module |
+|--:|--:|---|
+| 799 | 1471 | `certify/validation.py` |
+| 633 | 1077 | `bench/reconcile.py` |
+| 577 | 1228 | `data/loaders.py` |
+| 526 | 1255 | `solve/frank_wolfe.py` |
+| 508 | 1332 | `api.py` |
+| 413 | 871 | `io/json_io.py` |
 
-Open question first: does the 400-line rule count docstrings? Measure without them before
-splitting anything.
+Paid off when `MAX_OVER` in `tests/test_module_size.py` is 0.
 
 ### D2. Functions over cyclomatic complexity 10 (gate: `radon cc src -n C` empty)
 
@@ -58,14 +44,20 @@ the constant each time one is split.
 
 ### D3. Experiment scripts over 50 lines (`ARCHITECTURE.md` §11)
 
-`j8_visuals.py` (170), `j9_orientation.py` (161), `j7_sd_labels.py` (139),
-`j7_sd_per_room.py` (134), `j3_orientation.py` (54), `j5_coverage.py` (54),
-`j6_ifc.py` (52), `j2_validity.py` (51). Move their report code into the library, as
+Recounted 2026-12-15 (`wc -l`): 18 scripts, up from 8, since the audit benches added
+new ones: `j9_review.py` (699), `j7_msd_summary.py` (239), `j9_inputs.py` (207),
+`j7_sd_labels.py` (185), `j8_visuals.py` (171), `j9_orientation.py` (168),
+`j8_summary.py` (166), `j7_sd_per_room.py` (134), `j7_sd_groups.py` (118),
+`j5_rooms.py` (85), `ablations.py` (82), `j4_reliability.py` (78),
+`j7_msd_repair.py` (76), `j7_msd_idempotence.py` (68), `j5_coverage.py` (57),
+`j3_orientation.py` (54), `j2_validity.py` (53), `j6_ifc.py` (52). Move their report code into the library, as
 `archlux.bench.generation` did for `j8_generation.py`, and check the outputs
 byte for byte against the real data (`D:/archlux-donnees`).
 
 ### D4. Not measured at closure
 
+- Coverage, remeasured 2026-12-15 on `main` (`10811d8`): **95.1 % lines** (gate met),
+  **84.8 % branches** (gate unmet), 93.0 % combined.
 - Coverage: gate ≥ 95 % lines and ≥ 90 % branches. Branch coverage was already
   measured, but only as the combined figure (`CHANGELOG.md`: "total branch coverage
   90.57 %", lines and branches together). Measured 2026-10-10 on this branch
@@ -78,4 +70,4 @@ byte for byte against the real data (`D:/archlux-donnees`).
 ### D5. mypy on `experiments/`
 
 `mypy src` is clean; `mypy src experiments` reports 29 errors in 10 files (all
-pre-existing in the scripts).
+pre-existing in the scripts). Recounted 2026-12-15: 79 errors in 17 files.
