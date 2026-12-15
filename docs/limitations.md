@@ -204,8 +204,7 @@ advice** nor an administrative certificate of compliance.
 
 > A plan produced by this system is a proposal, never a project document.
 
-API **not frozen**: development version `0.10.0.dev0`, 1.0.0 is postponed to the end of phase 5 of `PLAN.md`; checklist outside the code:
-[release 1.0](release-1.0.md).
+API **not frozen**: development version `0.10.0.dev0`, 1.0.0 is postponed to the end of phase 5 of `PLAN.md`.
 
 **See also:** [The two guarantees](concepts/two-guarantees.md),
 [Contributing](contributing.md).

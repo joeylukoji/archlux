@@ -29,17 +29,9 @@ site/
 # Temporary experiment outputs
 results/_tmp_*/
 
-# Local agent session state
+# Local coding-agent state and third-party skills (never committed)
 session_memory.json
-
-# Third-party agent skills: reinstalled from skills-lock.json, not redistributed
-.claude/skills/
-.cursor/skills/
-.agents/skills/
-.claude/settings.local.json
-
-# Git worktrees of parallel agents
-/.claude/worktrees/
-
-# graphify's generated knowledge graph (regenerate locally: graphify update src/archlux)
+.claude/
+.cursor/
+.agents/
 graphify-out/

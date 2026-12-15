@@ -3,7 +3,7 @@
 An L room is decomposed into sub-rectangles tied by fusion equalities
 (:mod:`archlux.geom.rectilinear`). The equalities only glue one edge line: without
 constraints on the orthogonal axis the sub-rectangles slide along it, and the L turns
-into a T, a Z, or two detached pieces (AUDIT.md §5.2).
+into a T, a Z, or two detached pieces.
 """
 
 from __future__ import annotations

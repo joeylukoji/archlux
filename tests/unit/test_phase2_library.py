@@ -1,4 +1,4 @@
-"""Library functions that replaced code of the experiment scripts (AUDIT.md M12, phase 2)."""
+"""Library functions that replaced code of the experiment scripts (phase 2)."""
 
 from __future__ import annotations
 

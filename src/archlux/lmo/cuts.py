@@ -774,7 +774,7 @@ def _solve_with_area_cuts(
         if solution.status != "optimal":
             if domain is not poly:
                 # Tightened bounds are not an outer approximation: an infeasible verdict
-                # on them says nothing about the original problem (AUDIT.md §5.2). Solve
+                # on them says nothing about the original problem. Solve
                 # the original domain, so that an infeasibility certificate, if any, is
                 # about the real system; a feasible answer goes on to the exact proof.
                 return solve(poly, c, start=current, cuts=cuts or None, duals=duals)
@@ -817,8 +817,8 @@ def inner_area_constraints(
 
     Tangent cuts (:func:`area_cut`) are an *outer* approximation: their vertices
     can lie below the hyperbola, so a convex combination of a valid point and such a
-    vertex can break the minimum area. That is how Frank-Wolfe went below ``min_area``
-    (AUDIT.md §3 n°6). This function does the opposite: every point it keeps satisfies
+    vertex can break the minimum area. That is how Frank-Wolfe went below ``min_area``.
+    This function does the opposite: every point it keeps satisfies
     the minimum area, and so does every convex combination of such points.
 
     For each room with ``a > 0`` and start dimensions ``(w0, h0)``, take the nodes

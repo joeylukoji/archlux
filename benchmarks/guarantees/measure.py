@@ -105,13 +105,13 @@ def _as_is(s: Scenario) -> Plan:
 
 
 def _one_fault(s: Scenario) -> Plan:
-    """AUDIT.md J7 regime: one room off by up to 25 cm, the grid still exists."""
+    """J7 regime: one room off by up to 25 cm, the grid still exists."""
     corrupted, _ = corrupt(s.plan, seed=zlib.crc32(s.name.encode()), amplitude=0.25)
     return corrupted
 
 
 def _noisy(s: Scenario) -> Plan:
-    """AUDIT.md J8 regime: every coordinate moved, no shared grid line survives."""
+    """J8 regime: every coordinate moved, no shared grid line survives."""
     # crc32, not hash(): str hashes change between processes (PYTHONHASHSEED).
     return perturb(s.plan, seed=zlib.crc32(s.name.encode()))
 

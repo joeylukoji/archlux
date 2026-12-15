@@ -1,4 +1,4 @@
-"""SVG rendering (export.svg had no test at all, AUDIT.md Q-M7)."""
+"""SVG rendering (export.svg had no test at all)."""
 
 from __future__ import annotations
 

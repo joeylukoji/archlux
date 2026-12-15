@@ -1,4 +1,4 @@
-"""AUDIT 2.2: the six B9 plans in three states (generated, classic legalization,
+"""The six B9 plans in three states (generated, classic legalization,
 archlux optimization) x 8 azimuths, measured by one independent reference. Radiance
 when its binaries are on PATH (``reference`` column = physical); otherwise the frozen
 split-flux closed form, labelled ``closed_form``: no physical claim. Openings: one

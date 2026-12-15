@@ -95,7 +95,7 @@ Tangent cuts are an **outer** approximation of \(K = \{(w, h) : wh \ge a\}\): th
 classic legalization uses them, then checks the result exactly. Frank-Wolfe cannot:
 its iterates are convex combinations of a valid start and LP vertices, and a vertex of
 an outer approximation may lie below the hyperbola, so the mix can break the minimum
-area. That is what happened until 0.10 (AUDIT.md §3 n°6).
+area. That is what happened until 0.10.
 
 Frank-Wolfe therefore works on an **inner** approximation
 (`lmo.cuts.inner_area_constraints`). Around the start \((w_0, h_0)\), take nodes
@@ -138,7 +138,7 @@ A single corner \(w \ge w_0, h \ge h_0\) would have been sound too, but it freez
 shape of a room whose area is tight; the chords let it trade width for height.
 
 Since Frank-Wolfe no longer needs tangent cuts, its LP calls keep the warm start
-(the cuts used to disable it, AUDIT.md Q-C2).
+(the cuts used to disable it).
 
 ## After the optimization: the original constraint
 

@@ -2,7 +2,7 @@
 
 Before this batch the proof compared each load-bearing wall with itself (walls are not
 decision variables), so a room could cross one while the certificate read
-"structure preserved: yes" (AUDIT.md §3 n°1).
+"structure preserved: yes".
 """
 
 from __future__ import annotations
@@ -189,7 +189,7 @@ def test_legalize_moves_a_crossing_room_back_behind_the_wall() -> None:
 
 
 def test_the_audit_grid_keeps_its_load_bearing_wall_in_performance_mode() -> None:
-    """AUDIT.md §5.3, measured: on a 5 x 3 grid with a load-bearing wall at x = 6,
+    """Measured: on a 5 x 3 grid with a load-bearing wall at x = 6,
     Frank-Wolfe used to place partitions at 3.796 and 11.204 and certify it."""
     outline = ((0.0, 0.0), (15.0, 0.0), (15.0, 9.0), (0.0, 9.0))
     wall = Wall(id="x6", a=(6.0, 0.0), b=(6.0, 9.0), load_bearing=True)

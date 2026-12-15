@@ -2,8 +2,8 @@
 
 ``isinstance(x, Substitut)`` only checks method *names* (``runtime_checkable``), so
 ``Daylight`` passed it while rejecting the ``baies`` keyword that Frank-Wolfe always
-sends: ``legalize(objective=Daylight(...))`` crashed with ``TypeError`` (AUDIT.md §3
-n°3). This test compares signatures, which ``isinstance`` never does.
+sends: ``legalize(objective=Daylight(...))`` crashed with ``TypeError``.
+This test compares signatures, which ``isinstance`` never does.
 """
 
 from __future__ import annotations

@@ -2,7 +2,7 @@
 
 Milestone 6 review. A campaign draws its pool, independent calibration set, hold-out
 set and optimizer reference from named sub-seeds of its own seed (no stream shared
-between campaigns, AUDIT.md Q-M5), starts a :class:`~archlux.light.base.DenseSurrogate`
+between campaigns), starts a :class:`~archlux.light.base.DenseSurrogate`
 from the same six labelled plans whatever the strategy, then spends a fixed budget of
 simulations. Its measure is the final conformal interval width: narrower is better.
 """

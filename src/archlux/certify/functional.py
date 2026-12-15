@@ -1,4 +1,4 @@
-"""Functional checks, kept apart from the geometric certificate (AUDIT section 3).
+"""Functional checks, kept apart from the geometric certificate.
 
 A certified-valid plan has no overlap, no gap and its minimum areas: that is geometry,
 not a usable dwelling. This module answers a few functional questions the model can

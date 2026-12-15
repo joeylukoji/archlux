@@ -2,7 +2,7 @@
 
 It recomputes every guarantee from room coordinates only and never calls ``certify``:
 re-checking the proof with itself is precisely the blind spot that let a tautological
-load-bearing check through (AUDIT.md §3 n°1).
+load-bearing check through.
 
 Scope: rectangular rooms inside the axis-aligned rectangle spanned by the outline, and
 axis-aligned load-bearing walls. Anything else is refused loudly, never misread.

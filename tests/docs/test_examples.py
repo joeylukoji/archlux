@@ -51,7 +51,6 @@ TRANSLATED = (
     *_english(sorted((DOCS / "concepts").glob("*.md"))),
     *_english(sorted((DOCS / "formulas").glob("*.md"))),
     *_english(sorted((DOCS / "data").glob("*.md"))),
-    DOCS / "release-1.0.md",
     DOCS / "limitations.md",
     DOCS / "contributing.md",
     DOCS / "reference" / "schema-json.md",

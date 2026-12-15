@@ -404,7 +404,7 @@ def realistic_scenarios(draw: st.DrawFn) -> tuple[Plan, Context]:
     """Valid plan plus a context that actually constrains it (PLAN.md, task 0.8).
 
     Every other strategy uses ``min_areas=()`` and no load-bearing wall, which is how the
-    critical defects of AUDIT.md §3 went unnoticed. Here:
+    early critical defects went unnoticed. Here:
 
     - one load-bearing wall lies on a real partition of the plan (a room edge that is
       not on the outline), so the input respects it;

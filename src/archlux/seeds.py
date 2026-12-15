@@ -1,4 +1,4 @@
-"""Named sub-seeds derived from one run seed (PLAN.md phase 2, AUDIT.md Q-M5).
+"""Named sub-seeds derived from one run seed (PLAN.md phase 2).
 
 Two components that draw from ``seed`` and ``seed + 1`` share a random stream across
 runs: the campaign of seed 17 at cycle 1 replays the campaign of seed 18 at cycle 0.

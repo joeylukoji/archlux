@@ -161,7 +161,7 @@ def two_room_vectors(
 ) -> tuple[tuple[np.ndarray, ...], tuple[Orientation, ...]]:
     """Draw ``n`` decision vectors of two rooms side by side, with an azimuth each.
 
-    The toy family of milestones 4 to 6 (AUDIT.md M12): rooms ``[0, c] x [0, 4.5]`` and
+    The toy family of milestones 4 to 6: rooms ``[0, c] x [0, 4.5]`` and
     ``[c, 12] x [0, 4.5]``, the cut ``c`` uniform in ``[4, 8]`` m, the azimuth uniform in
     ``[0, 360)``. One degree of freedom: a surrogate that fits it has learned a curve,
     not daylight (``docs/data/ground-truth.md``).

@@ -763,7 +763,7 @@ Regime = Literal["exchangeable", "selected", "policy_calibrated"]
 - ``"selected"``: the plan was chosen by the optimizer to maximize the prediction.
   Exchangeability is broken twice, by distribution shift and by the winner's curse (the
   argmax goes where the surrogate overestimates), so the nominal coverage is **not**
-  guaranteed until the chosen plan is re-evaluated by the oracle (AUDIT.md §5.3).
+  guaranteed until the chosen plan is re-evaluated by the oracle.
 - ``"policy_calibrated"``: the plan was chosen by the optimizer, but the calibration
   scores were computed on the outputs of **that same frozen policy** (same surrogate,
   same settings), run on input plans exchangeable with this one. The nominal coverage

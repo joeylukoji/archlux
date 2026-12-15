@@ -79,7 +79,7 @@ part. The test is geometric and holds for oblique walls. A wall declared in the 
 structure (same end points, order irrelevant). Columns are not checked.
 
 *Before 0.10 this predicate only compared each wall with itself (walls are not decision
-variables), so it was always true (AUDIT.md §3 n°1).*
+variables), so it was always true.*
 
 ### Displacement
 

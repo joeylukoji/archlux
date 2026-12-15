@@ -1,6 +1,6 @@
 """Break the B8 repair rates down by failure class, conditioning and program size.
 
-AUDIT 2.3: the 740 generated plans are not summarized by one percentage. Each raw row
+The 740 generated plans are not summarized by one percentage. Each raw row
 of ``j8_{etoile,plausible,divers}_raw.csv`` (tiling, repair budget 16) is mapped to the
 user outcomes of :mod:`archlux.certify.outcome`; a repaired plan whose largest move
 exceeds ``strong`` of its side counts as a strong deformation.

@@ -39,5 +39,5 @@ results-corpus:
 # itself always exits 0, so the failure comes from grep finding a violation line.
 check-complexity:
 	@out="$$($(PYTHON) -m radon cc src -n C)"; \
-	if [ -n "$$out" ]; then echo "$$out"; echo "functions above CC 10 (see docs/plans/phase-4-design-patterns.md)"; exit 1; fi
+	if [ -n "$$out" ]; then echo "$$out"; echo "functions above CC 10 (split them into named helpers)"; exit 1; fi
 	@echo "radon: no function above CC 10"

@@ -2,7 +2,7 @@
 
 Frank-Wolfe mixed a valid start with vertices of an *outer* approximation of
 ``{w h >= a}`` (tangent cuts), so its iterates could fall below a minimum area
-(AUDIT.md §3 n°6; benchmark: 167 of 200 refusals in performance mode). An *inner*
+(benchmark: 167 of 200 refusals in performance mode). An *inner*
 approximation, written as linear rows, keeps every point of the domain, hence every
 convex combination, above the minimum area.
 """

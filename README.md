@@ -41,6 +41,7 @@ J8).
 - [Limitations](#limitations)
 - [Documentation](#documentation)
 - [Citing](#citing)
+- [About](#about)
 
 ---
 
@@ -601,8 +602,7 @@ Not implemented yet:
 | `bench.compare` with intervals | It returns bare means; use `bench.report` for tables |
 | English public API and report | In progress (ADR 0001, track E) |
 
-The development plan is [`PLAN.md`](PLAN.md); the audit it answers is
-[`AUDIT.md`](AUDIT.md) (both in French).
+The development plan is [`PLAN.md`](PLAN.md) (in French).
 
 ---
 
@@ -694,6 +694,7 @@ never import `torch`. A public function without a docstring is not finished.
 @software{archlux,
   title   = {archlux: geometric legalization of generated floor plans
              with conformally bounded daylight surrogates},
+  author  = {joeylukoji and BlissFundi},
   year    = {2026},
   url     = {https://github.com/joeylukoji/archlux},
   version = {0.10.0.dev0}
@@ -703,6 +704,23 @@ never import `torch`. A public function without a docstring is not finished.
 Cite a tagged version, never "the repository": a certificate must stay traceable to an
 exact version of the library and of its calibration. See also
 [`CITATION.cff`](CITATION.cff). No version has been released yet.
+
+---
+
+## About
+
+archlux is an open-source Python library that repairs floor plans produced by
+generative models. It moves the rooms of an almost-valid plan as little as possible until
+the plan is geometrically valid (no overlap, no gap, minimum areas, load-bearing walls
+kept), proves that validity exactly, and keeps the plan's daylight under a bound with a
+stated coverage rate. Geometry is proved; daylight is bounded, never confused with a
+proof.
+
+- **Author:** [joeylukoji](https://github.com/joeylukoji)
+- **Co-author:** [BlissFundi](https://github.com/BlissFundi)
+- **Licence:** Apache 2.0
+- **Topics:** floor plans, generative design, constraint solving, Frank-Wolfe, exact
+  certificates, conformal prediction, daylight, BIM
 
 ---
 

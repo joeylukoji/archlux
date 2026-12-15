@@ -28,8 +28,8 @@ g_k=\langle\nabla f(x_k),s_k-x_k\rangle
 borne \(f^\star-f(x_k)\) **lorsque \(f\) est concave**.
 
 **Ce que l'écart signifie ici.** Aucun des substituts livrés n'est concave : le substitut
-analytique est le produit d'un terme bilinéaire et d'une exponentielle convexe (AUDIT.md
-§5.1). Pour un \(f\) non concave, l'écart n'est qu'une mesure de **stationnarité** au
+analytique est le produit d'un terme bilinéaire et d'une exponentielle convexe.
+Pour un \(f\) non concave, l'écart n'est qu'une mesure de **stationnarité** au
 premier ordre (il s'annule aux points stationnaires, Lacoste-Julien 2016), jamais une
 borne sur \(f^\star - f(x)\). Le code rapporte donc :
 

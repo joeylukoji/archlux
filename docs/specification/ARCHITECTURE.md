@@ -1,6 +1,6 @@
 # ARCHITECTURE — archlux
 
-> Context for coding agents (Cursor, Claude Code, etc.).
+> Context for contributors and coding agents.
 > **Read this file before any change.** The rules below are binding.
 
 ---
@@ -322,8 +322,8 @@ archlux/
 
 **Rule:** a script in `experiments/` longer than 50 lines signals a function
 missing from the library. Every synthetic script complies (2026-12-15); the 10 corpus
-scripts that can only be checked against their data do not yet: known debt
-(`docs/plans/tech-debt.md` D3), named in `KNOWN_OVER` of `tests/test_experiment_size.py`,
+scripts that can only be checked against their data do not yet: known debt,
+named in `KNOWN_OVER` of `tests/test_experiment_size.py`,
 a ratchet that fails on any new script over the limit. A script imports only public
 names: those of `archlux.__all__` and the `__all__` of a documented module (`archlux.data.synthetic`,
 `archlux.certify`, `archlux.uq.reliability`...), never a name starting with `_`, and

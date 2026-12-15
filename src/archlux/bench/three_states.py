@@ -1,4 +1,4 @@
-"""B9 cases in three states, and their CSV rows (AUDIT 2.2, ``experiments/b9_three_states.py``).
+"""B9 cases in three states, and their CSV rows (``experiments/b9_three_states.py``).
 
 Builds, for each generated plan and azimuth, the initial plan, the classic legalization
 (tiling, repair budget 16) and the archlux optimization (surrogate objective, 3 m budget

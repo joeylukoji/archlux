@@ -1,7 +1,7 @@
 """``Plan.to_dxf`` / ``to_ifc`` / ``to_svg`` accept ``str`` and ``Path`` (PLAN.md 3.11).
 
 Before, ``to_dxf(plan, "a.dxf")`` failed with ``'str' object has no attribute
-'write_text'`` (AUDIT.md §8, step 6), and the exports were free functions in a package
+'write_text'``, and the exports were free functions in a package
 the public API did not expose.
 """
 

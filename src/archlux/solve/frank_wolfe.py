@@ -75,7 +75,7 @@ class FrankWolfeResult:
         Frank-Wolfe gap ``<grad f(x), s - x>`` **at the returned x**, ``inf`` if no LP
         succeeded. It is a first-order **stationarity** measure. It bounds the distance
         to the optimum only for a concave surrogate, and none of the shipped surrogates
-        is concave (AUDIT.md §5.1): never read it as an optimality certificate.
+        is concave: never read it as an optimality certificate.
     status : StopStatus
         Why the run stopped (see :data:`archlux.solve.trace.StopStatus`).
     iterations : int

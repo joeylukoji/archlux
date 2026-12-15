@@ -2,7 +2,7 @@
 
 The output of ``legalize`` is checked by the **independent** checker of ``tests/checkers.py``, never
 by ``certify``: re-checking the proof with itself is precisely the blind spot that let a
-tautological load-bearing check through (AUDIT.md §3 n°1).
+tautological load-bearing check through.
 
 Since PLAN.md batch 1.3 no known failure is left here. A future one must be a strict
 xfail naming the exception it expects, so that an unrelated breakage cannot hide behind

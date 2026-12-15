@@ -1,6 +1,6 @@
 """Three states of a plan, evaluated by the surrogate and by an independent reference.
 
-AUDIT 2.2: a gain announced by the surrogate is a gain of the model until an
+A gain announced by the surrogate is a gain of the model until an
 independent engine sees it. Every plan is therefore kept in three states, the
 **initial** (generated) plan, the plan after **classic** legalization (L1, no daylight
 objective) and the plan after archlux **optimization**, and the three are measured by the

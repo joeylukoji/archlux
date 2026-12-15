@@ -39,7 +39,7 @@ archlux/
 ├── pyproject.toml               # core without torch; torch in the [appris] extra
 ├── mkdocs.yml                   # fixed nav: the docs have a structure, not a heap
 ├── README.md · CHANGELOG.md
-├── AGENTS.md · CLAUDE.md        # agent routing — stay at the root (discovery)
+├── AGENTS.md                    # skills used to develop the project
 ├── .github/workflows/ci.yml     # 3 jobs: quality · tests · budgets
 │
 ├── docs/specification/          # the binding documents, published with the site
@@ -413,7 +413,7 @@ start explicit for measurements.
 **Context.** `MILESTONE-2.md` §3 asked for `A_eq` rows tying rooms to load-bearing walls.
 They were never written; the proof then compared each wall with itself — walls are not
 decision variables — so `structure_kept` was always true, and rooms crossed
-load-bearing walls under a valid certificate (AUDIT.md §3 n°1; 35 of 200 benchmark cases
+load-bearing walls under a valid certificate (35 of 200 benchmark cases
 in performance mode).
 
 **Decision.**
