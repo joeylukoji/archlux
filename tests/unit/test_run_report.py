@@ -202,3 +202,31 @@ class TestSerializationAndTally:
             "infeasible": 0,
             "computation_failure": 0,
         }
+
+
+# --- small parsers (branch coverage, PLAN.md phase 4 gate) --------------------------
+
+
+def test_unpack_refuses_anything_but_a_plan_or_a_plan_trace_pair() -> None:
+    from archlux.certify.run import _unpack
+
+    assert _unpack(NOISY) == (NOISY, None)
+    assert _unpack((NOISY, "trace")) == (NOISY, "trace")
+    with pytest.raises(InvariantViolation, match="legalize returned str"):
+        _unpack("plan")
+
+
+def test_ood_flag_must_be_a_bool_or_null() -> None:
+    from archlux.certify.run import _bool_or_none
+
+    assert _bool_or_none(None) is None
+    assert _bool_or_none(True) is True
+    with pytest.raises(InvalidInput, match="expected a bool"):
+        _bool_or_none("yes")
+
+
+def test_a_report_without_prediction_has_no_uncertainty() -> None:
+    report = run_repair(NOISY, CTX, legalize=archlux.legalize, plan_id="p9", clock=_Clock())
+    assert report.predicted is None and report.uncertainty is None
+    again = RunReport.from_json(report.to_json())
+    assert again.predicted is None

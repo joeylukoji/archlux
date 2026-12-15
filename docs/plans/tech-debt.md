@@ -60,7 +60,11 @@ byte for byte against the real data (`D:/archlux-donnees`).
 ### D4. Not measured at closure
 
 - Coverage, remeasured 2026-12-15 on `main` (`10811d8`): **95.1 % lines** (gate met),
-  **84.8 % branches** (gate unmet), 93.0 % combined.
+  **84.8 % branches** (gate unmet), 93.0 % combined. **Paid off the same day**: tests for
+  the untested Swiss Dwellings loaders, the decomposition refusals and horizontal cuts,
+  the conformal, acquisition, registry, surrogate and run-report refusals bring it to
+  **97.0 % lines, 90.2 % branches**; `fail_under = 95.5` (combined) and
+  `scripts/check_coverage.py` (each gate on its own) run in CI.
 - Coverage: gate ≥ 95 % lines and ≥ 90 % branches. Branch coverage was already
   measured, but only as the combined figure (`CHANGELOG.md`: "total branch coverage
   90.57 %", lines and branches together). Measured 2026-10-10 on this branch

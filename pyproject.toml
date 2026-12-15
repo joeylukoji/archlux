@@ -149,7 +149,8 @@ source = ["src/archlux"]
 branch = true
 
 [tool.coverage.report]
-# Ratchet, single source of the threshold (CI reads it): never regress below the measured level. Raised at each PLAN.md phase
-# gate until 95 % (phase 4).
+# Ratchet, single source of the combined threshold (CI reads it): never regress below the
+# measured level. Phase-4 gate met on 2026-12-15 (lines 97.0 %, branches 90.2 %, combined
+# 95.6 %); lines and branches are also checked one by one by scripts/check_coverage.py.
 precision = 1
-fail_under = 92.5
+fail_under = 95.5

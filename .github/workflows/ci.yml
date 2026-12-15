@@ -46,6 +46,8 @@ jobs:
       - name: Tests
         # --cov-branch is redundant: [tool.coverage.run] branch = true in pyproject is authoritative.
         run: pytest --cov=archlux --cov-branch --cov-report=term-missing
+      - name: Coverage gate, lines >= 95 % and branches >= 90 % (PLAN.md phase 4)
+        run: python scripts/check_coverage.py
 
   budgets:
     runs-on: ubuntu-latest

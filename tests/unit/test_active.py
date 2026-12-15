@@ -369,3 +369,58 @@ def test_a_fit_with_the_old_epochs_keyword_is_retrained_with_a_warning() -> None
         )
     assert calls
     assert {w.filename for w in caught} == {__file__}
+
+
+# --- refusals (branch coverage, PLAN.md phase 4 gate) -------------------------------
+
+
+def _loop(**kwargs: object) -> Loop:
+    options: dict[str, object] = {"budget": 4, "batch": 2, "seed": 0}
+    options.update(kwargs)
+    return Loop(
+        surrogate=_LocalModel(),
+        simulator=_RegionOracle(),
+        acquire=RandomStrategy(),
+        **options,  # type: ignore[arg-type]
+    )
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"budget": 0}, "budget must be"),
+        ({"batch": 0}, "batch must be"),
+        ({"alpha": 1.0}, "alpha out of"),
+        ({"calibration_share": 1.0}, "part_calibration out of"),
+    ],
+)
+def test_loop_refuses_bad_settings(kwargs: dict[str, object], message: str) -> None:
+    with pytest.raises(InvariantViolation, match=message):
+        _loop(**kwargs)
+
+
+def _pool(n: int) -> list[np.ndarray]:
+    return [np.array([float(k), 0.0]) for k in range(n)]
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [
+        ({"orientations": [0.0]}, "distinct lengths"),
+        ({"proposals": _pool(1), "orientations": [0.0]}, "pool smaller than the batch"),
+        ({"optimizer_reference": []}, "reference_optimiseur is empty"),
+        ({"holdout": _pool(2), "holdout_orientations": [0.0]}, "holdout and orientations"),
+        ({"holdout": [], "holdout_orientations": []}, "holdout is empty"),
+        ({"calibration": _pool(2), "calibration_orientations": None}, "calibration and"),
+        ({"calibration": _pool(2), "calibration_orientations": [0.0, 0.0]}, "calibration n=2"),
+    ],
+)
+def test_run_refuses_inconsistent_inputs(call: dict[str, object], message: str) -> None:
+    arguments: dict[str, object] = {
+        "proposals": _pool(6),
+        "orientations": [0.0] * 6,
+        "optimizer_reference": _pool(2),
+    }
+    arguments.update(call)
+    with pytest.raises(InvariantViolation, match=message):
+        _loop().run(**arguments)  # type: ignore[arg-type]
