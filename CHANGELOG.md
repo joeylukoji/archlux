@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — coverage gate met: 97.0 % lines, 90.2 % branches (tech-debt D4, coverage part)
+
+- New tests for code that had none: `load_sd_labels`, `label` and `split_by_site` (`tests/unit/test_sd_labels.py`; the Swiss Dwellings loaders ran only on the real corpus); the refusals and the horizontal-cut fallback of the rectilinear decomposition (`test_rectilinear_edges.py`); every refusal of `uq.conformal` (`test_conformal_refusals.py`); `dominant_direction`, the acquisition strategies, outline pathologies and the validator on an empty plan (`test_input_refusals.py`); `Loop` settings and `run` inputs, the calibration registry, the untrained `DenseSurrogate` and its weight files, `RunReport` parsers.
+- `fail_under` 92.5 → 95.5 (combined). New `scripts/check_coverage.py`, run in CI after the tests: lines ≥ 95 % and branches ≥ 90 %, each on its own, since the combined figure can hide a branch shortfall.
+
 ### Changed — no function above cyclomatic complexity 10 (tech-debt D2 paid off)
 
 - The last 17 functions above CC 10 are split into named helpers, behaviour unchanged: `_consolidate`, `_repair_partition` (`geom/grid_repair.py`), `validate_gradient` (`light/validation.py`, NaN sign votes kept exactly as before), `diagnose` (`geom/diagnostic.py`), `split_by_site`, `_opening_from_window`, `_stitch` (`data/loaders.py`), `measure_coverage` (`uq/reliability.py`), `_areas`, `_interiors` (`certify/proof.py`), `overlap_constraints`, `extend_merges`, `_cut_up`, `_detect_merges`, `minimum_area_shares` (`geom/rectilinear.py`), `_compatible_sides` (`geom/graph.py`), `tiling_constraints` (`geom/tiling.py`).
