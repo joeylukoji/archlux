@@ -61,8 +61,9 @@ def b1_context(
     Returns
     -------
     Context
-        A load-bearing wall at the east side of ``sw``, orientation 0, the plan's
-        outline, and a minimum area per room type of 80 % of its smallest room.
+        A load-bearing wall at the east side of ``sw``, the given orientation (north by
+        default), the plan's outline and, when ``min_areas``, a minimum area per room
+        type of 80 % of its smallest room.
 
     Examples
     --------

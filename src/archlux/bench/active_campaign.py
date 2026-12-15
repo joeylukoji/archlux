@@ -14,6 +14,7 @@ import numpy as np
 from archlux.active import Loop
 from archlux.active.selection import AcquisitionStrategy
 from archlux.data.synthetic import two_room_vectors
+from archlux.errors import InvariantViolation
 from archlux.light.base import DenseSurrogate
 from archlux.light.protocol import Surrogate
 from archlux.seeds import derive
@@ -60,5 +61,6 @@ def campaign_width(acquire: AcquisitionStrategy, oracle: Surrogate, seed: int) -
         calibration=list(calib),
         calibration_orientations=list(calib_o),
     )
-    assert report.independent_calibration
+    if not report.independent_calibration:  # a protocol check, kept under python -O
+        raise InvariantViolation(("the calibration set is not independent",))
     return report.final_interval_width
