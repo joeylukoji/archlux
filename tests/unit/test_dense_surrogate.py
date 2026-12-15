@@ -153,3 +153,55 @@ def test_freeze_and_issue_uses_the_explicit_fingerprint(tmp_path: Path) -> None:
     dense.fit(xs, ys, oris, seed=7, epochs=8, lr=0.12)
     token = freeze_and_issue(dense, timestamp="2026-09-29T00:00:00Z")
     assert token.weights_fingerprint == dense.weights_fingerprint
+
+
+# --- untrained model and file refusals (branch coverage, PLAN.md phase 4 gate) -------
+
+
+def test_an_untrained_model_has_no_parameters_and_falls_back_on_its_base() -> None:
+    dense = DenseSurrogate()
+    xs, _, oris = _dataset(seed=1, n=1)
+    assert dense.n_parameters() == 0
+    feat = np.arange(3.0)
+    assert dense._normalize(feat) is feat
+    assert np.isfinite(dense.evaluate(xs[0], oris[0]))
+    with pytest.raises(InvariantViolation, match="untrained"):
+        dense._forward(feat)
+    with pytest.raises(InvariantViolation, match="saving an untrained model"):
+        dense.save(Path("never.npz"))
+
+
+def test_fit_refuses_misaligned_data() -> None:
+    xs, ys, oris = _dataset(seed=2, n=4)
+    with pytest.raises(InvariantViolation, match="same length"):
+        DenseSurrogate().fit(xs, ys[:3], oris, seed=2, epochs=1, lr=0.1)
+
+
+def test_fit_on_a_constant_analytic_base_keeps_a_zero_scale() -> None:
+    xs, ys, oris = _dataset(seed=4, n=6)
+    same_x = tuple(xs[0] for _ in xs)
+    same_o = tuple(oris[0] for _ in oris)
+    dense = DenseSurrogate()
+    dense.fit(same_x, ys, same_o, seed=4, epochs=1, lr=0.1)
+    assert dense.base_scale == 0.0
+
+
+def test_save_adds_the_suffix_and_load_refuses_an_unknown_indicator(tmp_path: Path) -> None:
+    xs, ys, oris = _dataset(seed=6, n=12)
+    dense = DenseSurrogate()
+    dense.fit(xs, ys, oris, seed=6, epochs=2, lr=0.1)
+    dense.save(tmp_path / "weights")
+    saved = tmp_path / "weights.npz"
+    assert saved.is_file()
+    with np.load(saved) as archive:
+        content = {key: archive[key] for key in archive.files}
+    content["indicateur"] = np.array("lux")
+    forged = tmp_path / "forged.npz"
+    np.savez(forged, **content)
+    with pytest.raises(InvariantViolation, match="unknown indicator in the weights"):
+        DenseSurrogate.load(forged)
+    del content["echelle_base"]
+    content["indicateur"] = np.array(dense.target_indicator)
+    legacy = tmp_path / "legacy.npz"
+    np.savez(legacy, **content)
+    assert DenseSurrogate.load(legacy).base_scale == DenseSurrogate().base_scale
