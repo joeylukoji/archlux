@@ -8,6 +8,19 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Changed — every synthetic experiment script under 50 lines (tech-debt D3, synthetic half)
+
+- The nine synthetic scripts over the `ARCHITECTURE.md` §11 limit move their code into `archlux.bench`, outputs byte-identical (`scripts/results.py --check`; a run before and after for `ablations.py`, `j5_rooms.py` and `j7_sd_groups.py`):
+  - `bench.validity` (`validity_rows`, `repair_check`) for `j2_validity.py`;
+  - `bench.orientation` (`quad_plan`, `orientation_sweep`, `harmonic_summary`) for `j3_orientation.py`;
+  - `bench.gradient_reliability` for `j4_reliability.py`;
+  - `bench.coverage` (`coverage_rows`, `prediction_columns`, `selected_vectors`) for `j5_coverage.py`;
+  - `bench.active_campaign.campaign_width` for `j6_active.py`;
+  - `bench.ablation_study.run_ablation_study` and `bench.rooms_study.run_rooms_study` for `ablations.py` and `j5_rooms.py`;
+  - `bench.breakdown_study.run_closed_form_breakdown` for `j7_sd_groups.py` (the B7 breakdown against the closed form).
+- `data.synthetic.b1_context` takes `orientation` and `min_areas` keywords (defaults unchanged), which replace two copies of it in `ablations.py` and `j6_ifc.py`.
+- New ratchet `tests/test_experiment_size.py`: it names the 10 corpus scripts still over the limit (`j7_*`, `j8_*`, `j9_*`, which must be checked against data not in this repository) and fails on any new one.
+
 ### Changed — `mypy` covers the experiment scripts (tech-debt D5 paid off)
 
 - The 79 `mypy` errors of `experiments/` (17 scripts) are fixed with type-only changes: annotations, `MSDApartment`/`Surrogate`/`GradientReport` in place of `object`, explicit keyword arguments in place of untyped `**kwargs` dicts, renamed loop variables that were reused with two types, and asserts that `legalize` returned a certificate. No output changes: `scripts/results.py --check` reproduces every figure.

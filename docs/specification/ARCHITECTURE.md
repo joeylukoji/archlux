@@ -301,6 +301,10 @@ archlux/
 │   ├── data/{loaders,corruption,splits,dedup,imputation,synthetic,generated}.py
 │   ├── export/{ifc,dxf,svg,pathologies,survival,wilson}.py
 │   ├── bench/{seeds,manifest,protocol,report,run,stats,generation,naive,failures,three_states}.py
+│   │                        # + experiment code moved out of `experiments/`: `validity`,
+│   │                        #   `orientation`, `gradient_reliability`, `coverage`,
+│   │                        #   `active_campaign`, `ablation_study`, `rooms_study`,
+│   │                        #   `breakdown_study`
 │   ├── io/json_io.py        # + `_json_certificate`; `dxf_io`, `ifc_io` readers
 │   ├── …/_*.py              # private halves of a split module (`certify/_validation_*`,
 │   │                        #   `solve/_fw_*`, `data/_msd_*`, `data/_sd_labels`,
@@ -317,10 +321,11 @@ archlux/
 ```
 
 **Rule:** a script in `experiments/` longer than 50 lines signals a function
-missing from the library. Since phase 2, 11 of 16 scripts comply; the five corpus
-scripts that can only be checked against their data (`j7_sd_*`, `j8_*`, `j9_*`) do not
-yet: known debt (PLAN.md phase 2). A script imports only public names: those of
-`archlux.__all__` and the `__all__` of a documented module (`archlux.data.synthetic`,
+missing from the library. Every synthetic script complies (2026-12-15); the 10 corpus
+scripts that can only be checked against their data do not yet: known debt
+(`docs/plans/tech-debt.md` D3), named in `KNOWN_OVER` of `tests/test_experiment_size.py`,
+a ratchet that fails on any new script over the limit. A script imports only public
+names: those of `archlux.__all__` and the `__all__` of a documented module (`archlux.data.synthetic`,
 `archlux.certify`, `archlux.uq.reliability`...), never a name starting with `_`, and
 never another script. `python scripts/results.py` (or `make results`) runs them;
 their outputs carry no timing, so `results/SHA256SUMS` fingerprints them.
