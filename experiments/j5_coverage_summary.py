@@ -1,4 +1,4 @@
-"""AUDIT 2.4: summary of ``j5_coverage_<n>.csv`` (default 200 calibration draws): mean
+"""Summary of ``j5_coverage_<n>.csv`` (default 200 calibration draws): mean
 coverage with a 95 % interval over draws, draws inside the a-priori band [86 ; 94] %,
 width in target standard deviations, paired Wilcoxon exchangeable vs selected."""
 

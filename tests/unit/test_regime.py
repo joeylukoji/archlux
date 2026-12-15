@@ -1,4 +1,4 @@
-"""A probabilistic bound states its regime (PLAN.md batch 1.6, AUDIT.md §5.3).
+"""A probabilistic bound states its regime (PLAN.md batch 1.6).
 
 A conformal coverage holds for a plan exchangeable with the calibration set. A plan
 chosen by the optimizer is not: it sits where the surrogate overestimates (winner's

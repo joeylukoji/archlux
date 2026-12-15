@@ -1,4 +1,4 @@
-"""B3 extended (AUDIT 2.1): sign agreement, Pearson / Spearman, mean angle and median
+"""B3 extended: sign agreement, Pearson / Spearman, mean angle and median
 norm error of gradients against centred finite differences of the frozen split-flux
 oracle (not physical), 8 azimuths x 3 amplitudes. Network and test plans of
 ``j4_gradient.py``; three-room strips scored with the analytic surrogate."""

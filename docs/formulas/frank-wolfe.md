@@ -28,7 +28,7 @@ g_k=\langle\nabla f(x_k),s_k-x_k\rangle
 bounds \(f^\star-f(x_k)\) **when \(f\) is concave**.
 
 **What the gap means here.** None of the shipped surrogates is concave: the analytic one
-is a product of a bilinear term and a convex exponential (AUDIT.md §5.1). For a
+is a product of a bilinear term and a convex exponential. For a
 non-concave \(f\) the gap is only a first-order **stationarity** measure (it vanishes at
 stationary points, Lacoste-Julien 2016), never a bound on \(f^\star - f(x)\). The code
 therefore reports:

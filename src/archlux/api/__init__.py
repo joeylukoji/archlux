@@ -437,8 +437,8 @@ def _optimize_light(
     # rectangles and cannot predict real daylight (`docs/formulas/tokens.md`).
     glazing = Glazing(walls=corrected.walls, openings=corrected.openings)
     # The budget is centred on the *proposed* plan, not on x0: it is spent once over the
-    # whole legalization (AUDIT.md §5.8 measured up to twice the budget). Passing it
-    # here rather than through restrict_to_budget fills Trace.budget_active.
+    # whole legalization (centring it on x0 was measured to spend up to twice the
+    # budget). Passing it here rather than through restrict_to_budget fills Trace.budget_active.
     result = frank_wolfe(
         poly_fw,
         objective,
@@ -845,7 +845,7 @@ def legalize(
     - Performance: **none** in classic mode (``objective is None``), nor with a
       surrogate but no ``calibration`` (``performance`` is then ``None``). With both, a
       conformal interval in the **selected** regime: nominal coverage stated, not
-      guaranteed, because the optimizer chose the plan (AUDIT.md §5.3).
+      guaranteed, because the optimizer chose the plan.
 
     Complexity
     ----------

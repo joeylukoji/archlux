@@ -803,7 +803,7 @@ def overlap_constraints(
 
     A fusion glues one edge line (:func:`merge_constraints`) but lets the two
     sub-rectangles slide along it: an L could turn into a T, a Z, or two detached
-    pieces (AUDIT.md §5.2). For each fusion, with ``[a0, a1]`` and ``[b0, b1]`` the
+    pieces. For each fusion, with ``[a0, a1]`` and ``[b0, b1]`` the
     intervals of the two sub-rectangles along the shared edge:
 
     - ends that coincide in the decomposition (within ``SNAP_M``) stay equal;

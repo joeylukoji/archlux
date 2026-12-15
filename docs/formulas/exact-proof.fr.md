@@ -81,7 +81,7 @@ obliques. Un mur déclaré dans le plan avec le même `id` doit aussi correspond
 structure (mêmes extrémités, ordre indifférent). Les poteaux ne sont pas vérifiés.
 
 *Avant 0.10, ce prédicat ne comparait chaque mur qu'à lui-même (les murs ne sont pas des
-variables de décision), il était donc toujours vrai (AUDIT.md §3 n°1).*
+variables de décision), il était donc toujours vrai.*
 
 ### Déplacement
 

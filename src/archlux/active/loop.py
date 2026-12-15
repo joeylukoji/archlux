@@ -687,7 +687,7 @@ class Loop:
         remaining = self.budget
         cycle = 0
         calibrator = ConformalCalibrator(indicator="sDA")
-        # Named sub-streams (AUDIT.md Q-M5): with ``seed + cycle`` the campaign of seed 17
+        # Named sub-streams: with ``seed + cycle`` the campaign of seed 17
         # at cycle 1 replayed the selection of the campaign of seed 18 at cycle 0.
         rng = np.random.default_rng(derive(self.seed, "split"))
 

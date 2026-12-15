@@ -461,7 +461,7 @@ def _decision_index(room_ids: tuple[str, ...]) -> dict[str, int]:
 
 
 def decision_vector(plan: Plan) -> FloatVector:
-    """Decision vector of ``plan``, without building a polytope (AUDIT.md M12).
+    """Decision vector of ``plan``, without building a polytope.
 
     Rooms sorted by identifier, then ``x, y, w, h``: the column order of
     :func:`build_polytope` (whose relative order lists rooms sorted), hence the

@@ -1,4 +1,4 @@
-"""Frank-Wolfe says what it actually achieved (PLAN.md batch 1.4, AUDIT.md §5.1).
+"""Frank-Wolfe says what it actually achieved (PLAN.md batch 1.4).
 
 - the gap is infinite, not zero, when no LP succeeded;
 - the gap returned is the one at the returned point;
@@ -77,7 +77,7 @@ def test_a_failed_line_search_is_reported() -> None:
 
 
 def test_no_successful_lp_gives_an_infinite_gap(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A gap of 0 would read as 'optimum reached' (AUDIT.md §5.1)."""
+    """A gap of 0 would read as 'optimum reached'."""
     real = solve(POLY, np.zeros(4))
 
     def failing(*args: object, **kwargs: object) -> solver.LPSolution:
@@ -116,7 +116,7 @@ def _max_move(result: Plan, proposed: Plan) -> float:
 def test_performance_mode_never_moves_a_room_beyond_the_budget(
     scenario: tuple[Plan, Context],
 ) -> None:
-    """AUDIT.md §5.8: the Frank-Wolfe box was centred on the L1 point, so the total move
+    """The Frank-Wolfe box was centred on the L1 point, so the total move
     from the proposal could reach twice the budget. The input is corrupted first, so
     that the classic pass does move and consumes part of the budget."""
     plan, ctx = scenario

@@ -171,7 +171,7 @@ CTX_15_AREAS = Context(
     outline=CTX_15.outline,
     regulation=Regulation(min_areas=(("living_room", 11.0),), min_width=1.0),
 )
-"""The realistic case the budgets missed (AUDIT.md Q-C2): tight minimum areas."""
+"""The realistic case the budgets missed: tight minimum areas."""
 
 
 @pytest.mark.budget
@@ -195,7 +195,7 @@ def test_budget_performance_legalization_with_minimum_areas(benchmark: Benchmark
 def test_performance_mode_scales_with_tight_minimum_areas(
     columns: int, rows: int, limit_ms: float
 ) -> None:
-    """Performance mode scales with tight minimum areas (AUDIT.md §5.6).
+    """Performance mode scales with tight minimum areas.
 
     At 15, 50 and 100 rooms with a_min = 11 m² for 12 m² rooms, the performance mode
     raised InvariantViolation at every size. It must now return a valid plan, within a time
@@ -232,7 +232,7 @@ def test_performance_mode_scales_with_tight_minimum_areas(
 def test_budget_certification(benchmark: BenchmarkFixture) -> None:
     """The exact proof of a 15-room plan stays under 5 ms (ARCHITECTURE.md §9).
 
-    Declared in BUDGETS_MS since milestone 2 but never measured (AUDIT.md §5.6).
+    Declared in BUDGETS_MS since milestone 2 but never measured.
     """
     from archlux.certify.proof import verify_exactly
 

@@ -1,7 +1,6 @@
 """No module of ``src/archlux`` grows past 400 lines of code (PLAN.md phase 4 exit gate).
 
-``docs/plans/tech-debt.md`` (D1) left one question open before any split: does the
-400-line rule count docstrings? It does not. The rule is about how much logic a reader
+Does the 400-line rule count docstrings? It does not. The rule is about how much logic a reader
 must hold in one file; the numpydoc ``Parameters``/``Returns`` sections that the
 documentation convention (``ARCHITECTURE.md`` §7) asks for would otherwise push every
 well-documented module over the limit and reward terse docs. So a *code line* here is a

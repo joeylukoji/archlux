@@ -1,93 +1,121 @@
-# Agent and skill dispatch
+# Skills used to develop archlux
 
-Canonical file for **Cursor** and **Claude Code**.
-For each new task: classify the work, load **only** the relevant skills, read their `SKILL.md`, then execute.
+This file lists the skills (reusable instruction sets for coding agents) used on this
+project: what each one is for, when to use it, and where it comes from. It is
+tool-agnostic: any agent that can load a `SKILL.md` can follow it.
 
-Project constraint: read `docs/specification/ARCHITECTURE.md` before any change. Geometry is exact; light is probabilistic. Never confuse them.
+**Before any change**, read [`docs/specification/ARCHITECTURE.md`](docs/specification/ARCHITECTURE.md).
+Geometry is exact; daylight is probabilistic. Never confuse the two.
 
-## How to dispatch
+The skills are **third-party** and are **not** redistributed in this repository. Install
+them locally with your agent tooling; agent folders (`.claude/`, `.cursor/`, `.agents/`)
+are ignored by git.
 
-1. Identify the task type in the table below (several rows may match).
-2. Load the listed skills (read `SKILL.md`; follow the linked files).
-3. **Claude Code**: delegate to the `.claude/agents/` subagents of the same name (`skills:` already preloaded).
-4. **Cursor**: invoke the project skills (`.cursor/skills/` and `.agents/skills/`).
-5. Do not load a skill outside the table "just in case".
-6. After non-trivial Python code: chain `review-and-refactor`.
+## Workflow
+
+1. Classify the task with the routing table below (several rows may match).
+2. Load **only** the listed skills; read their `SKILL.md` and follow the files it links.
+3. Do the work, respecting the repository conventions (below), which win over any skill.
+4. After non-trivial Python code, finish with a `review-and-refactor` pass.
 
 ## Routing table
 
-| If the task… | Call | Do not call |
+| If the task… | Use | Avoid |
 |---|---|---|
-| Writes, fixes, annotates or debugs **Python** | `python-expert` | `agent-browser` |
-| Design / split a module, SRP, composition, coupling, God class | `python-design-patterns` then `python-expert` | `architecture-blueprint-generator` (except for overall docs) |
-| **Test-first** feature or bug, red-green, integration tests | `tdd` + `python-expert` | refactor plan as long as the behaviour is not pinned |
-| **Plan** a refactor (RFC, tiny commits, issue) | `request-refactor-plan` | coding before the plan is finished |
-| **Review / clean up** existing code against the repo standards | `review-and-refactor` | `tdd` unless the tests break |
-| Document the architecture (blueprint, diagrams, ADR) | `architecture-blueprint-generator` | changing the code in the same pass |
-| Browse a site, form, screenshot, scrape, UI QA | `agent-browser` | the Python skills |
-| Security review, untrusted input, auth, secrets, dependency/supply-chain audit | `agent-skills:security-auditor` (skill `agent-skills:security-and-hardening`) | — |
-| Plan or execute a **deprecation/rename wave** (PLAN.md 3.9 style: old name kept as alias, then removed) | `agent-skills:deprecation-and-migration` | rewriting call sites without an alias period unless already agreed |
-| Split a messy working tree into atomic commits, cut a release, pick a semver bump, write a changelog entry | `agent-skills:git-workflow-and-versioning` | — |
+| Writes, fixes, types or debugs **Python** | `python-expert` | — |
+| Designs or splits a module (SRP, composition, coupling, God class) | `python-design-patterns`, then `python-expert` | `architecture-blueprint-generator`, except for overall docs |
+| Implements a feature or a bug fix **test-first** | `tdd` + `python-expert` | planning a refactor before the behaviour is pinned |
+| **Plans** a refactor (RFC, tiny commits, issue) | `request-refactor-plan` | writing code before the plan is agreed |
+| **Reviews or cleans up** existing code | `review-and-refactor`, `refactor` | `tdd`, unless tests break |
+| Documents the architecture (blueprint, diagrams, ADR) | `architecture-blueprint-generator` | changing code in the same pass |
+| Drives a browser (UI check, screenshot, scraping) | `agent-browser` | the Python skills |
 
-## Frequent combos
+### Frequent sequences
 
-| User request | Sequence |
+| Request | Sequence |
 |---|---|
 | "implement X" | `tdd` → `python-expert` → `review-and-refactor` |
 | "refactor Y" | `request-refactor-plan` → (after agreement) `tdd` → `python-expert` → `review-and-refactor` |
-| "new module / layer" | `python-design-patterns` → `python-expert` → `tdd` |
-| "document the architecture" | `architecture-blueprint-generator` (output `Project_Architecture_Blueprint.md`, without contradicting `docs/specification/ARCHITECTURE.md`) |
-| "test the UI / open the browser" | `agent-browser` |
-| "review this PR / this diff" | `review-and-refactor` + `python-design-patterns` if the diff is structural |
+| "new module or layer" | `python-design-patterns` → `python-expert` → `tdd` |
+| "review this diff" | `review-and-refactor` (+ `python-design-patterns` if the diff is structural) |
+| "document the architecture" | `architecture-blueprint-generator`, without contradicting `ARCHITECTURE.md` |
 
-## Role of each agent
+## The skills
 
 ### `python-expert`
 
-Write and review idiomatic Python 3.11+. Priority: **correctness → types → perf → style**. No multi-module architecture (that is `python-design-patterns`).
+Writes and reviews idiomatic Python 3.11+. Priority order: **correctness → types →
+performance → style**. Single-module scope; structure across modules belongs to
+`python-design-patterns`.
 
 ### `python-design-patterns`
 
-Decide how to **structure**: KISS, SRP, composition, rule of three, injection. Read `references/details.md` if the skill's navigator is not enough.
+Source: [`wshobson/agents`](https://github.com/wshobson/agents),
+`plugins/python-development/skills/python-design-patterns`.
+Decides how to **structure** code: KISS, single responsibility, composition over
+inheritance, rule of three, dependency injection. Use it when a module grows too large,
+when I/O and logic are entangled, or before creating a new component.
 
 ### `tdd`
 
-Red → green loop, one vertical slice, public seams only. Confirm the seams with the user before the first test. Refactoring is **not** in the loop (`review-and-refactor` stage).
+Source: [`mattpocock/skills`](https://github.com/mattpocock/skills),
+`skills/engineering/tdd`.
+Red → green loop on one vertical slice, through public seams only. Agree on the seams
+before the first test. Refactoring is not part of the loop: it is the
+`review-and-refactor` step that follows.
 
 ### `request-refactor-plan`
 
-Interview + exploration + micro-commit plan + GitHub issue. **Do not implement** during this skill. Restored from the mattpocock archive (removed from the upstream repo; upstream successors: `to-spec` / `improve-codebase-architecture`).
+Interview, exploration of the code, then a plan of tiny working commits filed as a GitHub
+issue. **No implementation** during this skill. Originally from the `mattpocock/skills`
+archive (upstream successors: `to-spec`, `improve-codebase-architecture`).
 
 ### `review-and-refactor`
 
-Senior review after a diff. For this repo, the binding instructions are `docs/specification/ARCHITECTURE.md` (and this file), not only `.github/instructions/`. Keep the existing files; do not split the code without need. Rerun the tests if there are any.
+Source: [`github/awesome-copilot`](https://github.com/github/awesome-copilot),
+`skills/review-and-refactor`.
+Senior review of a recent diff, then the cleanups it justifies. On this repository the
+binding rules are `ARCHITECTURE.md` and this file. Keep existing files, do not split code
+without need, and rerun the tests.
+
+### `refactor`
+
+Source: [`github/awesome-copilot`](https://github.com/github/awesome-copilot),
+`skills/refactor`.
+Surgical, behaviour-preserving refactoring: one smell per commit, tests before and after,
+never mixed with a behaviour change.
 
 ### `architecture-blueprint-generator`
 
-Analyse the repo and produce an extensible blueprint. Do not invent an architecture that violates the 4 layers (`geom`, `lmo`, `solve`/`light`, `certify`).
+Source: [`github/awesome-copilot`](https://github.com/github/awesome-copilot),
+`skills/architecture-blueprint-generator`.
+Analyses the repository and writes an architecture blueprint (diagrams, flows, extension
+points). Output: `docs/specification/Project_Architecture_Blueprint.md`. It must not
+invent an architecture that breaks the layers of `ARCHITECTURE.md` §5.
 
 ### `agent-browser`
 
-Browser automation (`agent-browser` CLI). Load `agent-browser skills get core` before the first command. Prefer this skill over any other browser tool.
+Source: [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser),
+`skills/agent-browser`.
+Browser automation through the `agent-browser` CLI: navigation, forms, screenshots,
+scraping, UI checks. Run `agent-browser skills get core` before the first command.
 
-### `agent-skills:security-auditor` / `agent-skills:security-and-hardening`
+## Installing a skill
 
-Vulnerability and hardening pass (OWASP-style): untrusted input, auth, storage, third-party integrations, dependency audits. Complements `review-and-refactor`, does not replace it.
+With the [`skills`](https://www.npmjs.com/package/skills) CLI, for example:
 
-### `agent-skills:deprecation-and-migration`
+```bash
+npx skills add https://github.com/github/awesome-copilot --skill review-and-refactor
+```
 
-How to age out an old name, API or schema version without breaking callers (expand/contract, alias windows, sunset criteria). Use it to plan a wave before running `scripts/rename_identifiers.py`, not instead of it.
+Replace the repository and the skill name with the source listed above.
 
-### `agent-skills:git-workflow-and-versioning`
+## Repository conventions (always win over a skill)
 
-Atomic commits, branch/PR hygiene, semver bumps, changelog writing.
-
-**Overlaps, kept out of automatic dispatch to avoid duplicate work:** `agent-skills:code-reviewer` and `agent-skills:test-engineer` cover the same ground as `review-and-refactor` and `tdd` on this repo. Invoke them by name only if asked explicitly (e.g. a second opinion, or a dedicated coverage-gap audit distinct from red-green).
-
-## Locations
-
-| Tool | Skills | Agents |
-|---|---|---|
-| Claude Code | `.claude/skills/` | `.claude/agents/` |
-| Cursor | `.cursor/skills/` and `.agents/skills/` | rule `.cursor/rules/agent-dispatch.mdc` |
-| `agent-skills:*` rows | plugin installed by the user, not in this repository | same |
+- NumPy-style docstrings on every public function (`docs/specification/DOCUMENTATION.md`).
+- The four layers and their import rules (`ARCHITECTURE.md` §5), enforced by
+  `tests/test_dependencies.py`.
+- No module over 400 code lines, no function above cyclomatic complexity 10, no
+  experiment script over 50 lines: each rule has a ratchet test under `tests/`.
+- Before a commit: `ruff check .`, `ruff format --check .`, `mypy src/ examples/
+  experiments/` and `pytest` must pass.

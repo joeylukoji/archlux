@@ -9,7 +9,7 @@ description = "Repair a generated floor plan into a geometrically valid one whil
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "archlux" }]
+authors = [{ name = "joeylukoji" }, { name = "BlissFundi" }]
 
 # NOYAU : aucune dependance d'apprentissage. Voir ARCHITECTURE.md §5.
 dependencies = [

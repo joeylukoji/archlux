@@ -1,4 +1,4 @@
-"""Tiling proved in exact rational arithmetic (PLAN.md batch 1.5b, AUDIT.md §5.4).
+"""Tiling proved in exact rational arithmetic (PLAN.md batch 1.5b).
 
 Edges closer than ``SNAP_M`` (1e-7 m) are identified: that is the only tolerance, on
 lengths. Everything else is exact (``fractions.Fraction``): pairwise disjoint interiors,

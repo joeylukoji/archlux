@@ -1,4 +1,4 @@
-"""AUDIT 2.3: B8 broken down by failure class, conditioning and program size, from the
+"""B8 broken down by failure class, conditioning and program size, from the
 raw rows of ``j8_*_raw.csv`` (tiling, repair budget 16, min width 0.50 m). A repair
 moving more than 25 % of the plan's side counts as a strong deformation."""
 

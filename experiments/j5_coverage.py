@@ -11,7 +11,7 @@ from archlux.bench.coverage import COVERAGE_HEADER, coverage_rows
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.split_flux import SplitFluxOracle
 
-RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 20  # AUDIT 2.4: rerun with more draws
+RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 20  # rerun with more draws
 SUFFIX = "" if RUNS == 20 else f"_{RUNS}"
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "results") / f"j5_coverage{SUFFIX}.csv"
 model, oracle = AnalyticSurrogate(), SplitFluxOracle()

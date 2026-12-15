@@ -272,7 +272,7 @@ def measure_coverage(
     *,
     regime: Regime,
 ) -> CoverageReport:
-    """Bound every prediction and count the truths inside (AUDIT.md M12).
+    """Bound every prediction and count the truths inside.
 
     Parameters
     ----------

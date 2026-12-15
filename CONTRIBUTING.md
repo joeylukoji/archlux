@@ -64,13 +64,10 @@ with `1.2.0` must remain reproducible with `1.2.x`.
 
 ## AI-assisted development
 
-The project is developed with coding agents (Claude Code, Cursor). Their routing rules
-are versioned so that any contributor gets the same workflow: `AGENTS.md`, `CLAUDE.md`,
-`.claude/agents/` and `.cursor/rules/`.
-
-The skills those agents load are **third-party** (see `skills-lock.json` for sources and
-hashes) and are **not** redistributed in this repository. Reinstall them with your agent
-tooling from `skills-lock.json`. Local session state (`session_memory.json`) is ignored.
+[`AGENTS.md`](AGENTS.md) lists the skills used to develop the project, when to use each
+one and how to install it. The skills are **third-party** and are not redistributed in
+this repository; agent-specific folders (`.claude/`, `.cursor/`, `.agents/`) and local
+session state are ignored by git.
 
 ## License
 

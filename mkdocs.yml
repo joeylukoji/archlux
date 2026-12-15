@@ -166,7 +166,6 @@ nav:
       - J7 real MSD plans: revues/j7.md
       - J8 generated plans: revues/j8.md
       - J9 orientation: revues/j9.md
-  - Release 1.0: release-1.0.md
   - Limitations: limitations.md
   - Contributing: contributing.md
   # Binding documents, published with the site: an architecture rule that cannot be

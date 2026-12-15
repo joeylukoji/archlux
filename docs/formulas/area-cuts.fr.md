@@ -96,7 +96,7 @@ Les coupes tangentes sont une approximation **extérieure** de
 résultat exactement. Frank-Wolfe ne le peut pas : ses itérés sont des combinaisons
 convexes d'un départ valide et de sommets du PL, et un sommet d'une approximation
 extérieure peut se trouver sous l'hyperbole, si bien que le mélange peut violer la
-surface minimale. C'est ce qui se produisait jusqu'à 0.10 (AUDIT.md §3 n°6).
+surface minimale. C'est ce qui se produisait jusqu'à 0.10.
 
 Frank-Wolfe travaille donc sur une approximation **intérieure**
 (`lmo.cuts.inner_area_constraints`). Autour du départ \((w_0, h_0)\), on prend les nœuds
@@ -142,7 +142,7 @@ d'une pièce dont la surface est serrée ; les cordes lui permettent d'échanger
 largeur contre de la hauteur.
 
 Comme Frank-Wolfe n'a plus besoin des coupes tangentes, ses appels au PL gardent le
-démarrage à chaud (les coupes le désactivaient, AUDIT.md Q-C2).
+démarrage à chaud (les coupes le désactivaient).
 
 ## Après l'optimisation : la contrainte d'origine
 

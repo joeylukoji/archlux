@@ -1,7 +1,7 @@
 # ADR 0001 — English-first code base
 
 - **Status:** accepted (2026-09-23)
-- **Context:** PLAN.md, cross-cutting track E; AUDIT.md §4 (minor) and §11.
+- **Context:** PLAN.md, cross-cutting track E.
 
 ## Context
 

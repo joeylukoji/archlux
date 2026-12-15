@@ -264,7 +264,7 @@ def bound_selected_plan(
     The interval is computed as for an exchangeable plan, but it is labelled
     ``regime="selected"``: the plan maximizes the prediction, so it is not exchangeable
     with the calibration set and its nominal coverage is not guaranteed (winner's
-    curse, AUDIT.md §5.3). No drift test is run: it would need the true value of the
+    curse). No drift test is run: it would need the true value of the
     chosen plan, which only the oracle can give. The report says so; a procedure valid
     under selection is PLAN.md phase 6.4.
 

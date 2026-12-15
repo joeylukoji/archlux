@@ -1,6 +1,6 @@
 """User-facing outcome of a repair: four answers, each with its failure class and advice.
 
-AUDIT 2.3: a percentage of repaired plans hides why the others failed. Every attempt
+A percentage of repaired plans hides why the others failed. Every attempt
 recorded by :func:`archlux.certify.run.run_repair` is mapped to one of
 
 - ``repaired``: certified valid, moved little;

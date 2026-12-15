@@ -160,7 +160,7 @@ class GradientAgreement:
         Finite-difference half-width, in metres.
     pearson, spearman : float
         Correlations between declared and finite-difference partial derivatives, all
-        coordinates of all points pooled (AUDIT 2.1: a continuous measure, not only a
+        coordinates of all points pooled (a continuous measure, not only a
         share of signs); ``nan`` below three coordinates.
     mean_angle_deg : float
         Mean angle between the two vectors, in degrees (0 = same direction, 90 =

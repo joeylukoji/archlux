@@ -1,4 +1,4 @@
-"""Named sub-seeds (AUDIT.md Q-M5): one stream per component, no overlap between runs."""
+"""Named sub-seeds: one stream per component, no overlap between runs."""
 
 from __future__ import annotations
 

@@ -152,7 +152,7 @@ class Infeasible(ArchluxError):
     -----
     The proof is about the polytope of **this relative order**, read from the proposed
     plan, **with the restrictions of** ``scope``: another order, or the same order
-    without one of them, might admit a valid plan (AUDIT.md §5.2; final review of
+    without one of them, might admit a valid plan (final review of
     phase 1, C1).
     """
 

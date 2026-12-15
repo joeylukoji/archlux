@@ -1,7 +1,7 @@
 # ADR 0002 — Milestone criteria reviewed, rewritten or reopened
 
 - **Status:** accepted (2026-09-25)
-- **Context:** PLAN.md phase 2; AUDIT.md §10 (milestones J1–J9); reports in
+- **Context:** PLAN.md phase 2 (milestones J1–J9); reports in
   [`docs/revues/`](../revues/index.md).
 
 ## Context
