@@ -6,6 +6,7 @@ analytic surrogate takes the same checkpoint; if it passes, it does not measure 
 import csv
 import sys
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -13,7 +14,7 @@ from archlux.errors import InvalidSurrogate
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.base import DenseSurrogate
 from archlux.light.split_flux import SplitFluxOracle
-from archlux.light.validation import validate_gradient
+from archlux.light.validation import GradientReport, validate_gradient
 from archlux.types import Orientation
 
 SEED = 17
@@ -44,6 +45,6 @@ with OUT.open("w", newline="", encoding="utf-8") as handle:
                     model, points, Orientation(azimuth), seed=SEED, reference=oracle
                 )
             except InvalidSurrogate as failed:  # below 0.80: recorded, not hidden
-                report = failed.report
+                report = cast("GradientReport", failed.report)
             sign = report.sign_agreement
             writer.writerow((name, azimuth, 20, f"{sign:.4f}", f"{mae:.4f}"))

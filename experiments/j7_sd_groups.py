@@ -24,6 +24,7 @@ from archlux.data.provenance import check_no_group_leakage, split_by_group
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.base import DenseSurrogate
 from archlux.light.evaluation import orientation_sector
+from archlux.light.protocol import Surrogate
 from archlux.light.split_flux import SplitFluxOracle
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "results")
@@ -38,12 +39,13 @@ check_no_group_leakage({"train": [v.id for v in train], "test": [v.id for v in t
 
 xs, oris = [v.x for v in train], [v.orientation for v in train]
 y_train = np.array([oracle.evaluate(v.x, v.orientation) for v in train])
-models = {
+dense = DenseSurrogate()
+models: dict[str, Surrogate] = {
     "analytic_affine": fit_affine(analytic, xs, oris, y_train),
-    "dense": DenseSurrogate(),
+    "dense": dense,
     "ensemble": fit_dense_ensemble(xs, y_train, oris, k=K, seed=SEED),
 }
-models["dense"].fit(tuple(xs), y_train, tuple(oris), seed=SEED, epochs=60)  # type: ignore[union-attr]
+dense.fit(tuple(xs), y_train, tuple(oris), seed=SEED, epochs=60)
 
 
 def dominant(v: rs.RoomVariant) -> str:

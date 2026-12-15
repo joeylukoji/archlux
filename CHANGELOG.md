@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Changed — `mypy` covers the experiment scripts (tech-debt D5 paid off)
+
+- The 79 `mypy` errors of `experiments/` (17 scripts) are fixed with type-only changes: annotations, `MSDApartment`/`Surrogate`/`GradientReport` in place of `object`, explicit keyword arguments in place of untyped `**kwargs` dicts, renamed loop variables that were reused with two types, and asserts that `legalize` returned a certificate. No output changes: `scripts/results.py --check` reproduces every figure.
+- `bench.breakdown.breakdown`, `bench.breakdown.write_breakdown_rows` and `bench.ensemble.fit_dense_ensemble` now declare that they accept a numpy array where they took `Sequence[float]` (they already did at run time).
+- CI's type step is `mypy src/ examples/ experiments/`.
+
 ### Changed — no module over 400 code lines (tech-debt D1 paid off)
 
 - The six modules over the limit are split, behaviour and import paths unchanged: each public module re-exports what moved (explicit `name as name`), so `from archlux.certify.validation import ConstraintSpec`, `archlux.data.loaders._grid` and every monkeypatch target (`archlux.api.verify_exactly`, `archlux.solve.frank_wolfe.solve`, …) still resolve where they did.

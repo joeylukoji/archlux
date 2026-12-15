@@ -41,8 +41,14 @@ with RAW.open("w", newline="", encoding="utf-8") as handle:
             merges=apartment.merges,
         )
         final = report.final
-        row = (apartment.id, len(apartment.plan.rooms), before, report.status)
-        row += (final.valid if final else False, final.evidence if final else "-")
+        row = (
+            apartment.id,
+            len(apartment.plan.rooms),
+            before,
+            report.status,
+            final.valid if final else False,
+            final.evidence if final else "-",
+        )
         if report.status != "repaired":
             refused += 1
             writer.writerow((*row, ""))
