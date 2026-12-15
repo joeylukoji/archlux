@@ -297,14 +297,7 @@ def measure_coverage(
     mu, sigma, y = (
         np.asarray(a, dtype=float).ravel() for a in (predictions, uncertainties, truths)
     )
-    if not mu.size == sigma.size == y.size or mu.size < 2:
-        raise InvariantViolation(
-            (f"need >= 2 aligned points, got {mu.size}, {sigma.size}, {y.size}",)
-        )
-    if not (np.isfinite(mu).all() and np.isfinite(y).all() and np.isfinite(sigma).all()):
-        raise InvariantViolation(("predictions, truths and uncertainties must be finite",))
-    if (sigma <= 0.0).any():
-        raise InvariantViolation(("every uncertainty must be strictly positive",))
+    _check_coverage_sample(mu, sigma, y)
     bounds = [
         calibrator.bound(float(m), float(s), regime=regime) for m, s in zip(mu, sigma, strict=True)
     ]
@@ -321,6 +314,30 @@ def measure_coverage(
         coverage_high=float(beta.ppf(0.975, k + 1, n - k)) if k < n else 1.0,
         alpha=calibrator.alpha,
     )
+
+
+def _check_coverage_sample(mu: np.ndarray, sigma: np.ndarray, y: np.ndarray) -> None:
+    """Refuse a sample :func:`measure_coverage` cannot bound point by point.
+
+    Parameters
+    ----------
+    mu, sigma, y
+        Predictions, uncertainties and truths, flattened.
+
+    Raises
+    ------
+    InvariantViolation
+        Different lengths, fewer than two points, a non-finite value, or an
+        uncertainty that is not strictly positive.
+    """
+    if not mu.size == sigma.size == y.size or mu.size < 2:
+        raise InvariantViolation(
+            (f"need >= 2 aligned points, got {mu.size}, {sigma.size}, {y.size}",)
+        )
+    if not all(np.isfinite(a).all() for a in (mu, y, sigma)):
+        raise InvariantViolation(("predictions, truths and uncertainties must be finite",))
+    if (sigma <= 0.0).any():
+        raise InvariantViolation(("every uncertainty must be strictly positive",))
 
 
 __getattr__ = lazy_aliases(

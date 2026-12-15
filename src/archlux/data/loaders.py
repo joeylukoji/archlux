@@ -341,18 +341,36 @@ def _stitch(polygons: list[Polygon], tolerance: float) -> list[Polygon]:
     stitched: list[Polygon] = []
     for poly in polygons:
         coords = [(grid_x[float(x)], grid_y[float(y)]) for x, y in list(poly.exterior.coords)[:-1]]
-        # Snapping can flatten an edge: remove consecutive vertices that became
-        # identical, otherwise shapely returns an invalid polygon.
-        clean: list[tuple[float, float]] = []
-        for point in coords:
-            if not clean or point != clean[-1]:
-                clean.append(point)
-        if len(clean) >= 2 and clean[0] == clean[-1]:
-            clean.pop()
+        clean = _distinct_vertices(coords)
         if len(clean) < 4:
             return []
         stitched.append(Polygon(clean))
     return stitched
+
+
+def _distinct_vertices(coords: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Drop consecutive repeated vertices, the closing one included.
+
+    Snapping can flatten an edge: consecutive vertices that became identical are
+    removed, otherwise shapely returns an invalid polygon.
+
+    Parameters
+    ----------
+    coords
+        Ring vertices, without the closing repetition of the first.
+
+    Returns
+    -------
+    list of tuple
+        The vertices with no two consecutive ones equal, first and last included.
+    """
+    clean: list[tuple[float, float]] = []
+    for point in coords:
+        if not clean or point != clean[-1]:
+            clean.append(point)
+    if len(clean) >= 2 and clean[0] == clean[-1]:
+        clean.pop()
+    return clean
 
 
 def _wall_segment(poly: Polygon) -> LineString | None:  # lang-ok: kept private identifier
@@ -450,30 +468,58 @@ def _opening_from_window(window: Polygon, walls: tuple[Wall, ...], rank: int) ->
     if not walls:
         return None
     center = window.centroid
-    best: tuple[float, Wall] | None = None
-    for wall in walls:
-        distance = LineString([wall.a, wall.b]).distance(center)
-        if best is None or distance < best[0]:
-            best = (distance, wall)
-    if best is None:
-        return None
-    _, wall = best
+    wall = min(walls, key=lambda w: LineString([w.a, w.b]).distance(center))
     axis = LineString([wall.a, wall.b])
     length = axis.length
     if length <= _EPS:
         return None
     s = float(axis.project(Point(center.x, center.y)) / length)
-    width = float(window.minimum_rotated_rectangle.length / 4.0) if window.area > 0 else 0.0
-    # Opening length = longer side of its minimum rotated bounding rectangle.
-    coords = list(window.minimum_rotated_rectangle.exterior.coords)[:-1]
-    if len(coords) == 4:
-        width = max(math.dist(coords[i], coords[(i + 1) % 4]) for i in range(4))
-    relative_width = width / length
-    if not 0.0 < relative_width <= 1.0 or not 0.0 <= s <= 1.0:
+    relative_width = _window_length(window) / length
+    if not _fits_on_wall(s, relative_width):
         return None
-    if s - relative_width / 2 < -_EPS or s + relative_width / 2 > 1.0 + _EPS:
-        return None  # overhangs an end of its wall: the validator would refuse the plan
     return Opening(id=f"b{rank:04d}", wall_id=wall.id, s=s, relative_width=relative_width)
+
+
+def _window_length(window: Polygon) -> float:
+    """Opening length: the longer side of its minimum rotated bounding rectangle.
+
+    Parameters
+    ----------
+    window
+        Straightened window polygon.
+
+    Returns
+    -------
+    float
+        Longer side of the rectangle; when it is not a four-vertex ring, a quarter of
+        its perimeter, or 0 for a window of null area.
+    """
+    rectangle = window.minimum_rotated_rectangle
+    coords = list(rectangle.exterior.coords)[:-1]
+    if len(coords) == 4:
+        return max(math.dist(coords[i], coords[(i + 1) % 4]) for i in range(4))
+    return float(rectangle.length / 4.0) if window.area > 0 else 0.0
+
+
+def _fits_on_wall(s: float, relative_width: float) -> bool:
+    """Whether an opening centred at ``s`` stays within its wall.
+
+    Parameters
+    ----------
+    s
+        Relative abscissa of the centre.
+    relative_width
+        Width as a share of the wall's length.
+
+    Returns
+    -------
+    bool
+        False when the width is out of ``]0, 1]``, the centre out of ``[0, 1]``, or the
+        opening overhangs an end of its wall (the validator would refuse the plan).
+    """
+    if not 0.0 < relative_width <= 1.0 or not 0.0 <= s <= 1.0:
+        return False
+    return not (s - relative_width / 2 < -_EPS or s + relative_width / 2 > 1.0 + _EPS)
 
 
 def _simple_outline(rooms: list[Polygon]) -> tuple[tuple[float, float], ...] | None:
@@ -1182,25 +1228,11 @@ def split_by_site(
         Missing ``site_id``, non-positive proportions, or fewer than three
         sites.
     """
-    if not apartments:
-        raise InvariantViolation(("empty corpus: nothing to split",))
-    if any(not a.site_id for a in apartments):
-        raise InvariantViolation(("missing site_id: split impossible",))
-    if any(p <= 0.0 for p in parts) or abs(sum(parts) - 1.0) > 1e-9:
-        raise InvariantViolation((f"invalid parts: {parts}",))
+    _check_split_inputs(apartments, parts)
     sites = sorted({a.site_id for a in apartments})
     if len(sites) < 3:
         raise InvariantViolation((f"{len(sites)} site(s): three-way split impossible",))
-    rng = np.random.default_rng(seed)
-    order = rng.permutation(len(sites))
-    shuffled = [sites[int(i)] for i in order]
-    n_train = max(1, round(parts[0] * len(shuffled)))
-    n_cal = max(1, round(parts[1] * len(shuffled)))
-    n_cal = min(n_cal, len(shuffled) - n_train - 1)
-    attribution = {s: 0 for s in shuffled[:n_train]}
-    test_start = n_train + n_cal
-    attribution.update({s: 1 for s in shuffled[n_train:test_start]})
-    attribution.update({s: 2 for s in shuffled[test_start:]})
+    attribution = _assign_sites(sites, parts, seed)
     batches: tuple[list[MSDApartment], list[MSDApartment], list[MSDApartment]] = (
         [],
         [],
@@ -1209,6 +1241,60 @@ def split_by_site(
     for apartment in apartments:
         batches[attribution[apartment.site_id]].append(apartment)
     return batches
+
+
+def _check_split_inputs(
+    apartments: Sequence[MSDApartment], parts: tuple[float, float, float]
+) -> None:
+    """Refuse an empty corpus, a missing site, or parts that are not a partition of 1.
+
+    Parameters
+    ----------
+    apartments
+        Apartments to split.
+    parts
+        Train, calibration and test shares.
+
+    Raises
+    ------
+    InvariantViolation
+        The corpus cannot be split as asked.
+    """
+    if not apartments:
+        raise InvariantViolation(("empty corpus: nothing to split",))
+    if any(not a.site_id for a in apartments):
+        raise InvariantViolation(("missing site_id: split impossible",))
+    if any(p <= 0.0 for p in parts) or abs(sum(parts) - 1.0) > 1e-9:
+        raise InvariantViolation((f"invalid parts: {parts}",))
+
+
+def _assign_sites(sites: list[str], parts: tuple[float, float, float], seed: int) -> dict[str, int]:
+    """Shuffle the sites and give each one a split: 0 train, 1 calibration, 2 test.
+
+    Parameters
+    ----------
+    sites
+        Distinct site identifiers, sorted (at least three).
+    parts
+        Train, calibration and test shares.
+    seed
+        Seed of the shuffle.
+
+    Returns
+    -------
+    dict of str to int
+        Site -> split index; every split gets at least one site.
+    """
+    rng = np.random.default_rng(seed)
+    shuffled = [sites[int(i)] for i in rng.permutation(len(sites))]
+    n_train = max(1, round(parts[0] * len(shuffled)))
+    n_cal = max(1, round(parts[1] * len(shuffled)))
+    n_cal = min(n_cal, len(shuffled) - n_train - 1)
+    test_start = n_train + n_cal
+    attribution = dict.fromkeys(shuffled[:n_train], 0)
+    attribution.update(dict.fromkeys(shuffled[n_train:test_start], 1))
+    attribution.update(dict.fromkeys(shuffled[test_start:], 2))
+    return attribution
 
 
 __getattr__ = lazy_aliases(

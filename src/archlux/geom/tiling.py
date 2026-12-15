@@ -147,51 +147,119 @@ def tiling_constraints(
     InvariantViolation
         An expected variable is missing from ``index``.
     """
+    borders_x, borders_y = _grid_borders(grid, index)
     equalities: list[tuple[str, dict[str, float], float]] = []
-    # An edge is described by the terms that express it: left edge = x,
-    # right edge = x + w. Same in y.
-    borders_x: dict[int, list[tuple[str, dict[str, float]]]] = {}
-    borders_y: dict[int, list[tuple[str, dict[str, float]]]] = {}
-    for room_id, left, right, low, high in grid.incidences:
-        for name in (f"{room_id}.x", f"{room_id}.w", f"{room_id}.y", f"{room_id}.h"):
-            if name not in index:
-                raise InvariantViolation((f"variable missing from the index: {name}",))
-        borders_x.setdefault(left, []).append((room_id, {f"{room_id}.x": 1.0}))
-        borders_x.setdefault(right, []).append(
-            (room_id, {f"{room_id}.x": 1.0, f"{room_id}.w": 1.0})
-        )
-        borders_y.setdefault(low, []).append((room_id, {f"{room_id}.y": 1.0}))
-        borders_y.setdefault(high, []).append((room_id, {f"{room_id}.y": 1.0, f"{room_id}.h": 1.0}))
-
     for axis, borders, lines, anchored in (
         ("x", borders_x, grid.x_lines, grid.anchored_x),
         ("y", borders_y, grid.y_lines, grid.anchored_y),
     ):
         for row, members in sorted(borders.items()):
             if row in anchored:
-                # Anchoring: each edge of the line is fixed on the outline.
-                target = lines[row]
-                for room_id, terms in members:
-                    equalities.append(
-                        (f"contour {axis}={target:.4f} {room_id}", dict(terms), target)
-                    )
-                continue
-            reference_id, reference = members[0]
-            for room_id, terms in members[1:]:
-                combines = dict(reference)
-                for name, coef in terms.items():
-                    combines[name] = combines.get(name, 0.0) - coef
-                combines = {n: c for n, c in combines.items() if abs(c) > _EPS}
-                if not combines:
-                    continue
-                equalities.append(
-                    (
-                        f"trame {axis}#{row} {reference_id}|{room_id}",
-                        combines,
-                        0.0,
-                    )
-                )
+                equalities.extend(_anchored_rows(axis, lines[row], members))
+            else:
+                equalities.extend(_shared_line_rows(axis, row, members))
     return tuple(equalities)
+
+
+_Edges = dict[int, list[tuple[str, dict[str, float]]]]
+"""Grid line -> the ``(room id, affine form)`` of every room edge on it."""
+
+
+def _grid_borders(grid: Grid, index: dict[str, int]) -> tuple[_Edges, _Edges]:
+    """Room edges grouped by grid line, on each axis.
+
+    An edge is described by the terms that express it: left edge = x, right edge =
+    x + w. Same in y.
+
+    Parameters
+    ----------
+    grid
+        Structure whose incidences place each room between lines.
+    index
+        Variables of the polytope.
+
+    Returns
+    -------
+    tuple of dict
+        ``(borders_x, borders_y)``.
+
+    Raises
+    ------
+    InvariantViolation
+        A room variable is missing from ``index``.
+    """
+    borders_x: _Edges = {}
+    borders_y: _Edges = {}
+    for room_id, left, right, low, high in grid.incidences:
+        missing = [
+            name
+            for name in (f"{room_id}.x", f"{room_id}.w", f"{room_id}.y", f"{room_id}.h")
+            if name not in index
+        ]
+        if missing:
+            raise InvariantViolation((f"variable missing from the index: {missing[0]}",))
+        x, y = f"{room_id}.x", f"{room_id}.y"
+        borders_x.setdefault(left, []).append((room_id, {x: 1.0}))
+        borders_x.setdefault(right, []).append((room_id, {x: 1.0, f"{room_id}.w": 1.0}))
+        borders_y.setdefault(low, []).append((room_id, {y: 1.0}))
+        borders_y.setdefault(high, []).append((room_id, {y: 1.0, f"{room_id}.h": 1.0}))
+    return borders_x, borders_y
+
+
+def _anchored_rows(
+    axis: str, target: float, members: list[tuple[str, dict[str, float]]]
+) -> list[tuple[str, dict[str, float], float]]:
+    """Anchoring: each edge of a line on the outline is fixed at its position.
+
+    Parameters
+    ----------
+    axis
+        ``"x"`` or ``"y"``.
+    target
+        Position of the line.
+    members
+        Room edges on the line.
+
+    Returns
+    -------
+    list of tuple
+        One equality per edge.
+    """
+    return [
+        (f"contour {axis}={target:.4f} {room_id}", dict(terms), target)
+        for room_id, terms in members
+    ]
+
+
+def _shared_line_rows(
+    axis: str, row: int, members: list[tuple[str, dict[str, float]]]
+) -> list[tuple[str, dict[str, float], float]]:
+    """Every edge of an interior line equals the first one; trivial rows are dropped.
+
+    Parameters
+    ----------
+    axis
+        ``"x"`` or ``"y"``.
+    row
+        Index of the line.
+    members
+        Room edges on the line.
+
+    Returns
+    -------
+    list of tuple
+        One equality per edge after the first, unless it reduces to ``0 = 0``.
+    """
+    reference_id, reference = members[0]
+    rows: list[tuple[str, dict[str, float], float]] = []
+    for room_id, terms in members[1:]:
+        combines = dict(reference)
+        for name, coef in terms.items():
+            combines[name] = combines.get(name, 0.0) - coef
+        combines = {n: c for n, c in combines.items() if abs(c) > _EPS}
+        if combines:
+            rows.append((f"trame {axis}#{row} {reference_id}|{room_id}", combines, 0.0))
+    return rows
 
 
 @renamed_parameters({"trame": "grid"})

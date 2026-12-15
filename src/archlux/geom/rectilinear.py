@@ -432,6 +432,31 @@ def _cut_up(poly: Polygon) -> list[Polygon]:
         raise InvariantViolation(("invalid or zero-area polygon",))
     if _is_rectangle(poly):
         return [poly]
+    parts = _guillotine(poly)
+    result: list[Polygon] = []
+    for part in parts:
+        result.extend(_cut_up(part))
+    return result
+
+
+def _guillotine(poly: Polygon) -> list[Polygon]:
+    """One guillotine cut, vertical first, its pieces sorted left to right, bottom to top.
+
+    Parameters
+    ----------
+    poly
+        Valid, non-rectangular polygon.
+
+    Returns
+    -------
+    list of Polygon
+        At least two pieces.
+
+    Raises
+    ------
+    InvariantViolation
+        No cut is found, or the cut does not split the polygon.
+    """
     cut = _best_vertical_cut(poly)
     if cut is None:
         cut = _best_horizontal_cut(poly)
@@ -441,10 +466,7 @@ def _cut_up(poly: Polygon) -> list[Polygon]:
     if len(parts) < 2:
         raise InvariantViolation(("the cut did not split the polygon",))
     parts.sort(key=lambda g: (round(g.bounds[0], 9), round(g.bounds[1], 9)))
-    result: list[Polygon] = []
-    for part in parts:
-        result.extend(_cut_up(part))
-    return result
+    return parts
 
 
 def _detect_merges(rects: tuple[Room, ...]) -> tuple[tuple[int, int, str], ...]:
@@ -463,29 +485,57 @@ def _detect_merges(rects: tuple[Room, ...]) -> tuple[tuple[int, int, str], ...]:
     clean: list[tuple[int, int, str]] = []
     for i, a in enumerate(rects):
         for j in range(i + 1, len(rects)):
-            b = rects[j]
-            if abs((a.x + a.w) - b.x) <= _TOL_RECT:
-                y0 = max(a.y, b.y)
-                y1 = min(a.y + a.h, b.y + b.h)
-                if y1 - y0 > _TOL_RECT:
-                    clean.append((i, j, MERGE_RIGHT))
-            elif abs((b.x + b.w) - a.x) <= _TOL_RECT:
-                y0 = max(a.y, b.y)
-                y1 = min(a.y + a.h, b.y + b.h)
-                if y1 - y0 > _TOL_RECT:
-                    clean.append((j, i, MERGE_RIGHT))
-            if abs((a.y + a.h) - b.y) <= _TOL_RECT:
-                x0 = max(a.x, b.x)
-                x1 = min(a.x + a.w, b.x + b.w)
-                if x1 - x0 > _TOL_RECT:
-                    clean.append((i, j, MERGE_TOP))
-            elif abs((b.y + b.h) - a.y) <= _TOL_RECT:
-                x0 = max(a.x, b.x)
-                x1 = min(a.x + a.w, b.x + b.w)
-                if x1 - x0 > _TOL_RECT:
-                    clean.append((j, i, MERGE_TOP))
+            clean.extend(_shared_edges(i, a, j, rects[j]))
     clean.sort()
     return tuple(clean)
+
+
+def _overlap_length(low_a: float, high_a: float, low_b: float, high_b: float) -> float:
+    """Length shared by the intervals ``[low_a, high_a]`` and ``[low_b, high_b]``.
+
+    Parameters
+    ----------
+    low_a, high_a
+        First interval.
+    low_b, high_b
+        Second interval.
+
+    Returns
+    -------
+    float
+        Overlap length; negative when the intervals are disjoint.
+    """
+    return min(high_a, high_b) - max(low_a, low_b)
+
+
+def _shared_edges(i: int, a: Room, j: int, b: Room) -> list[tuple[int, int, str]]:
+    """Fusions between rectangles ``a`` (index ``i``) and ``b`` (index ``j``).
+
+    Parameters
+    ----------
+    i, a
+        Index and first rectangle.
+    j, b
+        Index and second rectangle.
+
+    Returns
+    -------
+    list of (int, int, str)
+        At most one horizontal and one vertical fusion, oriented left→right and
+        bottom→top.
+    """
+    found: list[tuple[int, int, str]] = []
+    side = _overlap_length(a.y, a.y + a.h, b.y, b.y + b.h) > _TOL_RECT
+    if abs((a.x + a.w) - b.x) <= _TOL_RECT:
+        found.extend([(i, j, MERGE_RIGHT)] if side else [])
+    elif abs((b.x + b.w) - a.x) <= _TOL_RECT:
+        found.extend([(j, i, MERGE_RIGHT)] if side else [])
+    top = _overlap_length(a.x, a.x + a.w, b.x, b.x + b.w) > _TOL_RECT
+    if abs((a.y + a.h) - b.y) <= _TOL_RECT:
+        found.extend([(i, j, MERGE_TOP)] if top else [])
+    elif abs((b.y + b.h) - a.y) <= _TOL_RECT:
+        found.extend([(j, i, MERGE_TOP)] if top else [])
+    return found
 
 
 @renamed_parameters({"polygone": "polygon", "type_piece": "room_type"})
@@ -660,20 +710,42 @@ def minimum_area_shares(
     shares: dict[str, float] = {}
     for fused in merges:
         members = [by_id[r.id] for r in fused.rectangles if r.id in by_id]
-        if not members:
-            continue
-        minimum = max(regulation.min_area(member.type) for member in members)
-        total = sum(member.w * member.h for member in members)
-        if total <= 0.0:
-            raise UnsupportedInput(f"fused room {fused.id} has no area in the proposed plan")
-        for member in members:
-            # The solver accepts each rectangle up to AREA_PROOF_M2 below its share; the
-            # proof accepts the union up to AREA_PROOF_M2 once. Adding that tolerance to
-            # every share keeps k sub-rectangles from missing the minimum by k * tol.
-            shares[member.id] = minimum * (member.w * member.h) / total + (
-                AREA_PROOF_M2 if minimum > 0.0 else 0.0
-            )
+        if members:
+            shares.update(_fused_shares(fused.id, members, regulation))
     return shares
+
+
+def _fused_shares(fused_id: str, members: list[Room], regulation: Regulation) -> dict[str, float]:
+    """Shares of one fused room's minimum, in proportion to each member's area.
+
+    Parameters
+    ----------
+    fused_id
+        Identifier of the fused room, for the error message.
+    members
+        Its sub-rectangles found in the plan (at least one).
+    regulation
+        Minimum area by room type; the largest minimum of the members applies.
+
+    Returns
+    -------
+    dict of str to float
+        Minimum area of every member.
+
+    Raises
+    ------
+    UnsupportedInput
+        The members have no area.
+    """
+    minimum = max(regulation.min_area(member.type) for member in members)
+    total = sum(member.w * member.h for member in members)
+    if total <= 0.0:
+        raise UnsupportedInput(f"fused room {fused_id} has no area in the proposed plan")
+    # The solver accepts each rectangle up to AREA_PROOF_M2 below its share; the
+    # proof accepts the union up to AREA_PROOF_M2 once. Adding that tolerance to
+    # every share keeps k sub-rectangles from missing the minimum by k * tol.
+    slack = AREA_PROOF_M2 if minimum > 0.0 else 0.0
+    return {member.id: minimum * (member.w * member.h) / total + slack for member in members}
 
 
 _Row = tuple[str, dict[str, float], float]
@@ -766,31 +838,59 @@ def overlap_constraints(
     for i, j, kind in room.merges:
         if kind not in (MERGE_RIGHT, MERGE_TOP):
             raise InvariantViolation((f"unknown fusion kind: {kind!r}",))
-        a, b = room.rectangles[i], room.rectangles[j]
-        axis = "y" if kind == MERGE_RIGHT else "x"
-        a0, a1, a_low, a_high = _interval(a, axis)
-        b0, b1, b_low, b_high = _interval(b, axis)
-        pair = f"{a.id}|{b.id}"
-        for end, (va, vb, fa, fb) in (
-            ("low", (a0, b0, a_low, b_low)),
-            ("high", (a1, b1, a_high, b_high)),
-        ):
-            if abs(va - vb) <= _TOL_RECT:
-                equalities.append((f"fusion {pair}: aligned {end} ends", _difference(fa, fb), 0.0))
-            elif va < vb:
-                inequalities.append((f"fusion {pair}: {end} end order", _difference(fa, fb), 0.0))
-            else:
-                inequalities.append((f"fusion {pair}: {end} end order", _difference(fb, fa), 0.0))
-        max_low = a_low if a0 >= b0 else b_low
-        min_high = a_high if a1 <= b1 else b_high
-        inequalities.append(
-            (f"fusion {pair}: minimum contact", _difference(max_low, min_high), -min_contact)
+        eq, ineq = _fusion_rows(
+            room.rectangles[i], room.rectangles[j], kind, min_contact=min_contact
         )
+        equalities.extend(eq)
+        inequalities.extend(ineq)
     for _, terms, _ in (*equalities, *inequalities):
-        for name in terms:
-            if name not in index:
-                raise InvariantViolation((f"variable missing from the index: {name}",))
+        missing = [name for name in terms if name not in index]
+        if missing:
+            raise InvariantViolation((f"variable missing from the index: {missing[0]}",))
     return tuple(equalities), tuple(inequalities)
+
+
+def _fusion_rows(
+    a: Room, b: Room, kind: str, *, min_contact: float
+) -> tuple[list[_Row], list[_Row]]:
+    """Rows keeping the shape of one fusion of :func:`overlap_constraints`.
+
+    Parameters
+    ----------
+    a, b
+        The two glued sub-rectangles, in the fusion's orientation.
+    kind
+        ``MERGE_RIGHT`` or ``MERGE_TOP``.
+    min_contact
+        Minimum length of the shared edge, in metres.
+
+    Returns
+    -------
+    tuple of list
+        ``(equalities, inequalities)`` for this fusion.
+    """
+    axis = "y" if kind == MERGE_RIGHT else "x"
+    a0, a1, a_low, a_high = _interval(a, axis)
+    b0, b1, b_low, b_high = _interval(b, axis)
+    pair = f"{a.id}|{b.id}"
+    equalities: list[_Row] = []
+    inequalities: list[_Row] = []
+    for end, (va, vb, fa, fb) in (
+        ("low", (a0, b0, a_low, b_low)),
+        ("high", (a1, b1, a_high, b_high)),
+    ):
+        if abs(va - vb) <= _TOL_RECT:
+            equalities.append((f"fusion {pair}: aligned {end} ends", _difference(fa, fb), 0.0))
+        else:
+            first, second = (fa, fb) if va < vb else (fb, fa)
+            label = f"fusion {pair}: {end} end order"
+            inequalities.append((label, _difference(first, second), 0.0))
+    max_low = a_low if a0 >= b0 else b_low
+    min_high = a_high if a1 <= b1 else b_high
+    inequalities.append(
+        (f"fusion {pair}: minimum contact", _difference(max_low, min_high), -min_contact)
+    )
+    return equalities, inequalities
 
 
 def _rows(rows: tuple[_Row, ...], index: dict[str, int]) -> tuple[sparse.csr_matrix, np.ndarray]:
@@ -819,6 +919,33 @@ def _rows(rows: tuple[_Row, ...], index: dict[str, int]) -> tuple[sparse.csr_mat
                 values.append(coefficient)
     matrix = sparse.coo_matrix((values, (lines, columns)), shape=(len(rows), len(index))).tocsr()
     return matrix, np.asarray([rhs for _, _, rhs in rows], dtype=float)
+
+
+def _stack(
+    matrix: sparse.csr_matrix, rhs: np.ndarray, rows: tuple[_Row, ...], index: dict[str, int]
+) -> tuple[sparse.csr_matrix, np.ndarray]:
+    """Append labelled rows to a system; unchanged when there are none.
+
+    Parameters
+    ----------
+    matrix, rhs
+        Existing system.
+    rows
+        Rows to append.
+    index
+        Column index of each variable.
+
+    Returns
+    -------
+    tuple of csr_matrix and ndarray
+        The system with the rows appended.
+    """
+    if not rows:
+        return matrix, rhs
+    extra, extra_rhs = _rows(rows, index)
+    if not matrix.shape[0]:
+        return extra, extra_rhs
+    return sparse.vstack([matrix, extra], format="csr"), np.concatenate([rhs, extra_rhs])
 
 
 @renamed_parameters({"piece": "room"})
@@ -850,15 +977,8 @@ def extend_merges(poly: Polytope, room: RectilinearRoom, *, min_contact: float =
     equalities = merges + aligned
     if not equalities and not ordered:
         return poly
-    a_eq, b_eq, a, b = poly.A_eq, poly.b_eq, poly.A, poly.b
-    if equalities:
-        extra, rhs = _rows(equalities, poly.index)
-        a_eq = sparse.vstack([poly.A_eq, extra], format="csr") if poly.A_eq.shape[0] else extra
-        b_eq = np.concatenate([poly.b_eq, rhs]) if poly.A_eq.shape[0] else rhs
-    if ordered:
-        extra, rhs = _rows(ordered, poly.index)
-        a = sparse.vstack([poly.A, extra], format="csr") if poly.A.shape[0] else extra
-        b = np.concatenate([poly.b, rhs]) if poly.A.shape[0] else rhs
+    a_eq, b_eq = _stack(poly.A_eq, poly.b_eq, equalities, poly.index)
+    a, b = _stack(poly.A, poly.b, ordered, poly.index)
     return replace(
         poly,
         A=a,

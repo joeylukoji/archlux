@@ -169,31 +169,13 @@ def validate_gradient(
     signs: list[bool] = []
     for x in matrix:
         declared = np.asarray(surrogate.gradient(x, orientation), dtype=float).ravel()
-        target = (
-            _finite_differences(oracle, x, orientation, step_fd)
-            if oracle is not None
-            else _finite_differences(surrogate, x, orientation, step_fd)
+        target = _finite_differences(
+            oracle if oracle is not None else surrogate, x, orientation, step_fd
         )
-        norm_c = float(np.linalg.norm(target))
-        norm_d = float(np.linalg.norm(declared))
-        if norm_c < _TINY and norm_d < _TINY:
-            errors.append(0.0)
-            cosine.append(1.0)
-            signs.extend([True] * declared.size)
-            continue
-        denom = max(norm_c, _TINY)
-        errors.append(float(np.linalg.norm(declared - target) / denom))
-        if norm_c > _TINY and norm_d > _TINY:
-            cosine.append(float(np.dot(declared, target) / (norm_d * norm_c)))
-        else:
-            cosine.append(0.0)
-        for a, b in zip(declared, target, strict=True):
-            if abs(b) < 1e-3:
-                continue
-            if abs(a) < _TINY:
-                signs.append(False)
-            else:
-                signs.append((a >= 0.0) == (b >= 0.0))
+        error, cos, point_signs = _compare_point(declared, target)
+        errors.append(error)
+        cosine.append(cos)
+        signs.extend(point_signs)
     report = GradientReport(
         max_relative_error=max(errors) if errors else 0.0,
         mean_cosine=float(np.mean(cosine)) if cosine else 1.0,
@@ -202,22 +184,93 @@ def validate_gradient(
         seed=seed,
         passed=False,
     )
-    if oracle is None:
-        passed = report.max_relative_error <= tolerance
-        if not passed:
+    _raise_unless_passed(report, oracle is None, tolerance, sign_threshold)
+    return replace(report, passed=True)
+
+
+def _compare_point(declared: np.ndarray, target: np.ndarray) -> tuple[float, float, list[bool]]:
+    """Relative error, cosine and per-coordinate sign matches at one point.
+
+    Parameters
+    ----------
+    declared
+        Gradient declared by the surrogate.
+    target
+        Finite-difference slope it is compared with.
+
+    Returns
+    -------
+    tuple
+        ``(relative_error, cosine, signs)``; both null gradients agree fully, and a
+        coordinate whose target slope is below 1e-3 casts no sign vote.
+    """
+    norm_c = float(np.linalg.norm(target))
+    norm_d = float(np.linalg.norm(declared))
+    if norm_c < _TINY and norm_d < _TINY:
+        return 0.0, 1.0, [True] * declared.size
+    error = float(np.linalg.norm(declared - target) / max(norm_c, _TINY))
+    both = norm_c > _TINY and norm_d > _TINY
+    cos = float(np.dot(declared, target) / (norm_d * norm_c)) if both else 0.0
+    # ``not <`` rather than ``>=``: a NaN target slope still casts a (False) vote.
+    signs = [_same_sign(a, b) for a, b in zip(declared, target, strict=True) if not abs(b) < 1e-3]
+    return error, cos, signs
+
+
+def _same_sign(declared: float, target: float) -> bool:
+    """Whether a declared slope has the sign of the target; a null one never does.
+
+    Parameters
+    ----------
+    declared
+        Declared slope along one coordinate.
+    target
+        Reference slope along the same coordinate.
+
+    Returns
+    -------
+    bool
+        True when both are non-negative or both negative, and ``declared`` is not null.
+    """
+    # ``if <`` rather than ``>=``: a NaN declared slope compares by sign, as it always did.
+    if abs(declared) < _TINY:
+        return False
+    return (declared >= 0.0) == (target >= 0.0)
+
+
+def _raise_unless_passed(
+    report: GradientReport, self_check: bool, tolerance: float, sign_threshold: float
+) -> None:
+    """Raise :class:`InvalidSurrogate` when the report fails its mode's criterion.
+
+    Parameters
+    ----------
+    report
+        Diagnostic to judge.
+    self_check
+        True in self-check mode (relative error), false against a reference (signs).
+    tolerance
+        Maximal relative error in self-check.
+    sign_threshold
+        Minimal sign agreement against a reference.
+
+    Raises
+    ------
+    InvalidSurrogate
+        The criterion is not met; the report travels with the exception.
+    """
+    if self_check:
+        # Written as ``not <=`` so that a NaN error fails, as it always did.
+        if not report.max_relative_error <= tolerance:
             raise InvalidSurrogate(
                 f"relative error {report.max_relative_error:.3g} > {tolerance}",
                 report=report,
             )
-    else:
-        passed = report.sign_agreement >= sign_threshold
-        if not passed:
-            raise InvalidSurrogate(
-                f"sign agreement {report.sign_agreement:.3f} < {sign_threshold} "
-                "— do not move on to milestone 5",
-                report=report,
-            )
-    return replace(report, passed=True)
+    elif not report.sign_agreement >= sign_threshold:
+        raise InvalidSurrogate(
+            f"sign agreement {report.sign_agreement:.3f} < {sign_threshold} "
+            "— do not move on to milestone 5",
+            report=report,
+        )
 
 
 __getattr__ = lazy_aliases(
