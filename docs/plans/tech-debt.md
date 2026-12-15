@@ -79,3 +79,7 @@ byte for byte against the real data (`D:/archlux-donnees`).
 
 `mypy src` is clean; `mypy src experiments` reports 29 errors in 10 files (all
 pre-existing in the scripts). Recounted 2026-12-15: 79 errors in 17 files.
+**Paid off 2026-12-15**: the scripts are annotated (type-only changes; every
+reproducible output is still byte-identical, `scripts/results.py --check`), the
+`bench.breakdown` and `bench.ensemble` signatures accept arrays as they already did at
+run time, and CI runs `mypy src/ examples/ experiments/`.

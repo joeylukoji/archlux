@@ -45,6 +45,7 @@ from archlux.export.svg import sheet
 from archlux.geom.graph import deduce_order
 from archlux.geom.polytope import build_polytope, vectorize
 from archlux.light.analytic import AnalyticSurrogate
+from archlux.light.protocol import Surrogate
 from archlux.types import Orientation
 
 BUDGET = BUDGETS[-1]  # largest repair budget swept by j8_generation.py
@@ -53,7 +54,7 @@ AZIMUTHS = tuple(range(0, 360, 45))
 ROOT = Path("results/orientation")
 
 
-def _score(plan, context, surrogate) -> float:
+def _score(plan: ax.Plan, context: ax.Context, surrogate: Surrogate) -> float:
     """Value of the surrogate for this plan under this orientation."""
     poly = build_polytope(deduce_order(plan), context)
     return float(surrogate.evaluate(vectorize(plan, poly.index), context.orientation))
@@ -92,11 +93,12 @@ def main() -> None:
             valid = ax.legalize(proposed, context, tiling=True, repair_budget=BUDGET)
         except ax.ArchluxError:
             continue
+        assert valid.certificate is not None  # legalize always certifies its result
         if not valid.certificate.geometry.valid or len(valid.rooms) < 4:
             continue
         kept += 1
 
-        panels: list[tuple[object, str]] = []
+        panels: list[tuple[ax.Plan, str]] = []
         scores: list[tuple[int, float, float, float, float, float, float]] = []
         for azimuth in AZIMUTHS:
             ctx_az = replace(context, orientation=Orientation(deg=float(azimuth)))

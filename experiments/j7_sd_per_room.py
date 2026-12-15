@@ -18,6 +18,7 @@ from scipy import stats
 
 from archlux.data.loaders import (
     DEFAULT_SUN_COLUMN,
+    MSDApartment,
     load_msd,
     load_sd_labels,
     split_by_site,
@@ -43,7 +44,7 @@ train, calib, test = split_by_site(kept, seed=SEED)
 print(f"apartments: {len(kept)}  sites: {len({a.site_id for a in kept})}")
 
 
-def pairs(batch: list) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def pairs(batch: list[MSDApartment]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(analytic, area, truth) **per source room**."""
     pred: list[float] = []
     areas: list[float] = []
@@ -83,7 +84,8 @@ print(f"rooms: train {p_tr.size} | calibration {p_ca.size} | test {p_te.size}")
 def fit(input_tr: np.ndarray, input_te: np.ndarray) -> np.ndarray:
     """Affine rescaling on the train set. The analytic surrogate is in arbitrary units."""
     slope, intercept = np.polyfit(input_tr, y_tr, 1)
-    return slope * input_te + intercept
+    rescaled: np.ndarray = slope * input_te + intercept
+    return rescaled
 
 
 def score(pred: np.ndarray) -> tuple[float, float, float]:

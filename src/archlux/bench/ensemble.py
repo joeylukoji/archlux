@@ -161,7 +161,7 @@ class EnsembleSurrogate:
 
 def fit_dense_ensemble(
     xs: Sequence[np.ndarray],
-    ys: Sequence[float],
+    ys: Sequence[float] | np.ndarray,
     orientations: Sequence[Orientation],
     *,
     k: int,
@@ -174,7 +174,7 @@ def fit_dense_ensemble(
     ----------
     xs : sequence of numpy.ndarray
         Training decision vectors.
-    ys : sequence of float
+    ys : sequence of float or ndarray
         Their reference values.
     orientations : sequence of Orientation
         Their azimuths.

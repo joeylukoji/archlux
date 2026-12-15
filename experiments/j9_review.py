@@ -47,6 +47,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -101,6 +102,10 @@ class Config:
 
 
 PUBLISHED = Config(budget=3.0, penalty=0.0, min_area=None)
+
+
+Row = dict[str, Any]
+"""One raw row or JSON record: mixed values (str, int, float, bool)."""
 
 
 def generated_context(plan: Plan, azimuth: float, min_area: float | None) -> Context:
@@ -183,10 +188,10 @@ def _matches_legalize(valid: Plan, ctx: Context, variant: Plan, config: Config) 
 
 def variant_row(
     name: str, valid: Plan, azimuth: int, config: Config, envelope: FeatureEnvelope | None
-) -> dict[str, object]:
+) -> Row:
     """One variant: predicted and reference gains, displacement, solver and validator."""
     ctx = generated_context(valid, azimuth, config.min_area)
-    row: dict[str, object] = {"plan": name, "azimuth": azimuth, "config": config.label}
+    row: Row = {"plan": name, "azimuth": azimuth, "config": config.label}
     row |= {"budget_m": config.budget, "penalty": config.penalty}
     row["min_area_m2"] = "" if config.min_area is None else config.min_area
     s0, r0 = score(valid, ctx, SURROGATE), score(valid, ctx, REFERENCE)
@@ -240,11 +245,11 @@ def _ms(start: float) -> float:
     return 1000.0 * (time.perf_counter() - start)
 
 
-def legalized_inputs(data: dict[str, dict[str, object]]) -> dict[str, Plan]:
+def legalized_inputs(data: dict[str, Row]) -> dict[str, Plan]:
     """Legalize each rebuilt generated plan on the current code (tiling, budget 16)."""
     out = {}
     for name, entry in sorted(data.items()):
-        proposed = from_dict(entry["proposed"])  # type: ignore[arg-type]
+        proposed = from_dict(entry["proposed"])
         ctx = generated_context(proposed, 0, None)
         out[name] = ax.legalize(proposed, ctx, tiling=True, repair_budget=REPAIR_BUDGET)
     return out
@@ -261,13 +266,13 @@ def input_envelope(valid: dict[str, Plan]) -> FeatureEnvelope:
     return fit_envelope(xs, orientations)
 
 
-def old_rows(data: dict[str, dict[str, object]]) -> list[dict[str, object]]:
+def old_rows(data: dict[str, Row]) -> list[Row]:
     """The 48 published variants, re-scored: surrogate (check) and reference (new)."""
     rows = []
     for name, entry in sorted(data.items()):
-        valid = from_dict(entry["legalized_published"])  # type: ignore[arg-type]
+        valid = from_dict(entry["legalized_published"])
         published = _published_table(name)
-        for azimuth, plan_dict in sorted(entry["old_variants"].items(), key=lambda t: int(t[0])):  # type: ignore[union-attr]
+        for azimuth, plan_dict in sorted(entry["old_variants"].items(), key=lambda t: int(t[0])):
             variant = from_dict(plan_dict)
             ctx = generated_context(valid, int(azimuth), None)
             s0, s1 = score(valid, ctx, SURROGATE), score(variant, ctx, SURROGATE)
@@ -341,7 +346,7 @@ def _gain(valid: Plan, ctx: Context, budget: float) -> tuple[float, float] | Non
     )
 
 
-def decomposition(valid: dict[str, Plan]) -> list[dict[str, object]]:
+def decomposition(valid: dict[str, Plan]) -> list[Row]:
     """Median gains with the constraints of one protocol on the plans of the other."""
     synthetic = dict(sorted(generate_corpus(6 if QUICK else 30, seed=SEED).items()))
     cells: list[tuple[str, str, list[tuple[float, float]]]] = []
@@ -386,14 +391,14 @@ def decomposition(valid: dict[str, Plan]) -> list[dict[str, object]]:
     ]
 
 
-def timing_rows(data: dict[str, dict[str, object]]) -> list[dict[str, object]]:
+def timing_rows(data: dict[str, Row]) -> list[Row]:
     """Per (plan, azimuth): L1 legalization, with tiling, and Frank-Wolfe at 3 m."""
     rows = []
     for name, entry in sorted(data.items())[:N_TIMING]:
-        proposed = from_dict(entry["proposed"])  # type: ignore[arg-type]
+        proposed = from_dict(entry["proposed"])
         for azimuth in AZIMUTHS:
             ctx = generated_context(proposed, azimuth, None)
-            row: dict[str, object] = {"plan": name, "azimuth": azimuth}
+            row: Row = {"plan": name, "azimuth": azimuth}
             start = time.perf_counter()
             try:
                 ax.legalize(proposed, ctx)
@@ -422,7 +427,7 @@ def timing_rows(data: dict[str, dict[str, object]]) -> list[dict[str, object]]:
     return rows
 
 
-def machine() -> dict[str, object]:
+def machine() -> Row:
     """Where the timings were taken."""
     return {
         "system": platform.system(),
@@ -434,7 +439,7 @@ def machine() -> dict[str, object]:
     }
 
 
-def write_csv(path: Path, rows: list[dict[str, object]]) -> None:
+def write_csv(path: Path, rows: list[Row]) -> None:
     keys: list[str] = []
     for row in rows:
         keys += [k for k in row if k not in keys]
@@ -464,7 +469,7 @@ def _median_ci(values: list[float], clusters: list[str]) -> tuple[float, float, 
     return statistics.median(values), float(low), float(high)
 
 
-def _sweep_table(rows: list[dict[str, object]]) -> list[str]:
+def _sweep_table(rows: list[Row]) -> list[str]:
     lines = [
         "| budget (m) | penalty λ | min area | ok / n | median predicted gain [95 % CI by plan] "
         "| median reference gain | sign agrees | saturated | rooms < 4 m² | "
@@ -503,10 +508,10 @@ def _sweep_table(rows: list[dict[str, object]]) -> list[str]:
 
 
 def report(
-    rows: list[dict[str, object]],
-    old: list[dict[str, object]],
-    parts: list[dict[str, object]],
-    timing: list[dict[str, object]],
+    rows: list[Row],
+    old: list[Row],
+    parts: list[Row],
+    timing: list[Row],
 ) -> str:
     """The Markdown summary."""
     published = [r for r in rows if r["config"] == PUBLISHED.label and r["status"] == "ok"]
