@@ -569,6 +569,22 @@ But : structure à 10/10. Chaque bloc passe par la séquence
 > partiellement atteinte. Le reste (modules > 400 lignes, 17 fonctions > CC 10,
 > 8 scripts > 50 lignes, couverture et revue non remesurées) est consigné comme dette
 > technique dans `docs/plans/tech-debt.md`.
+>
+> **Mise à jour (2026-12-15)** : la dette est remboursée point par point (PR empilées
+> #57 à #62), sans changer un seul résultat publié (`scripts/results.py --check`) :
+> - aucune fonction au-delà de CC 10, porte tenue en CI (`make check-complexity`) ;
+> - aucun module au-delà de 400 lignes de **code** (docstrings et commentaires non
+>   comptés), cliquet `tests/test_module_size.py` à 0 ;
+> - couverture 97,0 % des lignes, 90,2 % des branches, chaque seuil vérifié en CI
+>   (`scripts/check_coverage.py`) ;
+> - `mypy` strict aussi sur `experiments/` ;
+> - scripts d'expérience : les 9 scripts synthétiques au-delà de 50 lignes passent sous
+>   la limite, sorties identiques octet pour octet. Restent 10 scripts de corpus
+>   (`j7_*`, `j8_*`, `j9_*`), nommés dans `tests/test_experiment_size.py` : leur
+>   déplacement doit être vérifié sur les données, absentes du dépôt.
+>
+> Reste de la porte : la nouvelle revue `python-design-patterns` /
+> `review-and-refactor` (0 Critique, 0 Majeur) et les 10 scripts de corpus.
 
 ---
 
