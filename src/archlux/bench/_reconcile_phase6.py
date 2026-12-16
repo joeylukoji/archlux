@@ -1,4 +1,4 @@
-"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.4, 6.5, 6.6, Graph2Plan).
+"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.3, 6.4, 6.5, 6.6, Graph2Plan).
 
 Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
 claim is the one of the frozen result summary (``results/p6*.md``, the lab's
@@ -21,6 +21,7 @@ from archlux.bench._reconcile_base import Claim, Verdict, _pct, _rows, _true, _w
 from archlux.bench.stats import tost
 
 P61 = "p61_per_room_raw.csv"
+P63 = "p63_baselines_raw.csv"
 P64 = "p64_selection_raw.csv"
 P65 = "p65_repair_baselines_raw.csv"
 P66 = "p66_active_raw.csv"
@@ -200,6 +201,46 @@ def _t_interval(values: Sequence[float], scale: float = 1.0, unit: str = "") -> 
     half /= float(np.sqrt(len(values)))
     low, high = scale * (mean - half), scale * (mean + half)
     return f"{scale * mean:.1f}{unit} [{low:.1f} ; {high:.1f}]"
+
+
+_P63_MODELS = ("perceptron with openings", "ensemble", "floor area alone", "analytic per room")
+
+
+def _p63(root: Path) -> list[Claim]:
+    """6.3: per-room Spearman rho on the test sites, ``p63_baselines_raw.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        Rho of the two models and two baselines, with the test sample's size.
+    """
+    rows = _rows(root / P63)
+    rho = []
+    for model in _P63_MODELS:
+        kept = [r for r in rows if r["model"] == model]
+        target = [float(r["target"]) for r in kept]
+        rho.append(scipy_stats.spearmanr(target, [float(r["prediction"]) for r in kept]))
+    kept = [r for r in rows if r["model"] == _P63_MODELS[0]]
+    text = " / ".join(f"{float(r.statistic):+.3f}" for r in rho)
+    text += f" ({len(kept)} rooms, {len({r['site'] for r in kept})} sites)"
+    return [
+        _claim(
+            "6.3",
+            "Spearman rho: perceptron / ensemble / floor area / analytic",
+            "+0.711 / +0.763 / +0.526 / +0.395",
+            text,
+            source=P63,
+            formula="scipy.stats.spearmanr(target, prediction) per model on the test rooms",
+            unit="room, clustered in 48 held-out Swiss Dwellings sites",
+            note="target sun_201803211200_mean, one instant's irradiance, not an sDA; the "
+            "cluster intervals (2,000 site resamples) are in p63_baselines.md",
+        )
+    ]
 
 
 _P64_PRINTED = {
@@ -455,6 +496,6 @@ def phase6_claims(root: Path) -> list[Claim]:
     Returns
     -------
     list of Claim
-        6.1, 6.4, 6.5, 6.6 and Graph2Plan.
+        6.1, 6.3, 6.4, 6.5, 6.6 and Graph2Plan.
     """
-    return [*_p61(root), *_p64(root), *_p65(root), *_p66(root), *_graph2plan(root)]
+    return [*_p61(root), *_p63(root), *_p64(root), *_p65(root), *_p66(root), *_graph2plan(root)]

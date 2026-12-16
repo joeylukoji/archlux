@@ -440,6 +440,17 @@
   "note": "closed-form surrogates on both sides: not a daylight measurement"
  },
  {
+  "bench": "6.3",
+  "quantity": "Spearman rho: perceptron / ensemble / floor area / analytic",
+  "article": "+0.711 / +0.763 / +0.526 / +0.395",
+  "recomputed": "+0.711 / +0.763 / +0.526 / +0.395 (12024 rooms, 48 sites)",
+  "source": "p63_baselines_raw.csv",
+  "formula": "scipy.stats.spearmanr(target, prediction) per model on the test rooms",
+  "unit": "room, clustered in 48 held-out Swiss Dwellings sites",
+  "verdict": "consistent",
+  "note": "target sun_201803211200_mean, one instant's irradiance, not an sDA; the cluster intervals (2,000 site resamples) are in p63_baselines.md"
+ },
+ {
   "bench": "6.4",
   "quantity": "coverage, exchangeable (passive)",
   "article": "88.9 % [86.5 ; 91.3]",
@@ -548,5 +559,60 @@
   "unit": "generated plan, 320 (first RPLAN test items of Graph2Plan's split)",
   "verdict": "cannot_verify",
   "note": "Graph2Plan's input carries coarse positions and areas of the real plan"
+ },
+ {
+  "bench": "J4",
+  "quantity": "held-out sign agreement and mean cosine",
+  "article": "0.93 ; 0.91",
+  "recomputed": "0.93 ; 0.91 (80 points, 640 coordinates)",
+  "source": "j4_reliability.csv",
+  "formula": "row plans=held_out, grouping=all",
+  "unit": "perturbation point on held-out plans",
+  "verdict": "consistent",
+  "note": "against finite differences of the frozen closed-form oracle, not of a simulation"
+ },
+ {
+  "bench": "ablations",
+  "quantity": "fw_surrogate: valid, surrogate / reference gain",
+  "article": "270/270; +1.6 % / +0.7 %; contradicted 7.9 %",
+  "recomputed": "270/270 (100.0 %); median gain +1.6 % / +0.7 %; predicted gain contradicted 18/264 (6.8 %)",
+  "source": "ablations_raw.csv",
+  "formula": "config=fw_surrogate paired with config=repair by (source, init)",
+  "unit": "case = plan x initialisation; 90 independent plans",
+  "verdict": "ambiguous",
+  "note": "validity and median gains match; the contradicted share does not: 7.9 % (21/267) counts, in memory, 6 predicted gains below 1e-4 %, numerical noise that the CSV's six decimals turn into ties, 3 of them 'contradicted'. Quote the share recomputed from the raw rows. The reference is the frozen closed-form oracle: a gain of the model, not a measured daylight gain"
+ },
+ {
+  "bench": "J5",
+  "quantity": "coverage, exchangeable (passive)",
+  "article": "88.6 % [87.6 ; 89.5]",
+  "recomputed": "88.6 % [87.6 ; 89.5]",
+  "source": "j5_selection_raw.csv",
+  "formula": "covered over procedure=passive; cluster bootstrap",
+  "unit": "test plan, clustered by (repetition, source plan): 1000 clusters",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "J5",
+  "quantity": "coverage, selected (passive_on_selected)",
+  "article": "76.0 % [71.9 ; 80.0]",
+  "recomputed": "76.0 % [74.6 ; 77.2]",
+  "source": "j5_selection_raw.csv",
+  "formula": "covered over procedure=passive_on_selected; cluster bootstrap",
+  "unit": "test plan, clustered by (repetition, source plan): 1000 clusters",
+  "verdict": "ambiguous",
+  "note": "the printed interval is the one over the 10 repetitions (mean 76.0 %), while the exchangeable one is the cluster interval: quote both with the same interval"
+ },
+ {
+  "bench": "lab",
+  "quantity": "rooms under the minimum, before / after; certified",
+  "article": "67 ; 0 ; 60/60",
+  "recomputed": "67 -> 0; certified 60/60",
+  "source": "lab/archlux_by_models/results/defects.json",
+  "formula": "under_min_before / under_min_after / certified over the plans",
+  "unit": "drawn plan, 60 (rasterised, read back from pixels)",
+  "verdict": "consistent",
+  "note": "plans drawn for the lab with known defects, not generator outputs"
  }
 ]
