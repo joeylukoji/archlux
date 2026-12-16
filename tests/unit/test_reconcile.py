@@ -112,3 +112,25 @@ def test_phase6_summary_only_numbers_are_not_marked_consistent(claims) -> None: 
 def test_repair_baselines_are_recomputed_from_raw_rows(claims, key, fragment) -> None:  # type: ignore[no-untyped-def]
     assert fragment in claims[key].recomputed
     assert claims[key].verdict == "consistent"
+
+
+@pytest.mark.parametrize(
+    ("key", "fragment", "verdict"),
+    [
+        (("J4", "held-out sign agreement and mean cosine"), "0.93 ; 0.91", "consistent"),
+        (("ablations", "fw_surrogate: valid, surrogate / reference gain"), "18/264", "ambiguous"),
+        (("J5", "coverage, exchangeable (passive)"), "88.6 % [87.6 ; 89.5]", "consistent"),
+        (("J5", "coverage, selected (passive_on_selected)"), "[74.6 ; 77.2]", "ambiguous"),
+        (("lab", "rooms under the minimum, before / after; certified"), "67 -> 0", "consistent"),
+    ],
+)
+def test_draft_numbers_are_recomputed_from_raw_rows(claims, key, fragment, verdict) -> None:  # type: ignore[no-untyped-def]
+    assert fragment in claims[key].recomputed
+    assert claims[key].verdict == verdict
+
+
+def test_p63_rank_correlations_are_recomputed_from_raw_rows(claims) -> None:  # type: ignore[no-untyped-def]
+    claim = claims["6.3", "Spearman rho: perceptron / ensemble / floor area / analytic"]
+    assert "+0.711 / +0.763 / +0.526 / +0.395" in claim.recomputed
+    assert "12024 rooms, 48 sites" in claim.recomputed
+    assert claim.verdict == "consistent"
