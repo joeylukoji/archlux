@@ -8,6 +8,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Fixed — fused rectilinear rooms and recovered grids (certificate change: next major version)
+
+Found by reading drawn plans (`lab/archlux_by_models`). The validator and the proof now accept plans they wrongly refused; per the project rule, this changes `certify` and belongs to the next major version.
+
+- `geom.rectilinear.decompose(..., strategy="widest")` (new `geom/rectilinear_widest.py`): keeps the guillotine partition whose narrowest rectangle side or seam is the widest, so a T-shaped hallway is no longer cut into a 0.19 m sliver that `min_width` then widens on a valid plan. `"convention"` stays the default.
+- `min_width` is a property of a room, not of the rectangles a decomposition cuts it into (new `geom/rectilinear_seams.py`, `seam_floor`, `member_bounds`): a rectangle of a fused room keeps as floor the smaller of `min_width` and its drawn side, a seam the smaller of `min_width` and its drawn length. `certify.validation` no longer checks the width of a fused room's rectangles; `certify.proof` uses the same seam floor.
+- `geom.grid.deduce_grid`: when the grid fails to verify, strips thinner than `min_width` that no room owns are merged, narrowest first (0.10, 0.20, 0.40 m, then `min_width`), and only while the grid still fails (`grid_repair._merge_thin_strips`).
+
 ### Changed — every synthetic experiment script under 50 lines (tech-debt D3, synthetic half)
 
 - The nine synthetic scripts over the `ARCHITECTURE.md` §11 limit move their code into `archlux.bench`, outputs byte-identical (`scripts/results.py --check`; a run before and after for `ablations.py`, `j5_rooms.py` and `j7_sd_groups.py`):
