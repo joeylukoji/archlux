@@ -20,15 +20,36 @@ model's output, a plan drawn by an LLM, or a French builder's brochure plan like
 | Model | Venue | Code | Weights | Status here |
 |---|---|---|---|---|
 | **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU; all three stages run on the first 320 RPLAN test outlines (about 7 min on 4 CPUs). 310/320 raw outputs certified by archlux with every room kept (§6). |
-| **GSDiff** (Hu et al.) | AAAI 2025 | [SizheHu/GSDiff](https://github.com/SizheHu/GSDiff) | Google Drive | Code only: the session's network refuses Google Drive. |
-| **FloorPlan-Diffusion** | open-source, updated 2026 | [youssefzuaiter/FloorPlan-Diffusion](https://github.com/youssefzuaiter/FloorPlan-Diffusion) | Google Drive | Code only, same reason. |
+| **Graph2Plan** (Hu et al.) | SIGGRAPH 2020 | [HanHan55/Graph2plan](https://github.com/HanHan55/Graph2plan) | in the repository (`Interface/model/model.pth`); RPLAN split as a GitHub release asset | **Third generator.** Network run on CPU on the first 320 test items of its own RPLAN split (318 of them DiffPlanner's outlines), 5 minutes. 313/320 raw outputs certified by archlux with every room kept (§6, `results/graph2plan.md`). No licence file: weights and code kept out of the repository. |
+| **GSDiff** (Hu et al.) | AAAI 2025 | [SizheHu/GSDiff](https://github.com/SizheHu/GSDiff) | Google Drive | Code only: the session's network refuses Google Drive; no Hugging Face mirror found (2026-12-16). |
+| **FloorPlan-Diffusion** | open-source, updated 2026 | [youssefzuaiter/FloorPlan-Diffusion](https://github.com/youssefzuaiter/FloorPlan-Diffusion) | Google Drive | Code only, same reasons. |
+| House-GAN++ (Nauata et al.) | CVPR 2021 | [ennauata/houseganpp](https://github.com/ennauata/houseganpp) | in the repository (`checkpoints/pretrained.pth`, GPL-3.0, research only) | Reachable, not benchmarked: it ships 6 input graphs only (rooms *and* doors as nodes, RPLAN JSON with wall segments) and outputs 64×64 masks, so a fair run needs a door-graph builder and a mask vectorizer. Next candidate. |
 | HouseDiffusion (reference) | CVPR 2023 | [aminshabani/house_diffusion](https://github.com/aminshabani/house_diffusion) | Google Drive | Already measured in `results/j8_generation.md`: about 20 % of plans certified *and* intact. |
 | Floorplan-Diffusion (ICMR 2025), GreenPlanner, FloorplanMAE, the MLLM tokenization paper (arXiv 2603.11640), FloorOpt (arXiv 2612.15330) | 2025-2026 | no usable release found | — | Listed for completeness. |
 
-DiffPlanner was the only recent model whose weights the sandbox could fetch. Its test
-set (RPLAN, the dataset all of these models train on) is used as the "model-style"
-input: real RPLAN plans have exactly the defects generators reproduce (wall jogs,
-L-shaped living rooms, 0.3 m seams, balconies).
+DiffPlanner was the only recent model whose weights the sandbox could fetch. Once
+github.com, huggingface.co, zenodo.org and export.arxiv.org were allowed, the search
+for a third generator (2026-12-16) went as follows:
+
+- **GitHub**: Graph2Plan and House-GAN++ ship their weights *inside* their
+  repositories, and Graph2Plan's preprocessed RPLAN split is a release asset. Graph2Plan
+  was chosen: like DiffPlanner it outputs one box per room on an RPLAN outline, so the
+  same reader and the same protocols apply, plan for plan.
+- **Hugging Face** (model and dataset search for `floorplan`, `floor-plan`, `rplan`,
+  `housegan`, `house-diffusion`, `graph2plan`, `gsdiff`, `diffplanner`): no mirror of
+  GSDiff, FloorPlan-Diffusion or HouseDiffusion. The floor-plan models found are
+  Stable Diffusion fine-tunes and DDPM tutorials that draw images (no vector rooms), and
+  four RPLAN fine-tunes of 4-8 B language models (`itsabdou/*-fine-tuned-rplan-*`,
+  LoRA adapters with a template card, no evaluation and no downloads), too weak a
+  provenance to report.
+- **Zenodo**: the record search API answers 403 (Zenodo's own traffic restriction) to
+  this session, so no deposit of generated plans could be searched.
+
+The language-model fallback of PLAN 6.5 was therefore not needed.
+
+DiffPlanner's copy of the RPLAN test set (the dataset all of these models train on) is
+also used as the "model-style" input: real RPLAN plans have exactly the defects
+generators reproduce (wall jogs, L-shaped living rooms, 0.3 m seams, balconies).
 
 ## 3. What was added to archlux
 
@@ -184,6 +205,46 @@ Reproduce with `python lab/archlux_by_models/diffplanner_bench.py <DiffPlanner>/
 after the three sampling commands of DiffPlanner's README (`--num_samples 320
 --batch_size 64`). Before/after figures: `results/figures/diffplanner_*.svg`.
 
+### Graph2Plan, generated plans (`graph2plan_bench.py`, `results/graph2plan.md`)
+
+The third public generator. Graph2Plan's network (SIGGRAPH 2020, official weights) was
+run on CPU on the first 320 items of its own RPLAN test split, in 5 minutes
+(`graph2plan_sample.py`). 318 of the 320 outlines are DiffPlanner's. Its output is one
+refined box per room, **before** the repository's Matlab aligner, so archlux is again
+the only corrector. The protocols are DiffPlanner's, unchanged (`box_bench.py`, shared
+by both benches). 320 plans, 2,169 rooms.
+
+As for DiffPlanner, none of the 320 is valid as generated: a room overlaps 1.67 others
+on median, the gap is 19.5 % of the bounding box, the union falls in 2 fragments.
+
+| Pipeline | Certified | Every room kept | 95 % CI |
+|---|--:|--:|:--:|
+| Valid as generated | 0/320 | — | 0.0-1.2 % |
+| Milestone-8 protocol (bounding-box outline), budget 16 | 105/320 (32.8 %) | 105/320 | 27.9-38.1 % |
+| `legalize` alone against the true outline, budget 16 | 22/320 | 18/320 | — |
+| `read_boxes` then `legalize`, true outline kept exactly | 235/320 (73.4 %) | — | 68.3-78.0 % |
+| **`read_boxes` then `legalize`, outline snapped to the 0.25 m grid (0.40 m retry)** | **317/320** (97.3-99.7 %) | **313/320 (97.8 %)** | **95.6-98.9 %** |
+
+- Median room IoU against the generated box (clipped to the outline): **0.82**; in one
+  certified plan out of ten the worst room is below 0.51.
+- 311 plans pass on the 0.25 m grid, 6 on the 0.40 m retry. The 3 refusals are
+  `GridNotRecoverable`; no invalid certificate. 4 certified plans lost one room
+  entirely covered by smaller boxes.
+- Largest move of `legalize` after arbitration over the 320 plans: 2.55 m; median time
+  0.06 s per plan, at most 1 s.
+- **Not a model ranking.** Graph2Plan's network test feeds each room a coarse position
+  (5×5 grid) and area level read from the ground-truth plan; DiffPlanner draws its rooms
+  from the outline alone. The two rates measure how far archlux carries each model's
+  raw boxes. On that question the three generators agree: about 20 % (HouseDiffusion),
+  29 % (DiffPlanner) and 33 % (Graph2Plan) with the milestone-8 protocol; the two
+  outline-conditioned models reach 97-98 % with every room kept once their boxes are
+  arbitrated against the outline they were given (HouseDiffusion takes no outline, so
+  this protocol does not apply to it).
+
+Reproduce: the five commands at the end of `results/graph2plan.md` (clone at commit
+`3e53c47`, release asset `Data.zip`, sampling, bench). Before/after figures:
+`results/figures/graph2plan_*.svg`.
+
 ### Grades out of 10
 
 | Test | Grade | Why |
@@ -197,7 +258,8 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
 | Sixty realistic plans with drafting defects: read, corrected, redrawn | **10** | 67 rooms under their legal minimum read, 0 after archlux; 982/982 doors and windows read and redrawn; 60/60 certified (§7). |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
-| Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
+| Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
+| Third public generator (Graph2Plan, raw outputs) | **8.5** | 313/320 certified with every room kept (97.8 %, CI 95.6-98.9 %), room IoU 0.82, no invalid certificate; same caveats as DiffPlanner (snapped outline: 73.4 % on the exact one; the arbitration does most of the correcting), and its input carries coarse ground-truth room attributes. |
 | Recent generative models asked for the user's kind of plan | **3** | DiffPlanner on the user's outline: 11/16 certified, but never a garage, kitchen, hallway, cellier, porch or terrace (RPLAN has no such classes); program Jaccard 0.33-0.60 (§7). |
 | Overlay of the corrected plan on the plan drawn | **10** | Footprint IoU 0.998; 362 rooms left alone sit on the drawing (IoU 0.991); 60/60 plans at 10 once the technical duct is read (§7). |
 | **Overall** | **8.6** | Plain mean of the twelve grades (8.60). |
