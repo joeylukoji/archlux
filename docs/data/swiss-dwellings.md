@@ -15,6 +15,7 @@ other than an already known closed formula — see [ground truth](ground-truth.m
 | DOI (concept) | [10.5281/zenodo.7070951](https://doi.org/10.5281/zenodo.7070951) |
 | DOI (v3.0.0) | [10.5281/zenodo.7788422](https://doi.org/10.5281/zenodo.7788422) |
 | Redistributed here | **no** |
+| File (v3.0.0) | `swiss-dwellings-v3.0.0.zip`, 931,868,205 bytes, MD5 `3b7915ecd5bf8e492a3e78c598b74123` (Zenodo), SHA-256 `382e528fae3220b7747f4e6bc7d79261fee1b5d4d7902f18c548c0e6f22ef80a` |
 
 ## Content
 
