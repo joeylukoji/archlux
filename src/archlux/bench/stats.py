@@ -265,7 +265,7 @@ def holm_adjusted(p_values: Sequence[float]) -> tuple[float, ...]:
     Examples
     --------
     >>> from archlux.bench.stats import holm_adjusted
-    >>> holm_adjusted([0.01, 0.04, 0.03])
+    >>> tuple(round(p, 6) for p in holm_adjusted([0.01, 0.04, 0.03]))
     (0.03, 0.06, 0.06)
     """
     p = np.asarray(p_values, dtype=float)
@@ -278,7 +278,7 @@ def holm_adjusted(p_values: Sequence[float]) -> tuple[float, ...]:
     scaled = np.minimum(1.0, p[order] * (m - np.arange(m)))
     adjusted = np.empty(m, dtype=float)
     adjusted[order] = np.maximum.accumulate(scaled)
-    return tuple(round(float(v), 15) for v in adjusted)
+    return tuple(float(v) for v in adjusted)
 
 
 def mcnemar_exact(only_first: int, only_second: int) -> float:
