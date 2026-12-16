@@ -196,7 +196,8 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
 | Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
 | Recent generative models asked for the user's kind of plan | **3** | DiffPlanner on the user's outline: 12/16 certified, but never a garage, kitchen, hallway, cellier, porch or terrace (RPLAN has no such classes); program Jaccard 0.33-0.60 (§7). |
-| **Overall** | **8.5** | Plain mean of the eleven grades. |
+| Overlay of the corrected plan on the plan drawn | **9.8** | Footprint IoU 0.998; 355 rooms left alone sit on the drawing (IoU 0.986); 52/60 plans at 10, the 8 others lose points to the unlabelled technical duct (§7). |
+| **Overall** | **8.6** | Plain mean of the twelve grades. |
 
 ## 7. Realistic builder plans (like `plans/user_house.webp`)
 
@@ -345,6 +346,25 @@ One figure per plan in `results/figures/defects/`: the image on the left, archlu
 certified correction on the right in the same style, and under them the defects
 injected and every room whose area changed (for example `Chambre 3: 8.24 -> 9.00 m2
 (minimum 9)`, its neighbours giving up the 0.76 m²).
+
+### Overlay test (`overlay_bench.py`, `results/overlay.md`)
+
+The same 60 plans, with archlux's corrected plan laid over the plan drawn (the
+generator's rooms, in the same metres). A good correction leaves the drawing where it
+is and moves only the rooms it must. Grade: 5 x the footprint IoU and 5 x the mean IoU
+of the rooms left alone, each scaled from 0.90 (0) to 0.98 (full).
+
+- Mean grade **9.76 / 10**; 52 plans at 10.
+- Footprint IoU 0.998 on average, 0.996 at worst: no correction changes the house.
+- 355 rooms left alone: mean IoU 0.986 with the room drawn.
+- 202 rooms changed (the small room and the neighbours giving it a strip): mean IoU
+  0.934. They still overlap the room drawn, moved by the correction alone.
+- The 8 plans of the `user` template lose points (6.5 to 9.6): their technical duct
+  (0.86 m², no label) is shared out between the cellier and the entrance, whose IoU
+  falls to about 0.77.
+
+Figures in `results/figures/overlay/`: the image faded, the rooms drawn in black
+dashes, the corrected rooms over them, green when left alone and orange when changed.
 
 Problems found by this benchmark and fixed, in order: a door set across a wall corner
 (diagonal leaf); fixtures inside a door swing or under a label; rooms reaching the
