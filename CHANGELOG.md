@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — per-room surrogate against trivial baselines, measured (PLAN.md 6.3)
+
+- `data.sd_rooms` (Swiss Dwellings geometry per room, without the MSD join), `light.room_features` and `light.room_model` (per-room descriptors with openings, perceptron, site-bootstrap ensemble), `bench.p63_study`, `bench.p63_report`, `experiments/p63_baselines.py`.
+- `results/p63_baselines.{md,_raw.csv,_manifest.json}` on Swiss Dwellings v3.0.0 (`python experiments/p63_baselines.py donnees/swiss-dwellings-v3.0.0.zip results`, 3 min, byte-identical on a rerun). 12,024 test rooms on 48 held-out sites: Spearman ρ +0.711 [+0.645 ; +0.766] (perceptron with openings), +0.763 (ensemble), against +0.526 [+0.480 ; +0.575] for floor area alone. The preregistered criterion is **met**; deviations are listed in the results file. Daylight mode does not become "experimental".
+- `docs/limitations(.fr).md`, `docs/data/swiss-dwellings.md` (file checksums), `paper/ARTIFACT.md`, `paper/OUTLINE.fr.md`: the result and how to rerun it.
 ### Added — `make paper` covers phase 6 and the lab (outline item 7)
 
 - `make paper` now runs, after `make reproduce`: `make lab` (new target: the lab's defect and overlay benches on the 60 plans drawn in the repository, then its summary; needs Node and Playwright, skipped with a message otherwise, as in the Docker image), 6.1, 6.5, 6.6, and `make reconcile` again. Optional `SD=`, `G2P=`, `DP=` add 6.3 and the Graph2Plan and DiffPlanner benches. About 30 min on 4 cores (sum of measured steps). 6.1, 6.6 and the lab reproduce their committed files byte for byte.
