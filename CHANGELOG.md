@@ -8,6 +8,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — conformal coverage under selection (PLAN.md 6.4, `paper/OUTLINE.fr.md` §3 #5; certificate change: next major version)
+
+- `uq.weighted`: weighted split conformal (Tibshirani et al. 2019) for plans kept by a randomized rule, the split-conformal case of feedback covariate shift (Fannjiang et al. 2022): `weighted_conformal_quantile`, `SoftSelection` (keep probability `min(1, exp(sharpness (y_hat - t) / s))`, all `> 0`), `WeightedCalibration` / `fit_weighted` (validated at construction, fingerprint covers the weights), `bound_weighted`, `effective_sample_size`. The covariate is the start plan and the score is taken at the frozen policy's output; the module docstring states when the coverage holds and when it does not.
+- `solve.selection.select_randomized`: the seeded coins of the keep, through the `Surrogate` protocol only; the probability function is injected (`solve` imports no `uq`).
+- New regime `"selection_adjusted"` on `PerformanceBound` (`coverage_guaranteed` true), in `REGIMES`, the JSON schema v2 and the report (banner and the assumptions). Only `bound_weighted` issues it: `uq.conformal.bound` and `ConformalCalibrator.bound` refuse it. The three earlier regimes are unchanged.
+- `certify.bound.SelectionCalibration`, `calibrate_selection`, `bound_selection_adjusted` (`None`, i.e. `NOT EVALUABLE`, for an infinite weighted quantile or a bad sigma); `legalize(..., calibration=SelectionCalibration)` with the same policy-settings check as `PolicyCalibration`.
+- `bench.selection_adjusted` and `experiments/p64_selection.py` (preregistration 6.4, `make reproduce`): 24 draws × 400 plans × 4 azimuths, `SplitFluxOracle` (Radiance 6.2 postponed). Exchangeable 88.9 % [86.5 ; 91.3] (TOST p = 0.011), selected 91.2 % [88.9 ; 93.5] (TOST p = 0.009), naive calibration on the same kept plans 72.3 %; width 1.60 target sd: the success criterion (< 1) is **not met** (`results/p64_selection.md`, deviations listed there).
+- `docs/concepts/conformal-prediction.md` (and `.fr.md`): the four regimes and the selection-adjusted procedure.
+
 ### Added — phase-6 preregistrations frozen (PLAN.md 6.0, `paper/OUTLINE.fr.md` §3 #1)
 
 - `docs/preregistration/` 6.1, 6.3, 6.4 and 6.6 frozen on 2026-12-16, before any run: every template field filled, the scripts and results files each experiment will write (`experiments/p61_per_room.py`, `p63_baselines.py`, `p64_selection.py`, `p66_active.py` → `results/p6x_*.md`, `_raw.csv`, `_manifest.json`), the `SplitFluxOracle` as reference oracle until the Radiance pipeline (6.2) exists.
