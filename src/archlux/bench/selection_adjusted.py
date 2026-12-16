@@ -52,6 +52,7 @@ from archlux.errors import InvariantViolation
 from archlux.light.protocol import Surrogate
 from archlux.seeds import derive
 from archlux.solve.selection import select_randomized
+from archlux.types import Indicator
 from archlux.uq.reliability import ACCEPTANCE_BAND, CoverageReport
 from archlux.uq.weighted import (
     SoftSelection,
@@ -202,7 +203,7 @@ def _subset(cols: Columns, index: np.ndarray) -> Columns:
 
 
 def _weighted_margins(
-    policy_cols: Columns, rule: SoftSelection, kept: Columns, alpha: float
+    policy_cols: Columns, rule: SoftSelection, kept: Columns, alpha: float, indicator: Indicator
 ) -> tuple[np.ndarray, float]:
     """Weighted conformal margins of the kept plans, and the calibration's Kish size.
 
@@ -216,6 +217,8 @@ def _weighted_margins(
         Kept test plans.
     alpha : float
         Target level.
+    indicator : Indicator
+        Indicator of the frozen surrogate.
 
     Returns
     -------
@@ -229,7 +232,7 @@ def _weighted_margins(
         policy_cols.sigma,
         weights,
         alpha=alpha,
-        indicator="sDA",
+        indicator=indicator,
     )
     q = np.array(
         [
@@ -290,7 +293,7 @@ def _repetition(
     index = keep.indices
     kept_tests, kept_points = [tests[i] for i in index], [chosen[i] for i in index]
     kept = _subset(chosen_cols, index)
-    weighted, ess = _weighted_margins(policy_cols, rule, kept, alpha)
+    weighted, ess = _weighted_margins(policy_cols, rule, kept, alpha, model.indicator)
     cuts = (cuts_of(passive_cols.prediction), cuts_of(passive_cols.sigma))
     unweighted = calibrate(policy_cols, alpha)
     margins = {
