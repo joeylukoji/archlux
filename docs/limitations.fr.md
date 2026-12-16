@@ -100,6 +100,13 @@ protocole. Le sDA se définit par pièce — part du sol au-dessus de 300 lux �
 logement. Un substitut utile rendrait un vecteur, une valeur par pièce, et Frank-Wolfe
 optimiserait une scalarisation explicite de ces valeurs.
 
+C'est désormais en place (PLAN.md 6.1, [scalarisation](formulas/scalarisation.md)) :
+Frank-Wolfe peut optimiser une moyenne pondérée par l'aire, un minimum lissé ou une part
+lissée des pièces au-dessus d'un seuil. Sur le substitut en forme close, aucune n'a
+réduit la part des variantes ayant une pièce poussée à `min_width`
+(`results/p61_per_room.md`) : l'objectif par pièce existe, un substitut par pièce qui
+vaille d'être optimisé, non.
+
 ## Le masque urbain n'est pas le facteur manquant
 
 L'hypothèse était naturelle, et deux vérifications indépendantes la réfutent.

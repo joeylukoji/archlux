@@ -79,6 +79,7 @@ plugins:
             BIM export: Export BIM
             Benchmark: Banc d'essai
             Frank-Wolfe: Frank-Wolfe
+            Per-room scalarisation: Scalarisation par pièce
             Tokens: Jetons
             Gradient validation: Validation du gradient
             Statistics (milestone 5): Statistique (jalon 5)
@@ -140,6 +141,7 @@ nav:
       - BIM export: formulas/bim-export.md
       - Benchmark: formulas/benchmark.md
       - Frank-Wolfe: formulas/frank-wolfe.md
+      - Per-room scalarisation: formulas/scalarisation.md
       - Tokens: formulas/tokens.md
       - Gradient validation: formulas/gradient-validation.md
       - Statistics (milestone 5): formulas/statistics.md
