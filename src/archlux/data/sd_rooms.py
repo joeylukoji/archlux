@@ -251,6 +251,30 @@ def _window(index: int, shape: Polygon) -> tuple[Wall, Opening] | None:
     return wall, Opening(id=f"o{index:03d}", wall_id=wall.id, s=0.5, relative_width=1.0)
 
 
+def _windows(entities: list[tuple[str, str, str, str]], theta: float) -> list[tuple[Wall, Opening]]:
+    """Straightened windows of one apartment.
+
+    Parameters
+    ----------
+    entities
+        Output of :func:`_group` for this apartment.
+    theta
+        Straightening angle, degrees.
+
+    Returns
+    -------
+    list of tuple of (Wall, Opening)
+        One pair per readable, non-degenerate window.
+    """
+    pairs = []
+    for k, (kind, _, _, text) in enumerate(entities):
+        shape = _polygon(text) if kind == "window" else None
+        pair = _window(k, affinity.rotate(shape, -theta, origin=(0.0, 0.0))) if shape else None
+        if pair is not None:
+            pairs.append(pair)
+    return pairs
+
+
 def _convert(apartment_id: str, entities: list[tuple[str, str, str, str]]) -> SDApartment | None:
     """Straighten one apartment into rectangles and openings.
 
@@ -279,12 +303,7 @@ def _convert(apartment_id: str, entities: list[tuple[str, str, str, str]]) -> SD
         for a, _, p in rooms
     ]
     kept = [(a, r) for k, (a, p) in enumerate(turn) if (r := _rectangle(k, p)) is not None]
-    windows = [
-        w
-        for k, (kind, _, _, t) in enumerate(entities)
-        if kind == "window" and (p := _polygon(t)) is not None
-        if (w := _window(k, affinity.rotate(p, -theta, origin=(0.0, 0.0)))) is not None
-    ]
+    windows = _windows(entities, theta)
     if not kept:
         return None
     return SDApartment(
