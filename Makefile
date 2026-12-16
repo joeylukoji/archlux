@@ -7,11 +7,12 @@ PYTHONPATH_SRC ?=
 
 .PHONY: results check-results results-corpus check-complexity reproduce reconcile paper
 
-# Every bench that runs without the restricted corpora (B1-B5, the selection protocol
-# and the ablations), then the reconciliation of the paper's numbers (B1-B9) with the
+# Every bench that runs without the restricted corpora (B1-B5, the selection protocols
+# 6.4 included, and the ablations), then the reconciliation of the paper's numbers (B1-B9) with the
 # raw files. Corpus benches (B6-B9): see docs/formulas/benchmark.md, "Reproduce".
 reproduce: results
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_selection.py results 400 10
+	$(PYTHONPATH_SRC) $(PYTHON) experiments/p64_selection.py results 400 24
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/ablations.py results 90 3
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_coverage.py results 200
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_coverage_summary.py results 200
