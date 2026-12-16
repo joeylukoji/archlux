@@ -231,8 +231,14 @@ def _regime(regime: str) -> Regime:
     Raises
     ------
     InvariantViolation
-        If the regime is unknown.
+        If the regime is unknown, or is ``"selection_adjusted"``: an unweighted quantile
+        has no coverage on randomly kept plans, only
+        :func:`archlux.uq.weighted.bound_weighted` may claim it.
     """
+    if regime == "selection_adjusted":
+        raise InvariantViolation(
+            ("selection_adjusted needs the weighted quantile: use uq.weighted.bound_weighted",)
+        )
     # Matching by equality types the result on every mypy version, without an ignore.
     for known in REGIMES:
         if regime == known:
