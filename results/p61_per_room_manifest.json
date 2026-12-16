@@ -1,0 +1,154 @@
+{
+ "git": {
+  "commit": "b9a7340247a58ac5ddae0fd5ae20aa9e9ba71b68",
+  "dirty": true
+ },
+ "manifest": {
+  "version": "0.10.0.dev0",
+  "timestamp": "2026-12-16T15:38:26.679323+00:00",
+  "seed": 17,
+  "data_fingerprint": null,
+  "split": null,
+  "environment": [
+   [
+    "networkx",
+    "3.7"
+   ],
+   [
+    "numpy",
+    "2.5.3"
+   ],
+   [
+    "ortools",
+    "9.15.6755"
+   ],
+   [
+    "python",
+    "3.13.18"
+   ],
+   [
+    "scipy",
+    "1.18.1"
+   ],
+   [
+    "shapely",
+    "2.2.0"
+   ]
+  ],
+  "parameters": [],
+  "model": null
+ },
+ "platform": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "seed": 17,
+ "command": "python experiments/p61_per_room.py",
+ "parameters": {
+  "min_width_m": 0.9,
+  "budget_m": 3.0,
+  "repair_budget": 16,
+  "azimuths": [
+   0,
+   45,
+   90,
+   135,
+   180,
+   225,
+   270,
+   315
+  ],
+  "saturation_tol_m": 0.001,
+  "plan_level": "AnalyticSurrogate(target_indicator='sDA')",
+  "per_room": {
+   "model": "RoomAffineSurrogate(AnalyticSurrogate) fitted on SplitFluxOracle rooms",
+   "scale": 1.2633915549079806,
+   "offset": 12.91956766397936,
+   "training_rooms": 3200,
+   "share_above_threshold": 1.3669977212748146
+  },
+  "arms": [
+   "plan",
+   "area_mean",
+   "soft_min",
+   "share_above"
+  ],
+  "plans": [
+   "divers/hd0006",
+   "divers/hd0048",
+   "divers/hd0045",
+   "plausible/hd00_006",
+   "divers/hd0020",
+   "divers/hd0030",
+   "divers/hd0081",
+   "plausible/hd00_001",
+   "divers/hd0062",
+   "divers/hd0050",
+   "divers/hd0021",
+   "divers/hd0011",
+   "divers/hd0080",
+   "etoile/hd00_007",
+   "plausible/hd00_002",
+   "divers/hd0065",
+   "etoile/hd01_022",
+   "divers/hd0005",
+   "etoile/hd00_000",
+   "divers/hd0085",
+   "divers/hd0077",
+   "divers/hd0075",
+   "etoile/hd00_009",
+   "etoile/hd00_017",
+   "divers/hd0091",
+   "divers/hd0053",
+   "plausible/hd00_007",
+   "divers/hd0090",
+   "divers/hd0040",
+   "divers/hd0007",
+   "plausible/hd00_026",
+   "divers/hd0097",
+   "etoile/hd00_005",
+   "plausible/hd00_009",
+   "divers/hd0055",
+   "divers/hd0089",
+   "divers/hd0082",
+   "etoile/hd00_011",
+   "divers/hd0037",
+   "divers/hd0046"
+  ],
+  "skipped": [
+   "divers/hd0047",
+   "plausible/hd00_015",
+   "divers/hd0092",
+   "divers/hd0015",
+   "divers/hd0079",
+   "etoile/hd00_015",
+   "divers/hd0096",
+   "plausible/hd00_031",
+   "divers/hd0076",
+   "divers/hd0072",
+   "divers/hd0043",
+   "divers/hd0083"
+  ],
+  "test": "exact McNemar, two-sided, Holm over 3 scalarisations, alpha 0.05"
+ },
+ "files": [
+  {
+   "path": "results/p61_inputs.json",
+   "sha256": "ecc6918d022eae4e3a919255c153152d0f062fbdda6e975b5c450c87f51fccd8",
+   "role": "input",
+   "redistributable": true
+  },
+  {
+   "path": "results/p61_per_room_raw.csv",
+   "sha256": "5b4d28ecbe03ffafbbc300467740a006ae3b40695e6b701f873716764f8a2d98",
+   "role": "output",
+   "redistributable": true
+  },
+  {
+   "path": "results/p61_per_room.md",
+   "sha256": "2823677f7b16b8d7c6c1a0d2e8d9bfb6a8252d60ff30ec30290431b9f2a91787",
+   "role": "output",
+   "redistributable": true
+  }
+ ]
+}

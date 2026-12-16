@@ -21,13 +21,14 @@ from typing import TYPE_CHECKING
 
 from archlux.errors import InvalidInput
 from archlux.tolerances import SNAP_M
+from archlux.types import SCALARISATIONS
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from archlux.types import Context, Plan, Point
 
-__all__ = ["resolve_outline", "validate_inputs"]
+__all__ = ["resolve_outline", "validate_inputs", "validate_scalarisation"]
 
 
 def _is_number(value: object) -> bool:
@@ -289,3 +290,97 @@ def validate_inputs(
     if repair_budget < 0:
         raise InvalidInput("repair_budget", f"must be >= 0, got {repair_budget}")
     _warn_unregulated_types(plan, ctx, stacklevel)
+
+
+_SCALARISATION = "scalarisation"
+_EXAMPLE = "e.g. Daylight(surrogate, q_hat=0.0, pessimistic=False, scalarisation='soft_min')"
+
+
+def _scalarisation_kind(spec: object) -> str:
+    """Name of a scalarisation given by name or as a ``Scalarisation``, or refuse it.
+
+    Parameters
+    ----------
+    spec
+        A name, or an object with a ``kind`` attribute.
+
+    Returns
+    -------
+    str
+        The kind, one of :data:`archlux.types.SCALARISATIONS`.
+    """
+    kind = spec if isinstance(spec, str) else getattr(spec, "kind", None)
+    if kind not in SCALARISATIONS:
+        known = ", ".join(repr(k) for k in SCALARISATIONS)
+        raise InvalidInput(_SCALARISATION, f"must be one of {known}, got {kind!r}", _EXAMPLE)
+    return str(kind)
+
+
+def _scalarisation_settings(spec: object, kind: str) -> None:
+    """Refuse a non-positive temperature, or a share without a finite threshold.
+
+    Parameters
+    ----------
+    spec
+        The scalarisation, by name or in full.
+    kind
+        Its kind, already checked.
+    """
+    temperature = getattr(spec, "temperature", None)
+    if temperature is not None and not (
+        _is_number(temperature) and math.isfinite(temperature) and temperature > 0.0
+    ):
+        raise InvalidInput(
+            _SCALARISATION, f"temperature must be a finite number > 0, got {temperature!r}"
+        )
+    if kind != "share_above":
+        return
+    threshold = getattr(spec, "threshold", None)
+    if threshold is None:
+        raise InvalidInput(
+            _SCALARISATION,
+            "'share_above' needs a threshold on the room intensity",
+            "pass Scalarisation('share_above', threshold=...) from archlux.light.scalarisation",
+        )
+    if not (_is_number(threshold) and math.isfinite(threshold)):
+        raise InvalidInput(_SCALARISATION, f"threshold must be a finite number, got {threshold!r}")
+
+
+def validate_scalarisation(objective: object) -> None:
+    """Refuse a scalarised objective that Frank-Wolfe could not use (PLAN.md 6.1).
+
+    Duck-typed on purpose: ``validation`` imports neither ``light`` nor its objective.
+    An objective without a ``scalarisation`` attribute, or with ``None``, passes.
+
+    Parameters
+    ----------
+    objective : object
+        The ``objective`` given to ``legalize``, e.g. a ``Daylight``.
+
+    Raises
+    ------
+    InvalidInput
+        With ``field == "scalarisation"``: an unknown name, a non-positive or non-finite
+        temperature, ``"share_above"`` without a finite threshold, a wrapped surrogate
+        without ``evaluate_rooms``, or a conformal margin (``pessimistic`` with
+        ``q_hat > 0``), which is calibrated on the plan value, not on the scalarisation.
+    """
+    spec = getattr(objective, _SCALARISATION, None)
+    if spec is None:
+        return
+    _scalarisation_settings(spec, _scalarisation_kind(spec))
+    surrogate = getattr(objective, "surrogate", None)
+    if not callable(getattr(surrogate, "evaluate_rooms", None)):
+        raise InvalidInput(
+            _SCALARISATION,
+            f"needs per-room values, but {type(surrogate).__name__} has no evaluate_rooms",
+            "wrap AnalyticSurrogate or SplitFluxOracle, or drop the scalarisation",
+        )
+    q_hat = getattr(objective, "q_hat", 0.0)
+    if getattr(objective, "pessimistic", False) and _is_number(q_hat) and q_hat > 0.0:
+        raise InvalidInput(
+            _SCALARISATION,
+            "the conformal margin q_hat * sigma is calibrated on the plan value, "
+            "not on a scalarisation",
+            "pass pessimistic=False (or q_hat=0.0) with a scalarisation",
+        )

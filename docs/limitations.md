@@ -100,6 +100,13 @@ protocol. sDA is defined per room — share of the floor above 300 lux — never
 dwelling. A useful surrogate would return a vector, one value per room, and Frank-Wolfe
 would optimize an explicit scalarization of these values.
 
+This now exists (PLAN.md 6.1, [scalarisation](formulas/scalarisation.md)): Frank-Wolfe
+can optimize an area-weighted mean, a smooth minimum or a smoothed share of rooms above a
+threshold. On 320 variants, the smooth minimum cuts the share of variants with a room
+pushed to `min_width` from 59 % to 14 %, the smoothed share to 42 %, the area-weighted
+mean not at all; none removes it (`results/p61_per_room.md`), so the preregistered
+criterion is not met and the plan-level saturation stays a stated limitation.
+
 ## The urban mask is not the missing factor
 
 The hypothesis was natural, and two independent checks refute it.

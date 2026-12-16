@@ -64,6 +64,19 @@ facultative : le modèle a changé, donc \(\hat q\) d'avant ne borne plus rien.
 - Budget de simulations fini ; comparaison **à budget égal** avec `RandomStrategy`,
   même graine racine.
 
+## Résultat mesuré (pré-enregistrement 6.6)
+
+Au budget de B5 (réserve de 48 plans à deux pièces, 24 simulations par lots de 4,
+`SplitFluxOracle` comme simulateur), incertitude × densité ne resserre **pas**
+l'intervalle final : sur 959 campagnes appariées, la moyenne de
+`width_random − width_active` vaut +0,026 (bootstrap apparié à 95 % [−0,275 ; +0,327])
+pour une largeur aléatoire moyenne de 10,77, l'actif est plus étroit dans 464
+campagnes sur 959, Wilcoxon p = 0,80, et le TOST montre l'équivalence à ±0,528 près
+(5 % de la largeur aléatoire), p = 0,0006. Les deux stratégies sont équivalentes à ce
+budget ; l'hypothèse pré-enregistrée n'est pas confirmée. Source :
+`results/p66_active.md`, `experiments/p66_active.py`,
+`docs/preregistration/6.6-active-learning.md`.
+
 ## Code
 
 | Symbole | Fonction |
