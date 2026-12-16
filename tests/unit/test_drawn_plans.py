@@ -7,7 +7,7 @@ import pytest
 import archlux as ax
 from archlux.data.plan_labels import declared_area, french_house_regulation, room_type_of
 from archlux.data.plan_polygons import RawRoom, assemble_drawn_plan
-from archlux.data.svg_plans import read_svg_text
+from archlux.data.svg_plans import read_svg, read_svg_text
 from archlux.errors import InvalidInput, UnsupportedInput
 
 
@@ -96,3 +96,95 @@ def test_an_enclosed_patio_stays_in_the_tiling() -> None:
 def test_only_exterior_spaces_is_refused() -> None:
     with pytest.raises(InvalidInput):
         assemble_drawn_plan([RawRoom("t", "Terrasse", ((0, 0), (3, 0), (3, 3), (0, 3)))])
+
+
+# --- SVG: transforms, paths, labels, refusals -------------------------------------
+
+_NS = 'xmlns="http://www.w3.org/2000/svg"'
+
+
+def _areas(drawn) -> list[float]:
+    return sorted(round(r.area, 6) for r in drawn.plan.rooms)
+
+
+def test_svg_group_transforms_scale_and_move_the_rooms() -> None:
+    svg = (
+        f'<svg {_NS} data-unit="cm"><g transform="translate(1000, 50) scale(2)">'
+        '<rect x="0" y="0" width="150" height="150" data-label="Chambre 1"/>'
+        '<rect x="150" y="0" width="150" height="150" data-label="Bureau"/>'
+        "</g></svg>"
+    )
+    drawn = read_svg_text(svg)
+    assert _areas(drawn) == [9.0, 9.0]  # 1.5 m x 2 = 3 m sides
+
+
+def test_svg_axis_aligned_matrix_is_accepted() -> None:
+    svg = (
+        f'<svg {_NS}><g transform="matrix(2 0 0 2 10 10)">'
+        '<rect width="2" height="1.5" data-label="Chambre 1"/></g></svg>'
+    )
+    assert _areas(read_svg_text(svg)) == [12.0]
+
+
+@pytest.mark.parametrize("transform", ["rotate(30)", "skewX(10)", "matrix(0 1 -1 0 0 0)"])
+def test_svg_rotations_and_skews_are_refused(transform: str) -> None:
+    svg = f'<svg {_NS}><g transform="{transform}"><rect width="3" height="3"/></g></svg>'
+    with pytest.raises(UnsupportedInput):
+        read_svg_text(svg)
+
+
+def test_svg_relative_path_commands_draw_the_room() -> None:
+    svg = f'<svg {_NS}><path d="m 0 0 h 4 v 3 l -4 0 z" data-label="Chambre 1"/></svg>'
+    assert _areas(read_svg_text(svg)) == [12.0]
+
+
+def test_svg_label_is_read_from_a_text_inside_the_room() -> None:
+    svg = (
+        f'<svg {_NS}><g transform="translate(0, 0)">'
+        '<rect width="4" height="3"/><rect x="4" width="3" height="3"/>'
+        '<text x="2" y="1.5">Chambre 1</text><text x="5.5" y="1.5">WC</text>'
+        "</g></svg>"
+    )
+    assert sorted(r.type for r in read_svg_text(svg).plan.rooms) == ["bedroom", "wc"]
+
+
+@pytest.mark.parametrize(
+    "svg",
+    [
+        "<svg",  # not well formed
+        f'<html {_NS}><rect width="3" height="3"/></html>',  # not an svg root
+        f'<svg {_NS} data-unit="ft"><rect width="3" height="3"/></svg>',  # unknown unit
+    ],
+)
+def test_svg_malformed_documents_are_refused(svg: str) -> None:
+    with pytest.raises(InvalidInput):
+        read_svg_text(svg)
+
+
+def test_read_svg_reads_a_file(tmp_path) -> None:
+    path = tmp_path / "plan.svg"
+    path.write_text(_SVG, encoding="utf-8")
+    assert _areas(read_svg(path)) == _areas(read_svg_text(_SVG))
+
+
+# --- polygons: fallbacks and notes -------------------------------------------------
+
+
+def test_an_unknown_label_is_typed_room_with_a_note() -> None:
+    drawn = assemble_drawn_plan([RawRoom("x", "Atelier vélo", ((0, 0), (4, 0), (4, 3), (0, 3)))])
+    assert [r.type for r in drawn.plan.rooms] == ["room"]
+    assert any("no known room name" in note for note in drawn.notes)
+
+
+def test_a_slanted_room_falls_back_to_its_bounding_box() -> None:
+    slanted = ((0, 0), (4, 0), (4, 3), (1, 3))  # one diagonal edge, far from an axis
+    drawn = assemble_drawn_plan([RawRoom("s", "Chambre 1", slanted)])
+    assert _areas(drawn) == [12.0]
+    assert any("not rectilinear" in note for note in drawn.notes)
+
+
+def test_a_room_with_too_many_rectangles_falls_back_to_its_bounding_box() -> None:
+    stairs = ((0, 0), (4, 0), (4, 1), (3, 1), (3, 2), (2, 2), (2, 3), (0, 3))
+    drawn = assemble_drawn_plan([RawRoom("z", "Chambre 1", stairs)], max_rectangles=2)
+    assert _areas(drawn) == [12.0]
+    assert any("bounding box used" in note for note in drawn.notes)
