@@ -149,3 +149,17 @@ Uniquement des ouvrages et articles **consultables**, avec une localisation
     introduction. *Foundations and Trends in Machine Learning*, 16(4), 494–591.
     [doi:10.1561/2200000101](https://doi.org/10.1561/2200000101)
     — couverture marginale encadrée : \(1-\alpha \le P \le 1-\alpha+\tfrac{1}{n+1}\).
+
+29. Tibshirani, R. J., Foygel Barber, R., Candès, E. J. & Ramdas, A. (2019). Conformal
+    prediction under covariate shift. *Advances in Neural Information Processing
+    Systems* 32. [arXiv:1904.06019](https://arxiv.org/abs/1904.06019)
+    — conforme scindé pondéré par le rapport de vraisemblance : le quantile de
+    `uq.weighted.weighted_conformal_quantile`.
+
+30. Fannjiang, C., Bates, S., Angelopoulos, A. N., Listgarten, J. & Jordan, M. I.
+    (2022). Conformal prediction under feedback covariate shift for biomolecular design.
+    *PNAS*, 119(43), e2204569119.
+    [doi:10.1073/pnas.2204569119](https://doi.org/10.1073/pnas.2204569119)
+    — le point testé est choisi à travers le modèle ajusté ; avec une sélection
+    randomisée de probabilité connue, les poids sont exacts. Base du régime
+    `selection_adjusted`.
