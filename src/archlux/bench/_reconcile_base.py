@@ -33,7 +33,8 @@ class Claim:
     Attributes
     ----------
     bench : str
-        ``"B1"`` to ``"B9"``, or ``"synthesis"``.
+        ``"B1"`` to ``"B9"``, ``"synthesis"``, a phase-6 study (``"6.1"``, ...) or
+        ``"Graph2Plan"``.
     quantity : str
         What is counted or measured.
     article : str

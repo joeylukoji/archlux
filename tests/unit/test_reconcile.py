@@ -77,3 +77,25 @@ def test_cluster_bootstrap_is_reproducible_and_checks_lengths() -> None:
     )
     with pytest.raises(InvariantViolation):
         cluster_bootstrap_proportion(ok, groups[:2], seed=3)
+
+
+@pytest.mark.parametrize(
+    ("key", "fragment"),
+    [
+        (("6.1", "variants with a room at min_width, soft_min"), "46/320 (14.4 %)"),
+        (("6.1", "variants with a room at min_width, share_above"), "134/320 (41.9 %)"),
+        (("6.1", "variants with a room at min_width, area_mean"), "190/320 (59.4 %)"),
+        (("6.4", "coverage, selected (selection_adjusted)"), "91.2 % [88.9 ; 93.5]"),
+        (("6.4", "coverage, exchangeable (passive)"), "88.9 % [86.5 ; 91.3]"),
+        (("6.6", "mean width difference, random - active"), "+0.026"),
+        (("Graph2Plan", "repaired at B=16 (tiling)"), "105/320 (32.8 %)"),
+    ],
+)
+def test_phase6_numbers_are_recomputed_from_raw_rows(claims, key, fragment) -> None:  # type: ignore[no-untyped-def]
+    assert fragment in claims[key].recomputed
+    assert claims[key].verdict == "consistent"
+
+
+def test_phase6_summary_only_numbers_are_not_marked_consistent(claims) -> None:  # type: ignore[no-untyped-def]
+    claim = claims["Graph2Plan", "certified / every room kept (arbitrated grid)"]
+    assert claim.verdict == "cannot_verify"

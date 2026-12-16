@@ -405,5 +405,115 @@
   "unit": "case, 90 independent plans",
   "verdict": "article_wrong",
   "note": "270 cases, not 270 plans"
+ },
+ {
+  "bench": "6.1",
+  "quantity": "variants with a room at min_width, area_mean",
+  "article": "59.4 % -> 59.4 %, b = 0, c = 0",
+  "recomputed": "190/320 (59.4 %) -> 190/320 (59.4 %), b = 0, c = 0",
+  "source": "p61_per_room_raw.csv",
+  "formula": "saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm",
+  "unit": "variant = plan x azimuth; 40 independent plans",
+  "verdict": "consistent",
+  "note": "closed-form surrogates on both sides: not a daylight measurement"
+ },
+ {
+  "bench": "6.1",
+  "quantity": "variants with a room at min_width, soft_min",
+  "article": "59.4 % -> 14.4 %, b = 157, c = 13, Holm p = 4.34e-32",
+  "recomputed": "190/320 (59.4 %) -> 46/320 (14.4 %), b = 157, c = 13, Holm p = 4.34e-32",
+  "source": "p61_per_room_raw.csv",
+  "formula": "saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm",
+  "unit": "variant = plan x azimuth; 40 independent plans",
+  "verdict": "consistent",
+  "note": "closed-form surrogates on both sides: not a daylight measurement"
+ },
+ {
+  "bench": "6.1",
+  "quantity": "variants with a room at min_width, share_above",
+  "article": "59.4 % -> 41.9 %, b = 99, c = 43, Holm p = 5.92e-06",
+  "recomputed": "190/320 (59.4 %) -> 134/320 (41.9 %), b = 99, c = 43, Holm p = 5.92e-06",
+  "source": "p61_per_room_raw.csv",
+  "formula": "saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm",
+  "unit": "variant = plan x azimuth; 40 independent plans",
+  "verdict": "consistent",
+  "note": "closed-form surrogates on both sides: not a daylight measurement"
+ },
+ {
+  "bench": "6.4",
+  "quantity": "coverage, exchangeable (passive)",
+  "article": "88.9 % [86.5 ; 91.3]",
+  "recomputed": "88.9 % [86.5 ; 91.3] over 24 draws; width / sd 1.30",
+  "source": "p64_selection_raw.csv",
+  "formula": "share covered per draw; Student interval over draws",
+  "unit": "draw (calibration split): 24 draws of 400 plans x 4 azimuths",
+  "verdict": "consistent",
+  "note": "oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule"
+ },
+ {
+  "bench": "6.4",
+  "quantity": "coverage, descriptive (passive_on_selected)",
+  "article": "72.3 %",
+  "recomputed": "72.3 % [67.1 ; 77.5] over 24 draws; width / sd 1.33",
+  "source": "p64_selection_raw.csv",
+  "formula": "share covered per draw; Student interval over draws",
+  "unit": "draw (calibration split): 24 draws of 400 plans x 4 azimuths",
+  "verdict": "consistent",
+  "note": "oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule"
+ },
+ {
+  "bench": "6.4",
+  "quantity": "coverage, selected (selection_adjusted)",
+  "article": "91.2 % [88.9 ; 93.5]; width / sd 1.60",
+  "recomputed": "91.2 % [88.9 ; 93.5] over 24 draws; width / sd 1.60",
+  "source": "p64_selection_raw.csv",
+  "formula": "share covered per draw; Student interval over draws",
+  "unit": "draw (calibration split): 24 draws of 400 plans x 4 azimuths",
+  "verdict": "consistent",
+  "note": "oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule"
+ },
+ {
+  "bench": "6.6",
+  "quantity": "mean width difference, random - active",
+  "article": "+0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006",
+  "recomputed": "+0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006",
+  "source": "p66_active_raw.csv",
+  "formula": "paired differences; scipy Wilcoxon; TOST margin 0.528",
+  "unit": "campaign (seed), 959 paired campaigns",
+  "verdict": "consistent",
+  "note": "the bootstrap interval [-0.275 ; +0.327] needs its 9999 resamples and is not recomputed here"
+ },
+ {
+  "bench": "Graph2Plan",
+  "quantity": "valid before correction",
+  "article": "0/320",
+  "recomputed": "0/320 (0.0 %)",
+  "source": "lab/archlux_by_models/results/graph2plan_raw.csv",
+  "formula": "valid_before over mode=base",
+  "unit": "generated plan, 320 (first RPLAN test items of Graph2Plan's split)",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "Graph2Plan",
+  "quantity": "repaired at B=16 (tiling)",
+  "article": "32.8 % [27.9 ; 38.1]",
+  "recomputed": "105/320 (32.8 %) Wilson [27.9 ; 38.1]",
+  "source": "lab/archlux_by_models/results/graph2plan_raw.csv",
+  "formula": "valid_after over mode=pavage, budget 16, min_width 0.50",
+  "unit": "generated plan, 320 (first RPLAN test items of Graph2Plan's split)",
+  "verdict": "consistent",
+  "note": "Graph2Plan's input carries coarse positions and areas of the real plan"
+ },
+ {
+  "bench": "Graph2Plan",
+  "quantity": "certified / every room kept (arbitrated grid)",
+  "article": "317/320 ; 313/320",
+  "recomputed": "no raw row (graph2plan.md summary only)",
+  "source": "graph2plan.md",
+  "formula": "run_arbitrated in lab/archlux_by_models/box_bench.py",
+  "unit": "generated plan, 320 (first RPLAN test items of Graph2Plan's split)",
+  "verdict": "cannot_verify",
+  "note": "Graph2Plan's input carries coarse positions and areas of the real plan"
  }
 ]

@@ -18,6 +18,10 @@ B6   MSD idempotence and repair      ``j7_msd_idempotence.md``, ``j7_repair_raw.
 B7   surrogate vs Swiss Dwellings    ``j7_sd_labels.md``, ``j7_sd_per_room.md``
 B8   HouseDiffusion plans            ``j8_{etoile,plausible,divers}_raw.csv``
 B9   Frank-Wolfe by azimuth, timing  ``orientation/hd*.md`` (timing: no file)
+6.1  per-room surrogate (PLAN 6.1)   ``p61_per_room_raw.csv``
+6.4  coverage under selection        ``p64_selection_raw.csv``
+6.6  active vs random acquisition    ``p66_active_raw.csv``
+G2P  Graph2Plan, milestone-8 bench   ``lab/archlux_by_models/results/graph2plan_raw.csv``
 ==== =============================== ===========================================
 """
 
@@ -52,6 +56,7 @@ from archlux.bench._reconcile_corpus import (  # split, re-exported
     _b9_rows as _b9_rows,
     _synthesis as _synthesis,
 )
+from archlux.bench._reconcile_phase6 import phase6_claims
 from archlux.bench._reconcile_synthetic import (  # split, re-exported
     _b1 as _b1,
     _b2 as _b2,
@@ -74,7 +79,7 @@ def reconcile(root: Path | str = "results") -> tuple[Claim, ...]:
     Returns
     -------
     tuple of Claim
-        One claim per printed number, in bench order.
+        One claim per printed number, in bench order, phase 6 last.
 
     Raises
     ------
@@ -94,6 +99,7 @@ def reconcile(root: Path | str = "results") -> tuple[Claim, ...]:
         _b8(root),
         _b9(root),
         _synthesis(root),
+        phase6_claims(root),
     )
     return tuple(claim for part in parts for claim in part)
 

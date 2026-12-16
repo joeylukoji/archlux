@@ -1,0 +1,353 @@
+"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.4, 6.6, Graph2Plan).
+
+Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
+claim is the one of the frozen result summary (``results/p6*.md``, the lab's
+``graph2plan.md``) and of ``paper/OUTLINE.fr.md``; it is recomputed here from the raw
+rows only. A claim is ``consistent`` when every number of the printed text appears in
+the recomputed text, ``article_wrong`` otherwise.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from collections.abc import Sequence
+from pathlib import Path
+
+import numpy as np
+from scipy import stats as scipy_stats
+
+from archlux.bench._reconcile_base import Claim, Verdict, _pct, _rows, _true, _wilson
+from archlux.bench.stats import tost
+
+P61 = "p61_per_room_raw.csv"
+P64 = "p64_selection_raw.csv"
+P66 = "p66_active_raw.csv"
+G2P = Path("lab") / "archlux_by_models" / "results" / "graph2plan_raw.csv"
+"""Graph2Plan's raw rows, relative to the repository root (``results/``'s parent)."""
+
+_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
+
+
+def _agree(article: str, recomputed: str) -> Verdict:
+    """``consistent`` when every number of ``article`` appears in ``recomputed``.
+
+    Parameters
+    ----------
+    article : str
+        Printed value.
+    recomputed : str
+        Value recomputed from the raw rows.
+
+    Returns
+    -------
+    Verdict
+        ``consistent`` or ``article_wrong``.
+    """
+    found = set(_NUMBER.findall(recomputed))
+    ok = all(number in found for number in _NUMBER.findall(article))
+    return "consistent" if ok else "article_wrong"
+
+
+def _claim(bench: str, quantity: str, article: str, recomputed: str, **rest: str) -> Claim:
+    """Build a claim whose verdict compares ``article`` with ``recomputed``.
+
+    Parameters
+    ----------
+    bench, quantity, article, recomputed : str
+        See :class:`Claim`.
+    **rest : str
+        ``source``, ``formula``, ``unit`` and optionally ``note``.
+
+    Returns
+    -------
+    Claim
+        Verdict from :func:`_agree`.
+    """
+    verdict = _agree(article, recomputed)
+    return Claim(
+        bench,
+        quantity,
+        article,
+        recomputed,
+        rest["source"],
+        rest["formula"],
+        rest["unit"],
+        verdict,
+        rest.get("note", ""),
+    )
+
+
+def _mcnemar(plan: Sequence[bool], arm: Sequence[bool]) -> tuple[int, int, float]:
+    """Discordant pairs and exact two-sided McNemar p.
+
+    Parameters
+    ----------
+    plan, arm : Sequence[bool]
+        Paired outcomes.
+
+    Returns
+    -------
+    tuple
+        ``(b, c, p)``: ``b`` true under ``plan`` only, ``c`` under ``arm`` only.
+    """
+    b = sum(p and not a for p, a in zip(plan, arm, strict=True))
+    c = sum(a and not p for p, a in zip(plan, arm, strict=True))
+    p = float(scipy_stats.binomtest(b, b + c).pvalue) if b + c else 1.0
+    return b, c, p
+
+
+_P61_PRINTED = {
+    "area_mean": "59.4 % -> 59.4 %, b = 0, c = 0",
+    "soft_min": "59.4 % -> 14.4 %, b = 157, c = 13, Holm p = 4.34e-32",
+    "share_above": "59.4 % -> 41.9 %, b = 99, c = 43, Holm p = 5.92e-06",
+}
+
+
+def _p61(root: Path) -> list[Claim]:
+    """6.1: variants with a room at ``min_width``, per scalarisation, ``p61_per_room_raw.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        One claim per scalarisation, against the plan-level arm.
+    """
+    by_arm: dict[str, dict[tuple[str, str], bool]] = defaultdict(dict)
+    for row in _rows(root / P61):
+        by_arm[row["arm"]][row["plan"], row["azimuth"]] = _true(row["saturated"])
+    keys = sorted(by_arm["plan"])
+    plan = [by_arm["plan"][k] for k in keys]
+    tests = {arm: _mcnemar(plan, [by_arm[arm][k] for k in keys]) for arm in _P61_PRINTED}
+    order = sorted(tests, key=lambda arm: tests[arm][2])
+    holm, running = {}, 0.0
+    for rank, arm in enumerate(order):
+        running = max(running, min(1.0, (len(order) - rank) * tests[arm][2]))
+        holm[arm] = running
+    claims = []
+    for arm, printed in _P61_PRINTED.items():
+        b, c, _ = tests[arm]
+        saturated = sum(by_arm[arm][k] for k in keys)
+        text = f"{_pct(sum(plan), len(plan))} -> {_pct(saturated, len(keys))}, b = {b}, c = {c}"
+        if b + c:
+            text += f", Holm p = {holm[arm]:.3g}"
+        claims.append(
+            _claim(
+                "6.1",
+                f"variants with a room at min_width, {arm}",
+                printed,
+                text,
+                source=P61,
+                formula="saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm",
+                unit="variant = plan x azimuth; 40 independent plans",
+                note="closed-form surrogates on both sides: not a daylight measurement",
+            )
+        )
+    return claims
+
+
+def _draws(rows: Sequence[dict[str, str]], procedure: str) -> tuple[list[float], list[float]]:
+    """Per-draw coverage and mean width over the target's standard deviation.
+
+    Parameters
+    ----------
+    rows : Sequence[dict[str, str]]
+        Rows of ``p64_selection_raw.csv``.
+    procedure : str
+        Procedure to keep.
+
+    Returns
+    -------
+    tuple of list of float
+        ``(coverage, width_over_sd)``, one value per draw.
+    """
+    groups: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in rows:
+        if row["procedure"] == procedure:
+            groups[row["repetition"]].append(row)
+    coverage, ratio = [], []
+    for draw in groups.values():
+        coverage.append(float(np.mean([_true(r["covered"]) for r in draw])))
+        width = np.mean([float(r["upper"]) - float(r["lower"]) for r in draw])
+        ratio.append(float(width / np.std([float(r["truth"]) for r in draw], ddof=1)))
+    return coverage, ratio
+
+
+def _t_interval(values: Sequence[float], scale: float = 1.0, unit: str = "") -> str:
+    """Mean and Student 95 % interval over draws, ``m<unit> [low ; high]``.
+
+    Parameters
+    ----------
+    values : Sequence[float]
+        One value per draw.
+    scale : float, optional
+        Multiplier (100 for percent).
+    unit : str, optional
+        Suffix of the mean (``" %"``).
+
+    Returns
+    -------
+    str
+        The formatted interval.
+    """
+    mean = float(np.mean(values))
+    half = float(scipy_stats.t.ppf(0.975, len(values) - 1) * np.std(values, ddof=1))
+    half /= float(np.sqrt(len(values)))
+    low, high = scale * (mean - half), scale * (mean + half)
+    return f"{scale * mean:.1f}{unit} [{low:.1f} ; {high:.1f}]"
+
+
+_P64_PRINTED = {
+    ("exchangeable", "passive"): "88.9 % [86.5 ; 91.3]",
+    ("descriptive", "passive_on_selected"): "72.3 %",
+    ("selected", "selection_adjusted"): "91.2 % [88.9 ; 93.5]; width / sd 1.60",
+}
+
+
+def _p64(root: Path) -> list[Claim]:
+    """6.4: mean coverage over 24 draws per procedure, ``p64_selection_raw.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        One claim per reported procedure.
+    """
+    rows = _rows(root / P64)
+    claims = []
+    for (regime, procedure), printed in _P64_PRINTED.items():
+        coverage, ratio = _draws(rows, procedure)
+        text = (
+            f"{_t_interval(coverage, 100.0, ' %')} over {len(coverage)} draws; "
+            f"width / sd {float(np.mean(ratio)):.2f}"
+        )
+        claims.append(
+            _claim(
+                "6.4",
+                f"coverage, {regime} ({procedure})",
+                printed,
+                text,
+                source=P64,
+                formula="share covered per draw; Student interval over draws",
+                unit="draw (calibration split): 24 draws of 400 plans x 4 azimuths",
+                note="oracle SplitFluxOracle, not a measured daylight; the selected regime "
+                "holds only for plans kept by the randomized rule",
+            )
+        )
+    return claims
+
+
+def _p66(root: Path) -> list[Claim]:
+    """6.6: active against random acquisition, ``p66_active_raw.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        The effect and its two tests.
+    """
+    rows = _rows(root / P66)
+    rand = [float(r["width_random"]) for r in rows]
+    act = [float(r["width_active"]) for r in rows]
+    gains = np.asarray(rand) - np.asarray(act)
+    wilcoxon_p = float(scipy_stats.wilcoxon(gains).pvalue)
+    _, tost_p = tost(rand, act, delta=0.528)
+    text = (
+        f"{float(gains.mean()):+.3f}; active narrower {int((gains > 0).sum())}/{len(rows)}; "
+        f"Wilcoxon p = {wilcoxon_p:.2f}; TOST p = {tost_p:.4f}"
+    )
+    return [
+        _claim(
+            "6.6",
+            "mean width difference, random - active",
+            "+0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006",
+            text,
+            source=P66,
+            formula="paired differences; scipy Wilcoxon; TOST margin 0.528",
+            unit="campaign (seed), 959 paired campaigns",
+            note="the bootstrap interval [-0.275 ; +0.327] needs its 9999 resamples and is "
+            "not recomputed here",
+        )
+    ]
+
+
+def _graph2plan(root: Path) -> list[Claim]:
+    """Graph2Plan, milestone-8 protocol on 320 raw outputs (lab, ``graph2plan_raw.csv``).
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory; the lab file is read from its parent.
+
+    Returns
+    -------
+    list of Claim
+        Validity before, repair at budget 16, and the summary-only arbitrated count.
+    """
+    src = G2P.as_posix()
+    rows = _rows(root.parent / G2P)
+    base = [r for r in rows if r["mode"] == "base"]
+    best = [r for r in rows if (r["mode"], r["budget"], r["min_width"]) == ("pavage", "16", "0.50")]
+    repaired = sum(_true(r["valid_after"]) for r in best)
+    unit = "generated plan, 320 (first RPLAN test items of Graph2Plan's split)"
+    note = "Graph2Plan's input carries coarse positions and areas of the real plan"
+    return [
+        _claim(
+            "Graph2Plan",
+            "valid before correction",
+            "0/320",
+            _pct(sum(_true(r["valid_before"]) for r in base), len(base)),
+            source=src,
+            formula="valid_before over mode=base",
+            unit=unit,
+        ),
+        _claim(
+            "Graph2Plan",
+            "repaired at B=16 (tiling)",
+            "32.8 % [27.9 ; 38.1]",
+            f"{_pct(repaired, len(best))} Wilson {_wilson(repaired, len(best))}",
+            source=src,
+            formula="valid_after over mode=pavage, budget 16, min_width 0.50",
+            unit=unit,
+            note=note,
+        ),
+        Claim(
+            "Graph2Plan",
+            "certified / every room kept (arbitrated grid)",
+            "317/320 ; 313/320",
+            "no raw row (graph2plan.md summary only)",
+            "graph2plan.md",
+            "run_arbitrated in lab/archlux_by_models/box_bench.py",
+            unit,
+            "cannot_verify",
+            note,
+        ),
+    ]
+
+
+def phase6_claims(root: Path) -> list[Claim]:
+    """Every phase-6 claim, in PLAN order.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        6.1, 6.4, 6.6 and Graph2Plan.
+    """
+    return [*_p61(root), *_p64(root), *_p66(root), *_graph2plan(root)]
