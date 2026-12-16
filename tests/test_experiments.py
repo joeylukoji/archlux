@@ -54,6 +54,15 @@ def test_a_synthetic_experiment_runs(
         assert (tmp_path / name).stat().st_size > 0, name
 
 
+def test_the_preregistered_active_study_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preregistration 6.6 on 3 campaigns instead of 959: same code path, same files."""
+    _run("p66_active.py", str(tmp_path), "3", monkeypatch=monkeypatch)
+    for name in ("p66_active.md", "p66_active_raw.csv", "p66_active_manifest.json"):
+        assert (tmp_path / name).stat().st_size > 0, name
+
+
 def _mini_msd(path: Path) -> None:
     rows = []
     for k in range(3):  # three two-room apartments, rotated as in MSD
