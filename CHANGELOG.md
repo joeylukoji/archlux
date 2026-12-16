@@ -8,6 +8,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — systematic bibliography of the paper (OUTLINE item 8)
+
+- `paper/references.bib`: 70 entries (circuit legalization, floor-plan generators and datasets, layout optimization, daylight metrics and surrogates, Frank-Wolfe, Farkas and exact LP, conformal prediction under selection, intervals and tests), each checked against the arXiv API or a publisher or catalogue record; fields that could not be checked are omitted and flagged `unverified field: ...`.
+- `paper/related_work/RELATED_WORK.md`: English draft of section 2, one paragraph per topic and a comparison table (exact certificate, daylight, validity under selection).
+- `paper/related_work/PROTOCOL.md`: sources, queries with hit counts, inclusion and exclusion criteria, flow counts and the list of unverified fields.
+- `tests/test_bibliography.py`: every `[@key]` of the draft resolves in the bibliography, every entry is cited, keys are unique.
+
 ### Added — readers for raster plans and generated boxes
 
 - `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).
