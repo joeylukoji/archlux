@@ -473,6 +473,39 @@
   "note": "oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule"
  },
  {
+  "bench": "6.5",
+  "quantity": "valid repairs, guillotine (archlux / grid / MILP)",
+  "article": "39/40 ; 27/40 ; 40/40",
+  "recomputed": "39/40 / 27/40 / 40/40",
+  "source": "p65_repair_baselines_raw.csv",
+  "formula": "valid (exact proof and validator) over config=main",
+  "unit": "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "6.5",
+  "quantity": "cost of the fixed relative order, guillotine",
+  "article": "+0.200 m (+6.7 %), 29/39 within 1 mm",
+  "recomputed": "+0.200 m (+6.7 %) on 39 cases; archlux within 1 mm of the MILP on 29/39",
+  "source": "p65_repair_baselines_raw.csv",
+  "formula": "paired l1_m archlux - milp on cases both repair",
+  "unit": "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans",
+  "verdict": "consistent",
+  "note": "the MILP is optimal on its 0.10 m grid only, and 10/40 runs hit the time limit: the cost is a lower bound on the price of the fixed order"
+ },
+ {
+  "bench": "6.5",
+  "quantity": "valid without tiling, 2 x 2 / guillotine",
+  "article": "37/90 ; 0/40",
+  "recomputed": "37/90 / 0/40",
+  "source": "p65_repair_baselines_raw.csv",
+  "formula": "valid over config=no_tiling, method=archlux",
+  "unit": "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
   "bench": "6.6",
   "quantity": "mean width difference, random - active",
   "article": "+0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006",
