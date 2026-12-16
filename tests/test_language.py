@@ -94,6 +94,8 @@ MIGRATED: tuple[str, ...] = (
     "src/archlux/data/plan_polygons.py",
     "src/archlux/data/svg_plans.py",
     "src/archlux/data/raster_plans.py",
+    "src/archlux/data/raster_grid.py",
+    "src/archlux/data/generated_boxes.py",
     "src/archlux/geom/diagnostic.py",
     "src/archlux/lmo/solveur.py",
     "src/archlux/lmo/solver.py",

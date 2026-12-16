@@ -6,8 +6,9 @@ import numpy as np
 import pytest
 
 import archlux as ax
+from archlux.data.generated_boxes import read_boxes
 from archlux.data.plan_labels import french_house_regulation
-from archlux.data.raster_plans import read_boxes, read_raster
+from archlux.data.raster_plans import read_raster
 
 
 def _legalize(drawn):
