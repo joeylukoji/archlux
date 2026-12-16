@@ -102,9 +102,10 @@ would optimize an explicit scalarization of these values.
 
 This now exists (PLAN.md 6.1, [scalarisation](formulas/scalarisation.md)): Frank-Wolfe
 can optimize an area-weighted mean, a smooth minimum or a smoothed share of rooms above a
-threshold. On the closed-form surrogate, none of them reduced the share of variants with
-a room pushed to `min_width` (`results/p61_per_room.md`): the per-room objective is
-there, a per-room surrogate worth optimizing is not.
+threshold. On 320 variants, the smooth minimum cuts the share of variants with a room
+pushed to `min_width` from 59 % to 14 %, the smoothed share to 42 %, the area-weighted
+mean not at all; none removes it (`results/p61_per_room.md`), so the preregistered
+criterion is not met and the plan-level saturation stays a stated limitation.
 
 ## The urban mask is not the missing factor
 
