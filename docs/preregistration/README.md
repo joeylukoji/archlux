@@ -17,7 +17,7 @@ frozen file quotes the line that script prints.
 | [`6.4-coverage-under-selection.md`](6.4-coverage-under-selection.md) | Conformal coverage under selection | 24 draws × 400 plans × 4 azimuths | `p64_selection.py` → `p64_selection{.md,_raw.csv}` | Frozen |
 | [`6.6-active-learning.md`](6.6-active-learning.md) | Active against random acquisition | 959 paired campaigns | `p66_active.py` → `p66_active{.md,_raw.csv}` | Frozen |
 
-Frozen on 2026-12-16 by commit `<hash>` (recorded by the commit that follows it).
+Frozen on 2026-12-16 by commit `87f5ce7a1e3bbb64add8b20651e5e85df682cbb7`.
 The reference oracle of 6.3, 6.4 and 6.6 is the frozen `SplitFluxOracle` until the
 Radiance pipeline of 6.2 (postponed) exists.
 
