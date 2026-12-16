@@ -26,7 +26,8 @@ of inputs and outputs.
 |---|---|---|---|
 | B1-B5, B3 extended, B8 failure classes, B9 three states, naive baseline | `make results` | none | `make check-results` (byte-for-byte against `results/SHA256SUMS`) |
 | Coverage after selection, 200 draws, ablations, reconciliation | `make reproduce` | none | `results/RECONCILIATION.md` |
-| Every table of the paper | `make paper` | none for the synthetic benches | |
+| Every table of the paper: `reproduce`, 6.1, 6.5, 6.6, the lab | `make paper` | none for the synthetic benches; `SD=`, `G2P=`, `DP=` add 6.3 and the generator benches | `results/RECONCILIATION.md` |
+| The lab's 60 drawn plans (rasterised, read back, legalized) | `make lab` | none; needs Node and Playwright | byte-identical `lab/archlux_by_models/results/` |
 | Frozen reference cases | `pytest -m reference` | none | five JSON files in `tests/references/` |
 | B6 (MSD), B7 (Swiss Dwellings), B8 (HouseDiffusion) | see `docs/formulas/benchmark.md` | restricted, below | rerun and compare the summaries |
 | Physical check of B9 (Radiance) | `python experiments/b9_three_states.py results` with `oconv`, `rtrace`, `gensky` on PATH | none | column `reference` = `physical` |
@@ -36,7 +37,7 @@ of inputs and outputs.
 The reproducibility artifact of the paper is the GitHub release archived on Zenodo
 (metadata in [`.zenodo.json`](.zenodo.json)): the code, `results/` with its SHA-256 sums
 and manifests, the `Dockerfile` and `requirements-lock.txt`. It holds no restricted
-corpus. What is archived, how to rerun `make paper` (about 7 minutes on four
+corpus. What is archived, how to rerun `make paper` (about 30 minutes on four
 CPU cores), how to obtain each restricted corpus (Swiss Dwellings, MSD, HouseDiffusion
 and DiffPlanner outputs), and the steps that need a maintainer's account (Zenodo, GitHub
 Pages, DOI, ORCID) are in [`paper/ARTIFACT.md`](paper/ARTIFACT.md).
