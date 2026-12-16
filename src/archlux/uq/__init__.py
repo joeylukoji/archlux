@@ -1,4 +1,4 @@
-"""Uncertainty quantification: conformal calibration and drift control."""
+"""Uncertainty quantification: conformal calibration (passive and weighted) and drift control."""
 
 from __future__ import annotations
 
@@ -14,6 +14,14 @@ from archlux.uq.registry import (
     open_calibration,
 )
 from archlux.uq.reliability import crps, reliability_diagram, stratify_by_orientation
+from archlux.uq.weighted import (
+    SoftSelection,
+    WeightedCalibration,
+    bound_weighted,
+    effective_sample_size,
+    fit_weighted,
+    weighted_conformal_quantile,
+)
 
 __all__ = [
     "Calibration",
@@ -22,12 +30,17 @@ __all__ = [
     "DataManagement",
     "DriftDiagnostic",
     "DriftReport",
+    "SoftSelection",
     "TrustRadius",
+    "WeightedCalibration",
     "bound",
+    "bound_weighted",
     "chebyshev_displacement",
     "check_drift",
     "conformal_quantile",
     "crps",
+    "effective_sample_size",
+    "fit_weighted",
     "freeze_and_issue",
     "issue_token",
     "measure_drift",
@@ -35,6 +48,7 @@ __all__ = [
     "reliability_diagram",
     "stratify_by_orientation",
     "trust_radius",
+    "weighted_conformal_quantile",
 ]
 
 __getattr__ = lazy_aliases(
