@@ -21,7 +21,8 @@ wall or on the outline. For each room ``i``, start ``x_i``, end ``e_i`` (``y_i``
   segment, so the room never crosses it (the side is free, unlike archlux);
 - **outline**: the domains; **minimum width**: ``w_i, h_i >= min_width``;
 - **minimum area**: ``p_i = w_i h_i`` (``AddMultiplicationEquality``),
-  ``p_i >= a_min - 1000 mm²`` (1e-3 m² of slack so that archlux's own solution, which
+  ``p_i >= a_min - 10^4 mm²`` (1e-2 m² of slack, more than the millimetre rounding of
+  ``w h`` costs, so that archlux's own solution, which
   sits on the threshold, is representable; the polish below restores the exact area);
 - **tiling** (``tiling=True``): ``sum p_i = area of the outline``. With no overlap and
   every room inside, equal areas mean an exact tiling;
@@ -62,7 +63,7 @@ DEFAULT_STEP_M = 0.10
 """Grid step of the coordinate domains, in metres (edges of the inputs are added)."""
 
 _MM = 1000
-_AREA_SLACK_MM2 = 1000
+_AREA_SLACK_MM2 = 10_000
 Status = Literal["optimal", "feasible", "infeasible", "unknown"]
 _STATUS: dict[str, Status] = {
     "OPTIMAL": "optimal",
