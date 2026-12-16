@@ -9,7 +9,7 @@ from shapely.geometry import Polygon
 import archlux as ax
 from archlux.data.plan_labels import declared_area, french_house_regulation, room_type_of
 from archlux.data.plan_polygons import RawRoom, assemble_drawn_plan
-from archlux.data.raster_plans import read_raster
+from archlux.data.raster_plans import read_boxes, read_raster
 from archlux.data.svg_plans import read_svg_text
 from archlux.errors import InvalidInput, InvariantViolation, UnsupportedInput
 from archlux.geom.grid_repair import _merge_thin_strips
@@ -169,3 +169,16 @@ def test_raster_reader_finds_both_rooms_and_their_labels() -> None:
     types = sorted(r.type for r in reading.drawn.plan.rooms)
     assert types == ["bedroom", "office"]
     assert _legalize(reading.drawn).geometry.valid
+
+
+def test_overlapping_generated_boxes_are_arbitrated_into_a_tiling() -> None:
+    outline = [(0.0, 0.0), (8.0, 0.0), (8.0, 6.0), (0.0, 6.0)]
+    rooms = [
+        ("living_room", (0.0, 0.0, 5.5, 6.2)),  # overflows the outline
+        ("bedroom", (4.5, 2.5, 8.0, 6.0)),  # overlaps the living room
+        ("bathroom", (5.0, 0.0, 7.6, 2.4)),  # leaves a gap at the right
+    ]
+    drawn = read_boxes(rooms, outline, regulation=french_house_regulation(min_width=0.5))
+    assert sorted({r.type for r in drawn.plan.rooms}) == ["bathroom", "bedroom", "living_room"]
+    assert sum(r.area for r in drawn.plan.rooms) == pytest.approx(48.0, abs=0.5)
+    assert _legalize(drawn).geometry.valid

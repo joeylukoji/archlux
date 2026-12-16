@@ -19,7 +19,7 @@ model's output, a plan drawn by an LLM, or a French builder's brochure plan like
 
 | Model | Venue | Code | Weights | Status here |
 |---|---|---|---|---|
-| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU. Stage 1 of 3 (NodeDiff: room types, sizes, centres) run: 16 bubble diagrams in 40 s on CPU. Stages 2-3 (adjacency, partitioning) not yet run (see §7). |
+| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU; all three stages run on 16 RPLAN test outlines (40 s + 16 s + 13 s on CPU). 15/16 raw outputs certified by archlux (§6). |
 | **GSDiff** (Hu et al.) | AAAI 2025 | [SizheHu/GSDiff](https://github.com/SizheHu/GSDiff) | Google Drive | Code only: the session's network refuses Google Drive. |
 | **FloorPlan-Diffusion** | open-source, updated 2026 | [youssefzuaiter/FloorPlan-Diffusion](https://github.com/youssefzuaiter/FloorPlan-Diffusion) | Google Drive | Code only, same reason. |
 | HouseDiffusion (reference) | CVPR 2023 | [aminshabani/house_diffusion](https://github.com/aminshabani/house_diffusion) | Google Drive | Already measured in `results/j8_generation.md`: about 20 % of plans certified *and* intact. |
@@ -39,7 +39,7 @@ L-shaped living rooms, 0.3 m seams, balconies).
 | `plan_labels.py` | French and English room names → archlux types (`Cuisine / Salon / Séjour` → `living_kitchen`, `Dgt` → `hallway`, `Cellier`, `Porche`, `Terrasse couverte`…); reads `S 12,16 m2`; `french_house_regulation()`. |
 | `plan_polygons.py` | Room polygons → plan. Straightens near-axis edges, keeps exterior spaces out of the tiling **unless the rooms enclose them** (a patio), cuts L/T rooms into rectangles fused by `RectilinearRoom`. |
 | `svg_plans.py` | SVG reader: `rect`, `polygon`, `polyline`, `path` (M/L/H/V/Z), transforms, `data-unit`, labels from `data-label`, `<title>` or a `<text>` inside the shape. |
-| `raster_plans.py` | Image reader in numpy/scipy only: ink masks, door bridging by ray extension of wall runs, label-seeded watershed, walls split between rooms, wall-axis grid, scale from the declared areas. |
+| `raster_plans.py` | Image reader in numpy/scipy only: ink masks, door bridging by ray extension of wall runs, label-seeded watershed, walls split between rooms, wall-axis grid, scale from the declared areas. Also `read_boxes`: a generator's overlapping room boxes arbitrated on pixels (smallest box wins, gaps to the nearest room) into a tiling of the outline. |
 
 ### Correctness fixes in the core, found by these inputs
 
@@ -138,6 +138,35 @@ Failures are refusals (`GridNotRecoverable`, `Infeasible`, or an
 σ = 0.40 m an edge moves by up to a metre: the plan no longer has a recoverable grid,
 and refusing is the correct answer.
 
+### DiffPlanner, generated plans (`diffplanner_bench.py`, `results/diffplanner.md`)
+
+The three stages of DiffPlanner (NodeDiff → AdjacencyDiff → PartitioningDiff) were
+run on CPU on 16 RPLAN test outlines. Its output is one box per room, **before** the
+repository's own `post_processing.py` aligner, so archlux is the only corrector.
+
+The raw boxes are far from a plan: rooms overlap by 4 to 38 % of the outline area,
+overflow it by up to 21 %, and leave 2 to 12 % of it uncovered.
+
+| Pipeline | Certified | Every room kept |
+|---|--:|--:|
+| Milestone-8 protocol (outline = bounding box of the rooms, as for HouseDiffusion) | 2/16 (12.5 %) | 2/16 |
+| `legalize` alone against the true outline | 0/16 | — |
+| `read_boxes` then `legalize`, true outline kept exactly | 8/16 | 8/16 |
+| **`read_boxes` then `legalize`, outline snapped to the 0.25 m grid (0.40 m retry)** | **15/16** | **15/16** |
+
+- On certified plans the median room IoU against the generated box (clipped to the
+  outline) is **0.86**, and the lowest single room 0.54: the layout the model drew is
+  kept.
+- The milestone-8 protocol is unfair to a boundary-conditioned model: most of its
+  "gap" is the difference between an L-shaped outline and its bounding box.
+- The outlines carry jogs of a wall thickness (6 to 30 cm) that no room follows,
+  hence the snapped outline. Kept exactly, it halves the success rate.
+- For reference, HouseDiffusion (milestone 8, 740 plans) reached about 20 % certified
+  and intact.
+- Balconies are set aside as exterior spaces, as for every other reader.
+
+Before/after figures: `results/figures/diffplanner_*.svg`.
+
 ### Grades out of 10
 
 | Test | Grade | Why |
@@ -147,16 +176,15 @@ and refusing is the correct answer.
 | User's plan, read from the image | **7** | Certified and fast (1.2 s), right scale, 9/10 rooms named; WC/hallway split wrong, porch and terrace missed, labels placed by hand. |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
-| Recent generative models actually run | **3** | Only DiffPlanner's weights were reachable, and its sampling run was not executed in this session. |
-| **Overall** | **7.4** | Plain mean of the six grades. |
+| Recent generative models (DiffPlanner, raw outputs) | **7.5** | 15/16 certified with every room kept, IoU 0.86; but only 16 samples of one model, the outline is snapped to 0.25 m, and the arbitration does the correcting (`legalize` then moves nothing). |
+| **Overall** | **8.2** | Plain mean of the six grades. |
 
 ## 7. Limitations and next steps
 
-- **DiffPlanner**: stage 1 (NodeDiff) ran on CPU and produced 16 room-node sets
-  (type, size, centre) inside RPLAN outlines. Those are bubble diagrams, not room
-  shapes: archlux needs stages 2 (AdjacencyDiff) and 3 (PartitioningDiff) and the
-  repository's `post_processing.py` before it can correct them. Their weights are
-  downloaded and patched for CPU.
+- **DiffPlanner**: 16 samples is a pilot, not a benchmark (95 % interval of 15/16:
+  about 72-99 %). A larger run, and a comparison with DiffPlanner's own
+  `post_processing.py`, are the next steps; GSDiff and FloorPlan-Diffusion need their
+  weights, which are on Google Drive.
 - **OCR**: Tesseract (French) read none of the 7 px labels of the image; the label
   anchors were placed by reading the picture. A raster plan needs either a larger
   scan or a vision model for the labels.

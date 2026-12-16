@@ -69,6 +69,9 @@ class DrawnPlan:
         Exterior spaces set aside: id, type and area in square metres.
     notes : tuple of str
         What the reader had to guess or approximate.
+    origin : Point
+        Where the source's point ``(0, 0)`` of the plan lies in the source frame: add it
+        to a plan coordinate to map it back onto the source.
     """
 
     plan: Plan
@@ -78,6 +81,7 @@ class DrawnPlan:
     declared_areas: tuple[tuple[str, float], ...]
     exterior: tuple[tuple[str, str, float], ...]
     notes: tuple[str, ...]
+    origin: Point = (0.0, 0.0)
 
     def room_area(self, room_id: str) -> float:
         """Area of a room of the plan, summed over its rectangles.
@@ -305,7 +309,7 @@ def assemble_drawn_plan(
     ctx = _context(plan, ring, regulation, north_deg)
     labels = tuple((rid, item.label) for rid, _, _, item in kept)
     areas = _declared(kept)
-    return DrawnPlan(plan, ctx, tuple(merges), labels, areas, tuple(exterior), tuple(notes))
+    return DrawnPlan(plan, ctx, tuple(merges), labels, areas, tuple(exterior), tuple(notes), origin)
 
 
 def _origin(raw: list[RawRoom], outline: tuple[Point, ...] | None) -> Point:
