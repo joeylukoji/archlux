@@ -267,7 +267,7 @@ def _dimensions(house: House) -> list[str]:
 def _labels(house: House, text_m: float) -> list[str]:
     out = []
     for r in house.rooms:
-        if r.type == "storage" and r.poly.area < 1.0:
+        if r.type in ("storage", "shaft") and r.poly.area < 1.0:
             continue
         p = label_point(r.poly)
         area = f"S {r.net_area:.2f} m2".replace(".", ",")
@@ -279,6 +279,23 @@ def _labels(house: House, text_m: float) -> list[str]:
             f'font-family="Liberation Sans" text-anchor="middle" transform="translate({p.x:.3f} 0) scale(0.82 1) translate({-p.x:.3f} 0)">'
             f"{area}</text>"
         )
+    return out
+
+
+def _shafts(house: House) -> list[str]:
+    """A technical duct is crossed by an X from corner to corner, thin grey."""
+    out = []
+    for r in house.rooms:
+        if r.label != "Gaine technique":
+            continue
+        inner = r.poly.difference(house.walls)
+        inner = max(getattr(inner, "geoms", [inner]), key=lambda g: g.area)
+        x0, y0, x1, y1 = inner.bounds
+        out += [
+            f'<line x1="{xa:.3f}" y1="{ya:.3f}" x2="{xb:.3f}" y2="{yb:.3f}" '
+            'stroke="#555" stroke-width="0.015"/>'
+            for xa, ya, xb, yb in ((x0, y0, x1, y1), (x0, y1, x1, y0))
+        ]
     return out
 
 
@@ -300,7 +317,7 @@ def svg(house: House, px_per_m: float, *, text_m: float = 0.11, labels: bool = T
         f'<path d="{_path(interior)}" fill="#d9d9d9" stroke="#222" stroke-width="0.02"/>',
         f'<path d="{_path(exterior)}" fill="#8f8f8f" stroke="#1a1a1a" stroke-width="0.025"/>',
     ]
-    body += _covered(house) + _fixtures(house)
+    body += _covered(house) + _fixtures(house) + _shafts(house)
     for op in house.openings:
         if op.kind in ("door", "entry"):
             body += _door(op, rooms)

@@ -378,7 +378,7 @@ def _doors(house: House, rng):
     out = []
     rooms = {r.id: r for r in house.interior}
     for room in house.interior:
-        if room.type in CIRCULATION:
+        if room.type in CIRCULATION or room.label == "Gaine technique":  # a duct is closed
             continue
         best = None
         for other in house.interior:

@@ -3,13 +3,13 @@
   "plan": "user_00_clean",
   "defects": [],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {},
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [],
   "score": 10.0
  },
@@ -227,22 +227,22 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r02_chambre_2_s_7_13_m2": [
     "bedroom",
-    8.16,
+    8.24,
     9.0
    ]
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
-   "Chambre 1: 18.64 -> 17.86 m2",
-   "Chambre 2: 8.16 -> 9.00 m2 (minimum 9)"
+   "Chambre 1: 18.82 -> 18.12 m2",
+   "Chambre 2: 8.24 -> 9.00 m2 (minimum 9)"
   ],
   "score": 10.0
  },
@@ -463,23 +463,23 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r04_sdb_s_2_03_m2": [
     "bathroom",
-    2.59,
+    2.6,
     3.0
    ]
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
-   "SDB: 2.59 -> 3.00 m2 (minimum 3)",
-   "Dgt: 6.61 -> 6.54 m2",
-   "Chambre 3: 15.95 -> 15.62 m2"
+   "SDB: 2.60 -> 3.00 m2 (minimum 3)",
+   "Dgt: 6.63 -> 6.56 m2",
+   "Chambre 3: 16.01 -> 15.67 m2"
   ],
   "score": 10.0
  },
@@ -709,8 +709,8 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r06_wc_s_0_56_m2": [
@@ -721,10 +721,10 @@
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
    "WC: 0.87 -> 1.00 m2 (minimum 1)",
-   "Dgt: 5.50 -> 5.37 m2"
+   "Dgt: 5.50 -> 5.38 m2"
   ],
   "score": 10.0
  },
@@ -927,21 +927,21 @@
   ],
   "reading": 10.0,
   "rooms": "13/13",
-  "openings": "18/18 (read 18)",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r06_wc_s_0_57_m2": [
     "wc",
-    0.86,
+    0.85,
     1.0
    ]
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
-   "WC: 0.86 -> 1.00 m2 (minimum 1)",
-   "Dgt: 5.29 -> 5.16 m2"
+   "WC: 0.85 -> 1.00 m2 (minimum 1)",
+   "Dgt: 5.29 -> 5.14 m2"
   ],
   "score": 10.0
  },
@@ -1174,8 +1174,8 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r08_sdb_s_2_03_m2": [
@@ -1191,7 +1191,7 @@
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
    "Chambre 1: 14.78 -> 14.38 m2",
    "Dgt: 6.96 -> 6.78 m2",
@@ -1426,8 +1426,8 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r07_wc_s_0_56_m2": [
@@ -1438,9 +1438,9 @@
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
-   "Dgt: 5.78 -> 5.63 m2",
+   "Dgt: 5.79 -> 5.64 m2",
    "WC: 0.85 -> 1.00 m2 (minimum 1)"
   ],
   "score": 10.0
@@ -1659,8 +1659,8 @@
    ]
   ],
   "reading": 10.0,
-  "rooms": "12/12",
-  "openings": "18/18 (read 18)",
+  "rooms": "13/13",
+  "openings": "17/17 (read 17)",
   "opening_f1": 1.0,
   "under_min_before": {
    "r04_sdb_s_2_04_m2": [
@@ -1676,7 +1676,7 @@
   },
   "under_min_after": {},
   "certified": true,
-  "redrawn": "18/18",
+  "redrawn": "17/17",
   "corrections": [
    "SDB: 2.61 -> 3.00 m2 (minimum 3)",
    "Dgt: 7.95 -> 7.73 m2",

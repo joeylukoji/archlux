@@ -95,8 +95,6 @@ def evaluate(house, reading, px, shape, certified):
     read = read_masks(reading, shape)
     used, rows = set(), []
     for room in sorted(house.rooms, key=lambda r: -r.poly.area):
-        if room.type == "storage" and room.poly.area < 1.0:
-            continue
         gt = _mask(shape, [((x - ox) * px, (y - oy) * px) for x, y in room.poly.exterior.coords])
         best, best_iou = None, 0.0
         for rid, (m, _) in read.items():

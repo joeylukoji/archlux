@@ -52,6 +52,7 @@ from archlux.data.raster_marks import (
     thin_strays,
 )
 from archlux.data.raster_openings import DrawnOpening, read_openings
+from archlux.data.raster_shafts import crossed_boxes, erase_crosses, shaft_regions
 from archlux.data.raster_typing import covered_names, unlabelled_names
 from archlux.errors import InvalidInput
 from archlux.types import Regulation
@@ -727,8 +728,14 @@ def read_raster(
     closed = _bridge_doors(barrier, door_px, wall_run_px=2 * wall_px)
     rough, _ = _regions(closed, min_side_px=max(3, wall_px))
     scale = _scale(rough, _anchor(rough, labels), px_per_m)
+    shafts = crossed_boxes(barrier, scale)
+    if shafts:  # a duct's X would cut it into triangles too small to keep
+        barrier = erase_crosses(barrier, shafts, scale)
+        closed = _bridge_doors(barrier, door_px, wall_run_px=2 * wall_px)
     min_side = max(3, int(min_side_m * scale)) | 1  # odd: an even square shifts the opening
     interior, footprint = _regions(closed, min_side_px=min_side)
+    interior, ducts = shaft_regions(interior, closed, shafts, scale, labels)
+    labels = [*labels, *ducts]
     interior = _split_by_anchors(interior, labels)
     interior = _drop_small(interior, _anchor(interior, labels), min_room_m2 * scale**2)
     soft = closed & ~_dilate(barrier, (3, 3))

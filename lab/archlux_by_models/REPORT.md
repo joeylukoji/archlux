@@ -42,6 +42,7 @@ L-shaped living rooms, 0.3 m seams, balconies).
 | `raster_plans.py` | Image reader in numpy/scipy only: ink masks, door bridging by ray extension of wall runs, label-seeded watershed, walls split between rooms, wall-axis grid, scale from the declared areas. Also `read_boxes`: a generator's overlapping room boxes arbitrated on pixels (smallest box wins, gaps to the nearest room) into a tiling of the outline. |
 | `raster_marks.py` | Marks of a builder's drawing: door leaves and swings (closed by a chord from the hinge), dimension lines, dashes, covered spaces (porch, terrace) outlined by dashes and posts. |
 | `raster_typing.py` | Names an unlabelled room from what is drawn in it: counter, fixtures, garage door or car, doors to the outside, windows, shape. |
+| `raster_shafts.py` | Technical ducts: a small box crossed by an X (found from the boxes the walls enclose, so a label over the X does not hide it) becomes its own `shaft` room, named `Gaine technique` when unlabelled. |
 | `raster_openings.py` | Doors, garage doors and windows read from the drawing (`RasterReading.openings`: kind, the two rooms, the two ends, the hinge side), and `place_opening`, which sets each one again on the walls of the corrected plan. |
 
 ### Correctness fixes in the core, found by these inputs
@@ -189,15 +190,15 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
 | User's plan, vector transcription | **10** | Certified with no move; 11 rooms typed, including the L-shaped bedroom and hallway. |
 | User's plan, read from the image | **9.5** | Certified; all 9 rooms, the porch and the covered terrace found, none extra; redrawn net areas within 3.2 % of the declared ones (median), every door and window redrawn; the porch is short (3.7 m² for 4.7: a dimension line cuts it). Labels still placed by hand (§8). |
 | User's plan, read from the image without any text | **8** | Certified; garage, cellier, WC, SDB, three bedrooms, living room, porch and terrace found and named from the drawing alone; the `Dgt` is found but named a cellier. |
-| Realistic builder plans drawn by Claude, read from the image | **9.9** | 10.00 clean, 9.93 after WebP compression (q50); 40/40 certified (§7). |
-| Realistic builder plans, read without any text | **9.8** | 9.85 clean, 9.72 after WebP; 94 % of types right on clean images. |
+| Realistic builder plans drawn by Claude, read from the image | **9.9** | 10.00 clean, 9.96 after WebP compression (q50); 40/40 certified (§7). |
+| Realistic builder plans, read without any text | **9.8** | 9.85 clean, 9.73 after WebP; 93 % of types right on clean images. |
 | Sixty realistic plans with drafting defects: read, corrected, redrawn | **10** | 67 rooms under their legal minimum read, 0 after archlux; 990/990 doors and windows read and redrawn; 60/60 certified (§7). |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
 | Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
 | Recent generative models asked for the user's kind of plan | **3** | DiffPlanner on the user's outline: 12/16 certified, but never a garage, kitchen, hallway, cellier, porch or terrace (RPLAN has no such classes); program Jaccard 0.33-0.60 (§7). |
-| Overlay of the corrected plan on the plan drawn | **9.8** | Footprint IoU 0.998; 355 rooms left alone sit on the drawing (IoU 0.986); 52/60 plans at 10, the 8 others lose points to the unlabelled technical duct (§7). |
-| **Overall** | **8.6** | Plain mean of the twelve grades. |
+| Overlay of the corrected plan on the plan drawn | **10** | Footprint IoU 0.998; 362 rooms left alone sit on the drawing (IoU 0.991); 60/60 plans at 10 once the technical duct is read (§7). |
+| **Overall** | **8.6** | Plain mean of the twelve grades (8.60). |
 
 ## 7. Realistic builder plans (like `plans/user_house.webp`)
 
@@ -244,10 +245,13 @@ Reproduce with `realistic_bench.py --labels oracle|none [--webp 50]` then
 
 | Mode | Score /10 | Rooms found | Mean IoU | Types right | Certified | Extra |
 |---|--:|--:|--:|--:|--:|--:|
-| labels given, clean PNG | **10.00** | 436/436 | 0.982 | 436/436 | 40/40 | 0 |
-| labels given, WebP q50 | **9.93** | 435/436 | 0.977 | 434/436 | 40/40 | 4 |
-| no text, clean PNG | **9.85** | 433/436 | 0.975 | 408/436 | 40/40 | 0 |
-| no text, WebP q50 | **9.72** | 429/436 | 0.961 | 399/436 | 40/40 | 4 |
+| labels given, clean PNG | **10.00** | 440/440 | 0.984 | 440/440 | 40/40 | 0 |
+| labels given, WebP q50 | **9.96** | 440/440 | 0.982 | 440/440 | 40/40 | 3 |
+| no text, clean PNG | **9.85** | 436/440 | 0.978 | 411/440 | 40/40 | 0 |
+| no text, WebP q50 | **9.73** | 432/440 | 0.966 | 402/440 | 40/40 | 3 |
+
+The four technical ducts of the `user` plans count as rooms to find since they are read
+(`raster_shafts.py`); before, they were left out of the ground truth.
 
 The first run, before any of the changes below, scored **6.94** with labels given.
 
@@ -296,18 +300,20 @@ New modules `raster_marks.py` (marks drawn on the plan) and `raster_typing.py`
 | Room | Declared net | Redrawn net, labels given |
 |---|--:|--:|
 | Garage | 30.27 | 29.72 |
-| Cellier | 4.15 | 3.99 |
-| Cuisine / Salon / Séjour | 53.64 | 55.04 |
+| Cellier | 4.15 | 3.59 |
+| Cuisine / Salon / Séjour | 53.64 | 54.56 |
 | WC | 1.92 | 1.79 |
 | Dgt | 3.23 | 2.78 |
 | Chambre 1 / 2 / 3 | 12.16 / 12.12 / 12.08 | 12.75 / 12.51 / 12.39 |
 | SDB | 5.83 | 5.93 |
+| Gaine technique (no label on the plan) | — | 0.68 |
 | Porche | 4.68 | 3.73 |
 | Terrasse couverte | 11.24 | 11.11 |
 
 The redrawn net areas of the rooms are within 3.2 % of the declared ones (median;
-before the axis and scale fixes, 11 %). The `Dgt` is 14 % short: the plan's
-technical duct, which has no label, is shared out between its neighbours. The porch is
+before the axis and scale fixes, 11 %). The technical duct, crossed by an X and
+without a label, is now read as its own room and redrawn with its X; the `Dgt` and the
+cellier, which used to share it out, are 14 % short of their declared areas. The porch is
 short because a dimension line crosses it. All 8 doors (the entry included), the garage door and the
 10 windows of the image are redrawn, with the kitchen counter in the top-right corner.
 
@@ -354,14 +360,16 @@ generator's rooms, in the same metres). A good correction leaves the drawing whe
 is and moves only the rooms it must. Grade: 5 x the footprint IoU and 5 x the mean IoU
 of the rooms left alone, each scaled from 0.90 (0) to 0.98 (full).
 
-- Mean grade **9.76 / 10**; 52 plans at 10.
+- Mean grade **10.00 / 10**; 60 plans at 10.
 - Footprint IoU 0.998 on average, 0.996 at worst: no correction changes the house.
-- 355 rooms left alone: mean IoU 0.986 with the room drawn.
+- 362 rooms left alone: mean IoU 0.991 with the room drawn.
 - 202 rooms changed (the small room and the neighbours giving it a strip): mean IoU
   0.934. They still overlap the room drawn, moved by the correction alone.
-- The 8 plans of the `user` template lose points (6.5 to 9.6): their technical duct
-  (0.86 m², no label) is shared out between the cellier and the entrance, whose IoU
-  falls to about 0.77.
+- The first run scored 9.76: the 8 plans of the `user` template lost points (6.5 to
+  9.6) because their technical duct (0.86 m², no label) was shared out between the
+  cellier and the entrance. The generator now draws the duct as builders do, crossed
+  by an X and without a door, and `raster_shafts.py` reads it as its own room (0.86 m²
+  read for 0.86 drawn).
 
 Figures in `results/figures/overlay/`: the image faded, the rooms drawn in black
 dashes, the corrected rooms over them, green when left alone and orange when changed.
@@ -386,8 +394,8 @@ living room.
   anchors were placed by reading the picture. A raster plan needs either a larger
   scan or a vision model for the labels; without them, names come from the drawing
   (§7), which cannot tell a laundry from a bedroom when neither is furnished.
-- **Raster reader**: a room without a label (the user's technical duct) is shared
-  out between its neighbours; a small hallway without text is named a cellier; a
+- **Raster reader**: a room without a label and without a drawn sign (an X for a
+  duct) is shared out between its neighbours; a small hallway without text is named a cellier; a
   porch crossed by a dimension line is read short.
 - **Redrawing**: fixtures are drawn by rule (bathtub or shower tray, basin, WC,
   counter), not traced; only the counter's corner is taken from the image. The realistic plans are drawn by Claude in one builder's style; other

@@ -3,13 +3,13 @@
   "plan": "user_00_clean",
   "defects": [],
   "certified": true,
-  "footprint_iou": 0.998,
-  "rooms_left_alone": 10,
-  "iou_left_alone": 0.9589,
-  "worst_left_alone": 0.7742,
+  "footprint_iou": 0.9985,
+  "rooms_left_alone": 11,
+  "iou_left_alone": 0.9885,
+  "worst_left_alone": 0.9717,
   "rooms_changed": 0,
   "iou_changed": null,
-  "score": 8.68
+  "score": 10.0
  },
  {
   "plan": "rectangle_00_bedroom",
@@ -140,12 +140,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9976,
-  "rooms_left_alone": 8,
-  "iou_left_alone": 0.9707,
-  "worst_left_alone": 0.8269,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9898,
+  "worst_left_alone": 0.9781,
   "rooms_changed": 2,
-  "iou_changed": 0.9294,
-  "score": 9.42
+  "iou_changed": 0.9359,
+  "score": 10.0
  },
  {
   "plan": "rectangle_01_wc",
@@ -275,12 +275,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9971,
-  "rooms_left_alone": 7,
-  "iou_left_alone": 0.943,
-  "worst_left_alone": 0.7877,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9824,
+  "worst_left_alone": 0.9494,
   "rooms_changed": 3,
-  "iou_changed": 0.9324,
-  "score": 7.69
+  "iou_changed": 0.9335,
+  "score": 10.0
  },
  {
   "plan": "rectangle_02_wc",
@@ -410,12 +410,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9975,
-  "rooms_left_alone": 8,
-  "iou_left_alone": 0.9489,
-  "worst_left_alone": 0.7855,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9869,
+  "worst_left_alone": 0.9493,
   "rooms_changed": 2,
-  "iou_changed": 0.8983,
-  "score": 8.06
+  "iou_changed": 0.897,
+  "score": 10.0
  },
  {
   "plan": "rectangle_03_garage",
@@ -540,13 +540,13 @@
    ]
   ],
   "certified": true,
-  "footprint_iou": 0.9974,
+  "footprint_iou": 0.9972,
   "rooms_left_alone": 9,
-  "iou_left_alone": 0.9735,
-  "worst_left_alone": 0.874,
+  "iou_left_alone": 0.9843,
+  "worst_left_alone": 0.9482,
   "rooms_changed": 2,
-  "iou_changed": 0.9009,
-  "score": 9.59
+  "iou_changed": 0.8911,
+  "score": 10.0
  },
  {
   "plan": "rectangle_04_bedroom+garage",
@@ -684,12 +684,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9978,
-  "rooms_left_alone": 5,
-  "iou_left_alone": 0.9245,
-  "worst_left_alone": 0.7619,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9874,
+  "worst_left_alone": 0.9788,
   "rooms_changed": 5,
   "iou_changed": 0.9272,
-  "score": 6.53
+  "score": 10.0
  },
  {
   "plan": "rectangle_05_garage",
@@ -819,12 +819,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9981,
-  "rooms_left_alone": 8,
-  "iou_left_alone": 0.9465,
-  "worst_left_alone": 0.7715,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9809,
+  "worst_left_alone": 0.933,
   "rooms_changed": 2,
-  "iou_changed": 0.9045,
-  "score": 7.91
+  "iou_changed": 0.9052,
+  "score": 10.0
  },
  {
   "plan": "rectangle_06_garage+wc",
@@ -958,12 +958,12 @@
   ],
   "certified": true,
   "footprint_iou": 0.9975,
-  "rooms_left_alone": 6,
-  "iou_left_alone": 0.9416,
-  "worst_left_alone": 0.7796,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9924,
+  "worst_left_alone": 0.9819,
   "rooms_changed": 4,
   "iou_changed": 0.9031,
-  "score": 7.6
+  "score": 10.0
  },
  {
   "plan": "rectangle_07_clean",
