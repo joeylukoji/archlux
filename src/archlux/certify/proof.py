@@ -56,7 +56,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 from archlux._deprecation import renamed_parameters
-from archlux.geom.rectilinear import MERGE_RIGHT, RectilinearRoom
+from archlux.geom.rectilinear import MERGE_RIGHT, RectilinearRoom, seam_floor
 from archlux.tolerances import AREA_PROOF_M2, GAP_M2, OVERLAP_M2, SNAP_M, WALL_M
 from archlux.types import Context, GeometricProof, Plan, Room, Wall
 
@@ -332,7 +332,9 @@ def _fused_area(
     room_id = fused_room.id
     members = [by_id[r.id] for r in fused_room.rectangles if r.id in by_id]
     minimum = max(ctx.regulation.min_area(member.type) for member in members)
-    seams = _recorded_seams(fused_room, by_id, max(ctx.regulation.min_width, SNAP_M))
+    seams = _recorded_seams(
+        fused_room, by_id, max(seam_floor(fused_room, ctx.regulation.min_width), SNAP_M)
+    )
     if seams:
         return seams
     if not _edge_connected(members):

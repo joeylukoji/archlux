@@ -17,7 +17,12 @@ from shapely.geometry import Polygon
 
 from archlux._deprecation import renamed_parameters
 from archlux.errors import GridNotRecoverable, InvariantViolation, UnsupportedInput
-from archlux.geom.grid_repair import _consolidate, _coverage, _repair_partition
+from archlux.geom.grid_repair import (
+    _consolidate,
+    _coverage,
+    _merge_thin_strips,
+    _repair_partition,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -174,11 +179,13 @@ def deduce_grid(
         lines_x, borders_x, anchored_xs = _consolidate(lines_x, borders_x, anchored_xs, min_support)
         lines_y, borders_y, anchored_ys = _consolidate(lines_y, borders_y, anchored_ys, min_support)
 
-    incidences = [
-        (room.id, left, right, low, high)
-        for room, (left, right), (low, high) in zip(plan.rooms, borders_x, borders_y, strict=True)
-    ]
-    incidences = _verify_partition(ctx, lines_x, lines_y, incidences, repair_budget)
+    incidences, (lines_x, _, anchored_xs), (lines_y, _, anchored_ys) = _verified_incidences(
+        plan,
+        ctx,
+        (lines_x, borders_x, anchored_xs),
+        (lines_y, borders_y, anchored_ys),
+        repair_budget,
+    )
 
     # Last safety net: repair and consolidation only handle indices, and a
     # room with reversed edges would silently pass into the LP.
@@ -193,6 +200,93 @@ def deduce_grid(
         anchored_x=frozenset(anchored_xs),
         anchored_y=frozenset(anchored_ys),
     )
+
+
+_Axis = tuple[list[float], list[tuple[int, int]], set[int]]
+
+_THIN_STEPS_M = (0.10, 0.20, 0.40)
+"""Strip widths the fallback tries in turn, before the regulatory minimum width."""
+
+
+def _verified_incidences(
+    plan: Plan,
+    ctx: Context,
+    axis_x: _Axis,
+    axis_y: _Axis,
+    repair_budget: int,
+) -> tuple[list[tuple[str, int, int, int, int]], _Axis, _Axis]:
+    """Grid incidences of every room, merging thin strips only if the grid needs it.
+
+    A sound grid is verified as is. Otherwise a strip thinner than the minimum width
+    that no room owns is a drawing defect (see ``_merge_thin_strips``); the narrowest
+    strips are merged first, and the threshold grows only while the grid still fails,
+    so that a sound short seam (an L whose arm is 0.28 m deep) is not merged away
+    along with a 5 cm defect.
+
+    Parameters
+    ----------
+    plan : Plan
+        The plan.
+    ctx : Context
+        Its context; ``ctx.regulation.min_width`` caps the threshold.
+    axis_x, axis_y : tuple
+        ``(lines, borders, anchored)`` of each axis, after consolidation.
+    repair_budget : int
+        Budget of the partition repair.
+
+    Returns
+    -------
+    tuple
+        ``(name, left, right, low, high)`` per room, then the ``(lines, borders,
+        anchored)`` of each axis the incidences refer to.
+
+    Raises
+    ------
+    GridNotRecoverable
+        If no threshold up to the minimum width yields a partition.
+    """
+    try:
+        incidences = _verify_partition(
+            ctx, axis_x[0], axis_y[0], _incidences(plan, axis_x[1], axis_y[1]), repair_budget
+        )
+        return incidences, axis_x, axis_y
+    except GridNotRecoverable as error:
+        failure = error
+    widths = [w for w in _THIN_STEPS_M if w < ctx.regulation.min_width]
+    for width in [*widths, ctx.regulation.min_width]:
+        xs = _merge_thin_strips(*axis_x, width)
+        ys = _merge_thin_strips(*axis_y, width)
+        try:
+            incidences = _verify_partition(
+                ctx, xs[0], ys[0], _incidences(plan, xs[1], ys[1]), repair_budget
+            )
+            return incidences, xs, ys
+        except GridNotRecoverable as error:
+            failure = error
+    raise failure
+
+
+def _incidences(
+    plan: Plan, borders_x: list[tuple[int, int]], borders_y: list[tuple[int, int]]
+) -> list[tuple[str, int, int, int, int]]:
+    """Cells covered by each room, as ``(id, left, right, low, high)`` line indices.
+
+    Parameters
+    ----------
+    plan
+        Plan whose rooms are indexed.
+    borders_x, borders_y
+        One ``(low_line, high_line)`` pair per room, per axis.
+
+    Returns
+    -------
+    list of tuple
+        One entry per room, in plan order.
+    """
+    return [
+        (room.id, left, right, low, high)
+        for room, (left, right), (low, high) in zip(plan.rooms, borders_x, borders_y, strict=True)
+    ]
 
 
 def _deduce_lines(

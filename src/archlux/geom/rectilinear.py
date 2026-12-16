@@ -35,6 +35,8 @@ from shapely.ops import split, unary_union
 from archlux._deprecation import Alias, lazy_aliases, renamed_parameters
 from archlux.errors import InvariantViolation, UnsupportedInput
 from archlux.geom.polytope import Polytope
+from archlux.geom.rectilinear_seams import MERGE_RIGHT, MERGE_TOP, member_bounds, seam_floor
+from archlux.geom.rectilinear_widest import partition
 from archlux.tolerances import AREA_PROOF_M2
 from archlux.types import Regulation, Room
 
@@ -49,13 +51,8 @@ __all__ = [
     "minimum_area_shares",
     "overlap_constraints",
     "recompose",
+    "seam_floor",
 ]
-
-MERGE_RIGHT = "partage_bord_droit"
-"""The right edge of rectangle ``i`` coincides with the left edge of ``j``."""
-
-MERGE_TOP = "partage_bord_haut"
-"""The top edge of rectangle ``i`` coincides with the bottom edge of ``j``."""
 
 MAX_RECTANGLES = 4
 """Historical cap on sub-rectangles per rectilinear room.
@@ -545,6 +542,7 @@ def decompose(
     id: str = "piece",
     room_type: str = "piece",
     max_rectangles: int = MAX_RECTANGLES,
+    strategy: str = "convention",
 ) -> RectilinearRoom:
     """Cut a rectilinear polygon into rectangles glued together.
 
@@ -564,6 +562,12 @@ def decompose(
         adds 4 variables to the polytope and its fusion equalities: raising this cap
         makes the LP heavier, hence the budget of `ARCHITECTURE.md` §9. A real corpus
         commonly needs 6 to 8.
+    strategy : {"convention", "widest"}, optional
+        ``"convention"`` (default) applies the fixed cut order above.
+        ``"widest"`` keeps the guillotine partition whose narrowest rectangle is the
+        widest (:func:`archlux.geom.rectilinear_widest.widest_partition`; a staircase of more
+        than ``WIDEST_MAX_REFLEX`` reflex vertices falls back to the convention): use it when
+        ``Regulation.min_width`` would otherwise bind a sliver of the decomposition.
 
     Returns
     -------
@@ -584,7 +588,7 @@ def decompose(
         raise InvariantViolation((f"max_rectangles must be ≥ 1: {max_rectangles}",))
     if not _is_rectilinear(polygon):
         raise InvariantViolation(("non-rectilinear polygon: diagonal edge",))
-    parts = _cut_up(polygon)
+    parts = partition(polygon, strategy, max_rectangles, convention=_cut_up)
     if len(parts) > max_rectangles:
         raise InvariantViolation((f"too many rectangles ({len(parts)}): max {max_rectangles}",))
     parts.sort(key=lambda g: (round(g.bounds[0], 9), round(g.bounds[1], 9)))
@@ -973,7 +977,9 @@ def extend_merges(poly: Polytope, room: RectilinearRoom, *, min_contact: float =
     merges = tuple(
         (f"fusion {label}", terms, rhs) for label, terms, rhs in merge_constraints(room, poly.index)
     )
-    aligned, ordered = overlap_constraints(room, poly.index, min_contact=min_contact)
+    aligned, ordered = overlap_constraints(
+        room, poly.index, min_contact=seam_floor(room, min_contact)
+    )
     equalities = merges + aligned
     if not equalities and not ordered:
         return poly
@@ -981,6 +987,7 @@ def extend_merges(poly: Polytope, room: RectilinearRoom, *, min_contact: float =
     a, b = _stack(poly.A, poly.b, ordered, poly.index)
     return replace(
         poly,
+        bounds=member_bounds(poly, room),
         A=a,
         b=b,
         A_eq=a_eq,

@@ -409,8 +409,14 @@ def _check_min_area(
     )
 
 
-def _check_min_width(plan: Plan, ctx: Context) -> ConstraintResult:
+def _check_min_width(
+    plan: Plan, ctx: Context, merges: tuple[RectilinearRoom, ...] = ()
+) -> ConstraintResult:
+    # A rectangle of a fused room is a piece of a decomposition, not a room: an L may
+    # have a 0.55 m arm (a wall jog). Its seams carry the minimum contact instead
+    # (``geom.rectilinear.overlap_constraints``), so it is not checked here.
     width = ctx.regulation.min_width
+    fused = _merged_ids(merges)
     spec = _hard(
         "rooms.min_width",
         "every rectangle is at least the minimum width wide",
@@ -421,7 +427,9 @@ def _check_min_width(plan: Plan, ctx: Context) -> ConstraintResult:
     )
     if not plan.rooms:
         return _result(spec, True, None, "no room")
-    margins = {r.id: min(_q(r.w), _q(r.h)) - _q(width) for r in plan.rooms}
+    margins = {r.id: min(_q(r.w), _q(r.h)) - _q(width) for r in plan.rooms if r.id not in fused}
+    if not margins:
+        return _result(spec, True, None, "every room is fused; seams carry the width")
     bad = [f"{rid} ({float(m):.3g} m)" for rid, m in margins.items() if m + _q(SNAP_M) < 0]
     return _result(
         spec,
@@ -501,7 +509,7 @@ def _geometric_checks(
         ("rooms.no_overlap", lambda: _check_overlap(plan)),
         ("outline", lambda: _check_coverage(plan, ctx)),
         ("rooms.min_area", lambda: _check_min_area(plan, ctx, merges)),
-        ("rooms.min_width", lambda: _check_min_width(plan, ctx)),
+        ("rooms.min_width", lambda: _check_min_width(plan, ctx, merges)),
         ("structure.not_crossed", lambda: _check_not_crossed(plan, ctx, merges)),
     ]
 
