@@ -1,11 +1,11 @@
 {
  "git": {
-  "commit": "fc5799c7abb332a78da1051b612db3b7d4a5f32f",
+  "commit": "6636f53b7a5b3100fac1a17d04b557203bb4fcef",
   "dirty": false
  },
  "manifest": {
   "version": "0.10.0.dev0",
-  "timestamp": "2026-10-25T19:02:54.177456+00:00",
+  "timestamp": "2026-12-16T15:29:34.696753+00:00",
   "seed": 17,
   "data_fingerprint": null,
   "split": null,
@@ -24,7 +24,7 @@
    ],
    [
     "python",
-    "3.13.17"
+    "3.13.18"
    ],
    [
     "scipy",
@@ -71,7 +71,7 @@
   "ensemble_k": 5,
   "ensemble_pool": 200,
   "ensemble_calibration": 100,
-  "q_ensemble": 2.027566282475546
+  "q_ensemble": 7.279544596318293
  },
  "files": [
   {
@@ -82,13 +82,13 @@
   },
   {
    "path": "results/ablations_ensemble_raw.csv",
-   "sha256": "ea0d2083bdd8cc36af393aab6d7a23d868d1bdb2be43364c2544a7841c817ffb",
+   "sha256": "ac451d42d7ad70ebee749bbda59ed5d4bb36e76ef288807c9c41f9ae9ce40395",
    "role": "output",
    "redistributable": true
   },
   {
    "path": "results/ablations.md",
-   "sha256": "0c64cbc975959d6632893f8a840d3dfd92b08114669abf1b011356afadc972c9",
+   "sha256": "31ec9b3a9783add20c714843078ff7c2d94cf0826ed830f0080ecd12233e4aa1",
    "role": "output",
    "redistributable": true
   }

@@ -16,14 +16,14 @@ from __future__ import annotations
 from pathlib import Path
 
 from archlux.bench import ablation as ab, repro, room_selection as rs
-from archlux.bench.ensemble import fit_dense_ensemble
+from archlux.bench.ensemble import EnsembleSurrogate, fit_dense_ensemble
 from archlux.data.synthetic import b1_context, generate_corpus, two_room_vectors
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.objective import Daylight
 from archlux.light.split_flux import SplitFluxOracle
 from archlux.types import Context, Orientation, Plan
 
-__all__ = ["run_ablation_study"]
+__all__ = ["calibrated_ensemble", "run_ablation_study"]
 
 _BUDGETS = (0.5, 1.0, 2.0, 3.0)
 
@@ -44,6 +44,42 @@ def _context(plan: Plan, orientation: Orientation) -> Context:
         :func:`archlux.data.synthetic.b1_context` at that azimuth.
     """
     return b1_context(plan, orientation=orientation)
+
+
+def calibrated_ensemble(
+    reference: SplitFluxOracle, *, seed: int, k: int, pool: int, cal: int
+) -> tuple[EnsembleSurrogate, float]:
+    """Bootstrap ensemble of the second pass and its conformal ``q_hat``.
+
+    Parameters
+    ----------
+    reference : SplitFluxOracle
+        Oracle that labels the training and calibration plans.
+    seed : int
+        Root seed of the study: training plans use ``seed + 2``, calibration plans
+        ``seed + 3``, the members :func:`~archlux.bench.ensemble.fit_dense_ensemble` with
+        ``seed``.
+    k : int
+        Members of the ensemble.
+    pool : int
+        Four-room plans the members are trained on.
+    cal : int
+        Four-room plans ``q_hat`` is calibrated on.
+
+    Returns
+    -------
+    tuple of (EnsembleSurrogate, float)
+        The ensemble and its ``q_hat``. The latter is recorded as ``q_ensemble`` in
+        ``ablations_manifest.json``, a fingerprint of the ensemble's training.
+    """
+    trained = rs.four_room_variants(pool, seed=seed + 2, n_azimuths=1, prefix="pool")
+    truths = [reference.evaluate(v.x, v.orientation) for v in trained]
+    ensemble = fit_dense_ensemble(
+        [v.x for v in trained], truths, [v.orientation for v in trained], k=k, seed=seed
+    )
+    held = rs.four_room_variants(cal, seed=seed + 3, n_azimuths=1, prefix="cal")
+    q_ens = ab.calibrate_q(ensemble, reference, [(v.x, v.orientation) for v in held])
+    return ensemble, q_ens
 
 
 def run_ablation_study(
@@ -94,13 +130,7 @@ def run_ablation_study(
     )
     ab.write_ablation_rows(out / "ablations_raw.csv", rows)
 
-    trained = rs.four_room_variants(pool, seed=seed + 2, n_azimuths=1, prefix="pool")
-    truths = [reference.evaluate(v.x, v.orientation) for v in trained]
-    ensemble = fit_dense_ensemble(
-        [v.x for v in trained], truths, [v.orientation for v in trained], k=k, seed=seed
-    )
-    held = rs.four_room_variants(cal, seed=seed + 3, n_azimuths=1, prefix="cal")
-    q_ens = ab.calibrate_q(ensemble, reference, [(v.x, v.orientation) for v in held])
+    ensemble, q_ens = calibrated_ensemble(reference, seed=seed, k=k, pool=pool, cal=cal)
     ens_configs = {
         "repair": configs["repair"],
         "fw_ensemble": {"tiling": True, "objective": Daylight(ensemble, q_hat=q_ens)},
