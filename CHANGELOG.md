@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — phase-6 preregistrations frozen (PLAN.md 6.0, `paper/OUTLINE.fr.md` §3 #1)
+
+- `docs/preregistration/` 6.1, 6.3, 6.4 and 6.6 frozen on 2026-12-16, before any run: every template field filled, the scripts and results files each experiment will write (`experiments/p61_per_room.py`, `p63_baselines.py`, `p64_selection.py`, `p66_active.py` → `results/p6x_*.md`, `_raw.csv`, `_manifest.json`), the `SplitFluxOracle` as reference oracle until the Radiance pipeline (6.2) exists.
+- `experiments/prereg_power.py`: the sample sizes from `bench.stats.power`, with effects and spreads taken from published results (B9, B7b, `j5_selection`, B5): 40 plans × 8 azimuths (6.1), at least 11,919 test rooms (6.3), 24 calibration draws (6.4), 959 paired campaigns (6.6).
+- `tests/test_experiments_prereg.py`: each frozen file quotes the line the script prints, and fills every template field.
+
 ### Added — readers for raster plans and generated boxes
 
 - `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).
