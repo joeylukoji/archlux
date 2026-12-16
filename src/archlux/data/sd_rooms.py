@@ -275,6 +275,59 @@ def _windows(entities: list[tuple[str, str, str, str]], theta: float) -> list[tu
     return pairs
 
 
+def _room_polygons(entities: list[tuple[str, str, str, str]]) -> list[tuple[str, str, Polygon]]:
+    """Readable room polygons of one apartment.
+
+    Parameters
+    ----------
+    entities
+        Output of :func:`_group` for this apartment.
+
+    Returns
+    -------
+    list of tuple of (str, str, Polygon)
+        ``(area_id, site_id, polygon)``.
+    """
+    rooms = []
+    for kind, area, site, text in entities:
+        shape = _polygon(text) if kind == "room" else None
+        if shape is not None:
+            rooms.append((area, site, shape))
+    return rooms
+
+
+def _straightened_rooms(
+    entities: list[tuple[str, str, str, str]],
+) -> tuple[float, str, list[tuple[str, Room]]] | None:
+    """Straightening angle, site and area-preserving rectangles of one apartment.
+
+    Parameters
+    ----------
+    entities
+        Output of :func:`_group` for this apartment.
+
+    Returns
+    -------
+    tuple or None
+        ``(theta, site_id, [(area_id, Room)])``; ``None`` without a usable room or
+        direction.
+    """
+    rooms = _room_polygons(entities)
+    if not rooms:
+        return None
+    angles, lengths = _angles_and_lengths([p for _, _, p in rooms])
+    try:
+        theta = dominant_direction(angles, lengths, period=90.0)
+    except InvariantViolation:
+        return None
+    kept = []
+    for k, (area, _, shape) in enumerate(rooms):
+        room = _rectangle(k, affinity.rotate(shape, -theta, origin=(0.0, 0.0)))
+        if room is not None:
+            kept.append((area, room))
+    return (theta, _identifier(rooms[0][1]), kept) if kept else None
+
+
 def _convert(apartment_id: str, entities: list[tuple[str, str, str, str]]) -> SDApartment | None:
     """Straighten one apartment into rectangles and openings.
 
@@ -290,25 +343,14 @@ def _convert(apartment_id: str, entities: list[tuple[str, str, str, str]]) -> SD
     SDApartment or None
         ``None`` when no room polygon is readable or no direction can be estimated.
     """
-    rooms = [(a, s, p) for kind, a, s, t in entities if kind == "room" and (p := _polygon(t))]
-    if not rooms:
+    straightened = _straightened_rooms(entities)
+    if straightened is None:
         return None
-    angles, lengths = _angles_and_lengths([p for _, _, p in rooms])
-    try:
-        theta = dominant_direction(angles, lengths, period=90.0)
-    except InvariantViolation:
-        return None
-    turn = [
-        (a, affinity.rotate(p, -theta, origin=(0.0, 0.0)))  # straightened frame
-        for a, _, p in rooms
-    ]
-    kept = [(a, r) for k, (a, p) in enumerate(turn) if (r := _rectangle(k, p)) is not None]
+    theta, site, kept = straightened
     windows = _windows(entities, theta)
-    if not kept:
-        return None
     return SDApartment(
         id=apartment_id,
-        site_id=_identifier(rooms[0][1]),
+        site_id=site,
         area_ids=tuple(a for a, _ in kept),
         rooms=tuple(r for _, r in kept),
         walls=tuple(w for w, _ in windows),
