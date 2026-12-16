@@ -1,11 +1,11 @@
 {
  "git": {
-  "commit": "1723a4c2ceb7314e4906d9b77bea6d19d3f183dd",
+  "commit": "8d4f3f9e31a00f5b56fdfea3d6b0ca4c9736a717",
   "dirty": false
  },
  "manifest": {
   "version": "0.10.0.dev0",
-  "timestamp": "2026-10-25T18:02:19.752751+00:00",
+  "timestamp": "2026-12-16T15:43:38.735344+00:00",
   "seed": 17,
   "data_fingerprint": null,
   "split": null,
@@ -24,7 +24,7 @@
    ],
    [
     "python",
-    "3.13.17"
+    "3.13.18"
    ],
    [
     "scipy",
@@ -63,7 +63,7 @@
  "files": [
   {
    "path": "results/j7_sd_groups_raw.csv",
-   "sha256": "3fbc603927975aadf290edfb0cfd1806a6727c4c73f7a3a56f38a469f5e4c3e2",
+   "sha256": "ee6f5ca34df02b84151b9fe3d584f2f6a2ae4fe885f82e8ab3ca4e62cd1c1f71",
    "role": "output",
    "redistributable": true
   },
@@ -75,7 +75,7 @@
   },
   {
    "path": "results/j7_sd_groups.md",
-   "sha256": "fff9327643c2ebc7400c3064c6663441fb72d49dc19f2ddce60bdf3a2cd39184",
+   "sha256": "6648d26581eab540763d7fb71284b8e0816ffe61e0e5e177b16669d6015b788f",
    "role": "output",
    "redistributable": true
   }
