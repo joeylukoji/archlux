@@ -371,6 +371,9 @@ MIGRATED: tuple[str, ...] = (
     "src/archlux/io/_footprint.py",
     "tests/unit/test_ifc_import.py",
     "tests/docs/test_notebook.py",
+    "tests/test_bibliography.py",
+    "paper/related_work/RELATED_WORK.md",
+    "paper/related_work/PROTOCOL.md",
 )
 """Repository-relative paths that must contain no French prose."""
 
