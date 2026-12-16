@@ -1,29 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="931" height="554" viewBox="0 0 931 554" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="white"/><text x="20.0" y="22" font-size="15" font-weight="600">DiffPlanner, raw boxes</text>
-<polygon points="133.5,120.7 133.5,40.0 20.0,40.0 20.0,120.7 133.5,120.7" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="342.7,494.2 342.7,49.0 55.9,49.0 55.9,494.2 342.7,494.2" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="109.6,198.4 109.6,108.7 20.0,108.7 20.0,198.4 109.6,198.4" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="420.4,308.9 420.4,168.5 345.7,168.5 345.7,308.9 420.4,308.9" fill="#eeeeee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="190.3,299.9 190.3,186.4 37.9,186.4 37.9,299.9 190.3,299.9" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="339.7,482.2 339.7,299.9 205.2,299.9 205.2,482.2 339.7,482.2" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="235.1,87.8 235.1,46.0 46.9,46.0 46.9,72.9 49.9,72.9 49.9,87.8 26.0,87.8 26.0,201.3 52.9,201.3 52.9,341.8 23.0,341.8 23.0,485.2 336.7,485.2 336.7,338.8 414.4,338.8 414.4,216.3 303.8,216.3 303.8,96.8 235.1,96.8 235.1,87.8" fill="none" stroke="#111" stroke-width="11.5" stroke-linejoin="miter"/>
-<text x="76.8" y="80.3" font-size="13.0" text-anchor="middle">Kitchen</text><text x="76.8" y="95.3" font-size="12.0" fill="#555" text-anchor="middle">4.3 m²</text>
-<text x="199.3" y="271.6" font-size="13.0" text-anchor="middle">Living room</text><text x="199.3" y="286.6" font-size="12.0" fill="#555" text-anchor="middle">60.3 m²</text>
-<text x="64.8" y="153.5" font-size="13.0" text-anchor="middle">Bathroom</text><text x="64.8" y="168.5" font-size="12.0" fill="#555" text-anchor="middle">3.8 m²</text>
-<text x="383.0" y="238.7" font-size="13.0" text-anchor="middle">balcony</text><text x="383.0" y="253.7" font-size="12.0" fill="#555" text-anchor="middle">5.0 m²</text>
-<text x="114.1" y="243.2" font-size="13.0" text-anchor="middle">Bedroom</text><text x="114.1" y="258.2" font-size="12.0" fill="#555" text-anchor="middle">8.2 m²</text>
-<text x="272.5" y="391.1" font-size="13.0" text-anchor="middle">Bedroom</text><text x="272.5" y="406.1" font-size="12.0" fill="#555" text-anchor="middle">11.6 m²</text>
-<line x1="20.0" y1="512.1549500021792" x2="66.0" y2="512.1549500021792" stroke="#111" stroke-width="3"/><text x="72.0" y="516.1549500021792" font-size="11">1 m</text><text x="470.3734427650791" y="22" font-size="15" font-weight="600">archlux, certified</text>
-<polygon points="472.7,117.0 472.7,105.5 500.3,105.5 500.3,54.9 557.8,54.9 580.8,54.9 580.8,130.8 557.8,130.8 557.8,117.0 500.3,117.0 472.7,117.0" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="783.2,491.9 783.2,494.2 652.1,494.2 652.1,491.9 783.2,491.9" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="500.3,347.0 500.3,307.9 638.3,307.9 638.3,54.9 682.0,54.9 682.0,105.5 751.0,105.5 751.0,225.1 783.2,225.1 783.2,307.9 682.0,307.9 652.1,307.9 652.1,494.2 500.3,494.2 470.4,494.2 470.4,347.0 500.3,347.0" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="580.8,130.8 580.8,54.9 638.3,54.9 638.3,195.2 580.8,195.2 557.8,195.2 557.8,130.8 580.8,130.8" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="557.8,206.7 557.8,117.0 472.7,117.0 472.7,206.7 557.8,206.7" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="500.3,307.9 500.3,206.7 557.8,206.7 557.8,195.2 638.3,195.2 638.3,307.9 557.8,307.9 557.8,307.9 500.3,307.9" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="783.2,491.9 783.2,307.9 652.1,307.9 652.1,491.9 783.2,491.9" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
-<polygon points="783.2,494.2 470.4,494.2 470.4,347.0 500.3,347.0 500.3,206.7 472.7,206.7 472.7,105.5 500.3,105.5 500.3,54.9 682.0,54.9 682.0,105.5 751.0,105.5 751.0,225.1 783.2,225.1 783.2,494.2" fill="none" stroke="#111" stroke-width="11.5" stroke-linejoin="miter"/>
-<text x="540.5" y="80.2" font-size="13.0" text-anchor="middle">Kitchen</text><text x="540.5" y="95.2" font-size="12.0" fill="#555" text-anchor="middle">2.7 m²</text>
-<text x="710.7" y="266.5" font-size="13.0" text-anchor="middle">Living room</text><text x="710.7" y="281.5" font-size="12.0" fill="#555" text-anchor="middle">33.2 m²</text>
-<text x="515.2" y="161.8" font-size="13.0" text-anchor="middle">Bathroom</text><text x="515.2" y="176.8" font-size="12.0" fill="#555" text-anchor="middle">3.6 m²</text>
-<text x="569.3" y="257.3" font-size="13.0" text-anchor="middle">Bedroom</text><text x="569.3" y="272.3" font-size="12.0" fill="#555" text-anchor="middle">7.0 m²</text>
-<text x="717.6" y="399.9" font-size="13.0" text-anchor="middle">Bedroom</text><text x="717.6" y="414.9" font-size="12.0" fill="#555" text-anchor="middle">11.4 m²</text>
-<line x1="470.3734427650791" y1="512.1549500021792" x2="516.3734427650791" y2="512.1549500021792" stroke="#111" stroke-width="3"/><text x="522.3734427650791" y="516.1549500021792" font-size="11">1 m</text><text x="20" y="544" font-size="12" fill="#333">DiffPlanner 3076: room IoU median 0.93</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="966" height="562" viewBox="0 0 966 562" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="white"/><text x="20.0" y="22" font-size="15" font-weight="600">DiffPlanner, raw boxes</text>
+<polygon points="186.6,496.0 186.6,351.4 29.4,351.4 29.4,496.0 186.6,496.0" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="57.7,178.4 57.7,40.1 20.0,40.1 20.0,178.4 57.7,178.4" fill="#eeeeee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="369.0,357.7 369.0,43.2 45.2,43.2 45.2,357.7 369.0,357.7" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="334.4,502.3 334.4,357.7 183.5,357.7 183.5,502.3 334.4,502.3" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="406.7,348.2 406.7,260.2 290.4,260.2 290.4,348.2 406.7,348.2" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="189.8,118.7 189.8,46.4 73.5,46.4 73.5,118.7 189.8,118.7" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="249.5,84.1 249.5,40.1 51.4,40.1 51.4,68.4 54.6,68.4 54.6,84.1 29.4,84.1 29.4,203.6 57.7,203.6 57.7,351.4 26.3,351.4 26.3,502.3 356.4,502.3 356.4,348.2 438.2,348.2 438.2,219.3 321.8,219.3 321.8,93.6 249.5,93.6 249.5,84.1" fill="none" stroke="#111" stroke-width="11.5" stroke-linejoin="miter"/>
+<text x="108.0" y="423.7" font-size="13.0" text-anchor="middle">Bedroom</text><text x="108.0" y="438.7" font-size="12.0" fill="#555" text-anchor="middle">10.7 m²</text>
+<text x="38.9" y="109.3" font-size="13.0" text-anchor="middle">balcony</text><text x="38.9" y="124.3" font-size="12.0" fill="#555" text-anchor="middle">2.5 m²</text>
+<text x="207.1" y="200.5" font-size="13.0" text-anchor="middle">Living room</text><text x="207.1" y="215.5" font-size="12.0" fill="#555" text-anchor="middle">48.1 m²</text>
+<text x="259.0" y="430.0" font-size="13.0" text-anchor="middle">Bedroom</text><text x="259.0" y="445.0" font-size="12.0" fill="#555" text-anchor="middle">10.3 m²</text>
+<text x="348.6" y="304.2" font-size="13.0" text-anchor="middle">Bathroom</text><text x="348.6" y="319.2" font-size="12.0" fill="#555" text-anchor="middle">4.8 m²</text>
+<text x="131.6" y="82.5" font-size="13.0" text-anchor="middle">Kitchen</text><text x="131.6" y="97.5" font-size="12.0" fill="#555" text-anchor="middle">4.0 m²</text>
+<line x1="20.0" y1="520.3" x2="66.0" y2="520.3" stroke="#111" stroke-width="3"/><text x="72.0" y="524.3" font-size="11">1 m</text><text x="488.1807683361465" y="22" font-size="15" font-weight="600">archlux, certified</text>
+<polygon points="644.6,502.3 644.6,350.5 488.2,350.5 488.2,502.3 644.6,502.3" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="711.3,350.5 644.6,350.5 520.4,350.5 520.4,118.2 644.6,118.2 644.6,46.9 520.4,46.9 520.4,40.0 644.6,40.0 711.3,40.0 711.3,92.9 784.9,92.9 784.9,219.4 819.4,219.4 819.4,260.8 752.7,260.8 752.7,350.5 711.3,350.5" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="819.4,502.3 819.4,350.5 644.6,350.5 644.6,502.3 819.4,502.3" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="752.7,350.5 752.7,260.8 819.4,260.8 819.4,219.4 899.9,219.4 899.9,350.5 819.4,350.5 752.7,350.5" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="644.6,118.2 644.6,46.9 520.4,46.9 520.4,118.2 644.6,118.2" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="488.2,350.5 520.4,350.5 520.4,40.0 711.3,40.0 711.3,92.9 784.9,92.9 784.9,219.4 899.9,219.4 899.9,350.5 819.4,350.5 819.4,502.3 488.2,502.3 488.2,350.5" fill="none" stroke="#111" stroke-width="11.5" stroke-linejoin="miter"/>
+<text x="566.4" y="426.4" font-size="13.0" text-anchor="middle">Bedroom</text><text x="566.4" y="441.4" font-size="12.0" fill="#555" text-anchor="middle">11.2 m²</text>
+<text x="652.6" y="168.8" font-size="13.0" text-anchor="middle">Living room</text><text x="652.6" y="183.8" font-size="12.0" fill="#555" text-anchor="middle">32.1 m²</text>
+<text x="732.0" y="426.4" font-size="13.0" text-anchor="middle">Bedroom</text><text x="732.0" y="441.4" font-size="12.0" fill="#555" text-anchor="middle">12.5 m²</text>
+<text x="826.3" y="305.7" font-size="13.0" text-anchor="middle">Bathroom</text><text x="826.3" y="320.7" font-size="12.0" fill="#555" text-anchor="middle">7.8 m²</text>
+<text x="582.5" y="82.5" font-size="13.0" text-anchor="middle">Kitchen</text><text x="582.5" y="97.5" font-size="12.0" fill="#555" text-anchor="middle">4.2 m²</text>
+<line x1="488.1807683361465" y1="520.3" x2="534.1807683361465" y2="520.3" stroke="#111" stroke-width="3"/><text x="540.1807683361465" y="524.3" font-size="11">1 m</text><text x="20" y="552" font-size="12" fill="#333">DiffPlanner 3076: room IoU median 0.82</text></svg>

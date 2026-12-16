@@ -114,6 +114,16 @@ def room_ious(rooms, outline, out, origin):
 CELLS = (0.25, 0.40)
 
 
+def wilson(k, n, z=1.96):
+    """95 % Wilson interval of a proportion, in percent."""
+    if n == 0:
+        return 0.0, 0.0
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5 / (1 + z * z / n)
+    return 100 * (centre - half), 100 * (centre + half)
+
+
 def attempt(rooms, outline, regulation, keep_outline, cell):
     """One arbitration and legalization: (drawn, output, valid, error name)."""
     drawn = None
@@ -230,6 +240,13 @@ n_valid = sum(r["valid"] for r in arbitrated)
 n_whole = sum(r["valid"] and r["kept"] == r["rooms"] for r in arbitrated)
 lines.append("")
 all_ious = [r["iou_median"] for r in arbitrated if r["iou_median"] is not None]
+low, high = wilson(n_whole, len(arbitrated))
+lines.append(
+    f"Certified with every room kept: {100 * n_whole / len(arbitrated):.1f} % "
+    f"(95 % CI {low:.1f}-{high:.1f} %); exact outline: "
+    f"{100 * sum(r['valid'] for r in exact) / len(exact):.1f} %."
+)
+lines.append("")
 lines.append(
     f"**{n_valid}/{len(arbitrated)} certified, {n_whole} with every room kept; median room "
     f"IoU {statistics.median(all_ious):.2f}.** Largest move of `legalize` after arbitration: "

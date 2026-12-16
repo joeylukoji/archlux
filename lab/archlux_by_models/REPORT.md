@@ -19,7 +19,7 @@ model's output, a plan drawn by an LLM, or a French builder's brochure plan like
 
 | Model | Venue | Code | Weights | Status here |
 |---|---|---|---|---|
-| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU; all three stages run on 16 RPLAN test outlines (40 s + 16 s + 13 s on CPU). 15/16 raw outputs certified by archlux (§6). |
+| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU; all three stages run on the first 320 RPLAN test outlines (about 7 min on 4 CPUs). 310/320 raw outputs certified by archlux with every room kept (§6). |
 | **GSDiff** (Hu et al.) | AAAI 2025 | [SizheHu/GSDiff](https://github.com/SizheHu/GSDiff) | Google Drive | Code only: the session's network refuses Google Drive. |
 | **FloorPlan-Diffusion** | open-source, updated 2026 | [youssefzuaiter/FloorPlan-Diffusion](https://github.com/youssefzuaiter/FloorPlan-Diffusion) | Google Drive | Code only, same reason. |
 | HouseDiffusion (reference) | CVPR 2023 | [aminshabani/house_diffusion](https://github.com/aminshabani/house_diffusion) | Google Drive | Already measured in `results/j8_generation.md`: about 20 % of plans certified *and* intact. |
@@ -141,31 +141,40 @@ and refusing is the correct answer.
 ### DiffPlanner, generated plans (`diffplanner_bench.py`, `results/diffplanner.md`)
 
 The three stages of DiffPlanner (NodeDiff → AdjacencyDiff → PartitioningDiff) were
-run on CPU on 16 RPLAN test outlines. Its output is one box per room, **before** the
-repository's own `post_processing.py` aligner, so archlux is the only corrector.
+run on CPU on the first 320 outlines of the RPLAN test set (the size of each
+HouseDiffusion set of milestone 8), batches of 64, about 7 minutes in all. Its output
+is one box per room, **before** the repository's own `post_processing.py` aligner, so
+archlux is the only corrector. 320 plans, 2,139 rooms.
 
-The raw boxes are far from a plan: rooms overlap by 4 to 38 % of the outline area,
-overflow it by up to 21 %, and leave 2 to 12 % of it uncovered.
+The raw boxes are far from a plan: none of the 320 is valid as generated; a room
+overlaps 1.7 others on median, and the gap is 18 % of the bounding box.
 
-| Pipeline | Certified | Every room kept |
-|---|--:|--:|
-| Milestone-8 protocol (outline = bounding box of the rooms, as for HouseDiffusion) | 2/16 (12.5 %) | 2/16 |
-| `legalize` alone against the true outline | 0/16 | — |
-| `read_boxes` then `legalize`, true outline kept exactly | 8/16 | 8/16 |
-| **`read_boxes` then `legalize`, outline snapped to the 0.25 m grid (0.40 m retry)** | **15/16** | **15/16** |
+| Pipeline | Certified | Every room kept | 95 % CI (kept) |
+|---|--:|--:|:--:|
+| Milestone-8 protocol (outline = bounding box of the rooms, as for HouseDiffusion), budget 16 | 94/320 (29.4 %) | 94/320 | 24.7-34.6 % |
+| `legalize` alone against the true outline, budget 16 | 29/320 | 18/320 | — |
+| `read_boxes` then `legalize`, true outline kept exactly | 226/320 (70.6 %) | — | — |
+| **`read_boxes` then `legalize`, outline snapped to the 0.25 m grid (0.40 m retry)** | **313/320** | **310/320 (96.9 %)** | **94.3-98.3 %** |
 
 - On certified plans the median room IoU against the generated box (clipped to the
-  outline) is **0.86**, and the lowest single room 0.54: the layout the model drew is
-  kept.
+  outline) is **0.85**. In one plan out of ten, the worst room is below 0.47: the
+  layout the model drew is kept, but crowded rooms lose a real share of their box
+  to their neighbours.
+- 306 plans pass on the 0.25 m grid, 7 more on the 0.40 m retry. The 7 refusals are
+  5 `GridNotRecoverable` and 2 `Infeasible`; no invalid certificate.
+- 3 certified plans lost a room entirely covered by smaller boxes.
+- After arbitration `legalize` usually moves nothing; its largest move over the 320
+  plans is 3.15 m.
 - The milestone-8 protocol is unfair to a boundary-conditioned model: most of its
-  "gap" is the difference between an L-shaped outline and its bounding box.
+  "gap" is the difference between an L-shaped outline and its bounding box. Even so,
+  DiffPlanner reaches 29.4 % there, against about 20 % for HouseDiffusion.
 - The outlines carry jogs of a wall thickness (6 to 30 cm) that no room follows,
-  hence the snapped outline. Kept exactly, it halves the success rate.
-- For reference, HouseDiffusion (milestone 8, 740 plans) reached about 20 % certified
-  and intact.
+  hence the snapped outline. Kept exactly, the rate drops to 70.6 %.
 - Balconies are set aside as exterior spaces, as for every other reader.
 
-Before/after figures: `results/figures/diffplanner_*.svg`.
+Reproduce with `python lab/archlux_by_models/diffplanner_bench.py <DiffPlanner>/output/output_json/b.json`
+after the three sampling commands of DiffPlanner's README (`--num_samples 320
+--batch_size 64`). Before/after figures: `results/figures/diffplanner_*.svg`.
 
 ### Grades out of 10
 
@@ -176,14 +185,14 @@ Before/after figures: `results/figures/diffplanner_*.svg`.
 | User's plan, read from the image | **7** | Certified and fast (1.2 s), right scale, 9/10 rooms named; WC/hallway split wrong, porch and terrace missed, labels placed by hand. |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
-| Recent generative models (DiffPlanner, raw outputs) | **7.5** | 15/16 certified with every room kept, IoU 0.86; but only 16 samples of one model, the outline is snapped to 0.25 m, and the arbitration does the correcting (`legalize` then moves nothing). |
-| **Overall** | **8.2** | Plain mean of the six grades. |
+| Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
+| **Overall** | **8.3** | Plain mean of the six grades. |
 
 ## 7. Limitations and next steps
 
-- **DiffPlanner**: 16 samples is a pilot, not a benchmark (95 % interval of 15/16:
-  about 72-99 %). A larger run, and a comparison with DiffPlanner's own
-  `post_processing.py`, are the next steps; GSDiff and FloorPlan-Diffusion need their
+- **DiffPlanner**: 320 of the 12,002 test outlines, one sample each. Next: a
+  comparison with DiffPlanner's own `post_processing.py`, and the exact outline
+  (70.6 %) instead of the snapped one. GSDiff and FloorPlan-Diffusion need their
   weights, which are on Google Drive.
 - **OCR**: Tesseract (French) read none of the 7 px labels of the image; the label
   anchors were placed by reading the picture. A raster plan needs either a larger
