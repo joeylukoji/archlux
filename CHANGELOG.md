@@ -14,6 +14,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 - `experiments/prereg_power.py`: the sample sizes from `bench.stats.power`, with effects and spreads taken from published results (B9, B7b, `j5_selection`, B5): 40 plans × 8 azimuths (6.1), at least 11,919 test rooms (6.3), 24 calibration draws (6.4), 959 paired campaigns (6.6).
 - `tests/test_experiments_prereg.py`: each frozen file quotes the line the script prints, and fills every template field.
 
+### Added — reproducibility artifact (paper outline item 9)
+
+- `.zenodo.json`: Zenodo metadata for archiving GitHub releases (English title, software, creators, Apache-2.0, keywords, related identifiers). No DOI and no ORCID iD are invented; the account steps are listed in `paper/ARTIFACT.md`.
+- `CITATION.cff`: the article (*Geometric legalization of generated floor plans…*) is the `preferred-citation`, of type `article`.
+- `requirements-lock.txt`: exact versions of `archlux[dev,docs]` and their dependencies (CPython 3.13, Linux x86_64). The `Dockerfile` installs it on `python:3.13-slim`, installs `make` (absent from the slim image, so `CMD ["make", "check-results"]` could not run), and documents `docker run --rm archlux make paper`.
+- `paper/ARTIFACT.md` and an "Artifact available" section in `REPRODUCING.md`: what is archived, how to rerun `make paper`, its runtime, how to obtain the restricted corpora (Swiss Dwellings, MSD, HouseDiffusion and DiffPlanner outputs).
+- `.github/workflows/docs.yml`: the deploy job runs on `main` only, so a manual run on another branch builds the site without publishing it.
+- Known limit found while timing `make paper` (439 s on four cores): a rerun at this commit reproduces `results/RECONCILIATION.md` and every synthetic raw file byte for byte, except the bootstrap-ensemble pass of the ablations (`ablations_ensemble_raw.csv`, `q_hat` and `fw_ensemble*` rows), which the paper does not cite; recorded in `paper/ARTIFACT.md`.
+
 ### Added — readers for raster plans and generated boxes
 
 - `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).

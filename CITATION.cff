@@ -1,5 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the tagged version below."
+message: >-
+  If you use this software, please cite the article below (preferred-citation). To
+  cite the software itself, cite the archived release on Zenodo (DOI: see the README
+  badge once minted).
 title: "archlux"
 type: software
 abstract: >-
@@ -21,11 +24,12 @@ authors:
   - alias: "joeylukoji"
   - alias: "BlissFundi"
 preferred-citation:
-  type: software
-  title: "archlux: geometric legalization of generated floor plans: differentiable daylight surrogate, projection-free optimization, conformal bound"
-  version: "0.10.0.dev0"
+  type: article
+  title: "Geometric legalization of generated floor plans: differentiable daylight surrogate, projection-free optimization, conformal bound"
+  status: in-preparation
   year: 2026
   url: "https://github.com/joeylukoji/archlux"
+  repository-code: "https://github.com/joeylukoji/archlux"
   authors:
     - alias: "joeylukoji"
     - alias: "BlissFundi"
