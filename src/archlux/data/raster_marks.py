@@ -16,16 +16,22 @@ walls and read the third as an exterior space.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 from scipy import ndimage as ndi
 
 __all__ = [
+    "Swing",
     "blue_ink",
     "covered_spaces",
     "dashes",
     "door_chords",
     "door_leaves",
+    "door_swings",
     "green_ink",
+    "on_leaf",
+    "swing_chords",
     "thin_strays",
 ]
 
@@ -173,12 +179,173 @@ def _hinge(part: np.ndarray) -> tuple[tuple[int, int], list[tuple[int, int]]] | 
     return hinge, [c for c, ink in zip(corners, inked, strict=True) if ink]
 
 
-def door_chords(blue: np.ndarray, barrier: np.ndarray, min_px: int, max_px: int) -> np.ndarray:
+@dataclass(frozen=True, slots=True)
+class Swing:
+    """A door swing drawn on the plan, in pixels ``(row, col)``.
+
+    Attributes
+    ----------
+    hinge : tuple of int
+        Corner the leaf turns about.
+    ends : tuple of (tuple of int)
+        The two other ends of the quarter circle: the free end of the leaf and the far
+        jamb, in either order.
+    walls : tuple of bool
+        Whether a wall lies at each end; the far jamb has one.
+    arc : tuple of int
+        Mean pixel of the ink, inside the room the door opens into.
+    """
+
+    hinge: tuple[int, int]
+    ends: tuple[tuple[int, int], tuple[int, int]]
+    walls: tuple[bool, bool]
+    arc: tuple[int, int]
+
+    @property
+    def size(self) -> int:
+        """Radius of the swing, in pixels: the width of the door.
+
+        Returns
+        -------
+        int
+            Largest distance from the hinge to an end, along a row or a column.
+        """
+        return max(abs(a - b) for end in self.ends for a, b in zip(end, self.hinge, strict=True))
+
+
+def door_swings(blue: np.ndarray, barrier: np.ndarray, min_px: int, max_px: int) -> list[Swing]:
+    """Door swings: quarter circles of blue ink with a hinge corner.
+
+    Parameters
+    ----------
+    blue : numpy.ndarray
+        Blue ink mask, from :func:`blue_ink`.
+    barrier : numpy.ndarray
+        Barrier mask, leaves removed.
+    min_px, max_px : int
+        Narrowest and widest door, in pixels.
+
+    Returns
+    -------
+    list of Swing
+        One per swing.
+    """
+    # a label written across a swing cuts it: strokes a few pixels apart are one
+    grouped, _ = ndi.label(ndi.binary_dilation(blue, np.ones((5, 5), bool)))
+    parts = np.where(blue, grouped, 0)
+    swings = []
+    for index, (rows, cols) in enumerate(ndi.find_objects(parts), start=1):
+        h, w = rows.stop - rows.start, cols.stop - cols.start
+        if not (min_px <= max(h, w) <= max_px and 0.75 * w <= h <= 1.33 * w):
+            continue
+        part = parts[rows, cols] == index
+        swing = _hinge(part)
+        if swing is None:
+            continue
+        (hr, hc), ends = swing
+        k = max(2, max(h, w) // 8)
+        corners = tuple((rows.start + r, cols.start + c) for r, c in ends)
+        near = [barrier[max(0, r - k) : r + k + 1, max(0, c - k) : c + k + 1] for r, c in corners]
+        ink_r, ink_c = np.nonzero(part)
+        swings.append(
+            Swing(
+                hinge=(rows.start + hr, cols.start + hc),
+                ends=(corners[0], corners[1]),
+                walls=(bool(near[0].any()), bool(near[1].any())),
+                arc=(rows.start + int(ink_r.mean()), cols.start + int(ink_c.mean())),
+            )
+        )
+    return swings
+
+
+def swing_chords(
+    swings: list[Swing], barrier: np.ndarray, green: np.ndarray | None = None
+) -> np.ndarray:
     """Close every door that has a swing: the chord from its hinge to the far jamb.
 
     Of the two box sides through the hinge, one is the leaf and one the opening; the
-    opening ends on a wall (the far jamb). When both or neither do, both are closed:
-    a stroke along the leaf only trims the room it stands in.
+    opening ends on a wall (the far jamb). When both do (a leaf that stops just short of
+    a wall), the side carrying the green leaf is left open; when that is still unclear,
+    both are closed: a stroke along the leaf only trims the room it stands in.
+
+    Parameters
+    ----------
+    swings : list of Swing
+        From :func:`door_swings`.
+    barrier : numpy.ndarray
+        Barrier mask, leaves removed.
+    green : numpy.ndarray or None, optional
+        Green ink, leaves included, to tell the leaf from the opening.
+
+    Returns
+    -------
+    numpy.ndarray
+        Boolean mask of the chords, three pixels thick.
+    """
+    chords = np.zeros_like(barrier)
+    for swing in swings:
+        for end, close in zip(swing.ends, _closed_sides(swing, green), strict=True):
+            if close:
+                chords[_chord(barrier, swing.hinge, end, swing.size // 3)] = True
+    return chords
+
+
+def _closed_sides(swing: Swing, green: np.ndarray | None) -> list[bool]:
+    """Which of the two box sides of a swing to close; see :func:`swing_chords`.
+
+    Parameters
+    ----------
+    swing : Swing
+        The swing.
+    green : numpy.ndarray or None
+        Green ink, leaves included, or ``None`` if not known.
+
+    Returns
+    -------
+    list of bool
+        For each end of the swing, whether its side is closed.
+    """
+    closed = [wall or swing.walls.count(wall) == 2 for wall in swing.walls]
+    if all(swing.walls) and green is not None:
+        leaf = [on_leaf(swing, k, green) for k in (0, 1)]
+        if leaf.count(True) == 1:
+            closed = [not on for on in leaf]
+    return closed
+
+
+def on_leaf(swing: Swing, k: int, green: np.ndarray) -> bool:
+    """Whether the side of a swing's box from the hinge to end ``k`` carries the leaf.
+
+    The leaf runs the whole side; a leaf of another door drawn close by only grazes it,
+    so most points along the side must have green ink within a pixel or two.
+
+    Parameters
+    ----------
+    swing : Swing
+        The swing.
+    k : int
+        0 or 1: which end.
+    green : numpy.ndarray
+        Green ink, leaves included.
+
+    Returns
+    -------
+    bool
+        True if green ink lies along most of that side.
+    """
+    (r0, c0), (r1, c1) = swing.hinge, swing.ends[k]
+    reach = max(2, swing.size // 20)
+    hits = 0
+    for t in np.linspace(0.2, 0.9, 12):
+        r, c = round(r0 + t * (r1 - r0)), round(c0 + t * (c1 - c0))
+        hits += bool(
+            green[max(0, r - reach) : r + reach + 1, max(0, c - reach) : c + reach + 1].any()
+        )
+    return hits >= 8
+
+
+def door_chords(blue: np.ndarray, barrier: np.ndarray, min_px: int, max_px: int) -> np.ndarray:
+    """Chords of every door swing: :func:`door_swings` closed by :func:`swing_chords`.
 
     Parameters
     ----------
@@ -192,37 +359,9 @@ def door_chords(blue: np.ndarray, barrier: np.ndarray, min_px: int, max_px: int)
     Returns
     -------
     numpy.ndarray
-        Boolean mask of the chords, two pixels thick.
+        Boolean mask of the chords, three pixels thick.
     """
-    # a label written across a swing cuts it: strokes a few pixels apart are one
-    grouped, _ = ndi.label(ndi.binary_dilation(blue, np.ones((5, 5), bool)))
-    parts = np.where(blue, grouped, 0)
-    chords = np.zeros_like(barrier)
-    for index, (rows, cols) in enumerate(ndi.find_objects(parts), start=1):
-        h, w = rows.stop - rows.start, cols.stop - cols.start
-        if not (min_px <= max(h, w) <= max_px and 0.75 * w <= h <= 1.33 * w):
-            continue
-        swing = _hinge(parts[rows, cols] == index)
-        if swing is None:
-            continue
-        (hr, hc), ends = swing
-        k = max(2, max(h, w) // 8)
-        walls = [
-            bool(
-                barrier[
-                    max(0, rows.start + r - k) : rows.start + r + k + 1,
-                    max(0, cols.start + c - k) : cols.start + c + k + 1,
-                ].any()
-            )
-            for r, c in ends
-        ]
-        for (r, c), wall in zip(ends, walls, strict=True):
-            if wall or walls.count(wall) == 2:
-                hinge = (rows.start + hr, cols.start + hc)
-                chords[_chord(barrier, hinge, (rows.start + r, cols.start + c), max(h, w) // 3)] = (
-                    True
-                )
-    return chords
+    return swing_chords(door_swings(blue, barrier, min_px, max_px), barrier)
 
 
 def _reach(barrier: np.ndarray, band: tuple[slice, slice], axis: int, step: int, limit: int) -> int:

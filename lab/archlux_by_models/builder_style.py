@@ -14,8 +14,8 @@ from __future__ import annotations
 import math
 from xml.sax.saxutils import escape
 
-from housegen import EXTERIOR_WALL, House, label_point
-from shapely.geometry import LineString, Polygon, box
+from housegen import EXTERIOR_WALL, House, label_point, swing, swing_area
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 MARGIN_M = 2.2
@@ -53,16 +53,9 @@ def _cut(edge: LineString, depth: float) -> Polygon:
 
 
 def _door(op, rooms) -> list[str]:
-    ux, uy, nx, ny = _normal(op.edge)
-    (x0, y0), (x1, y1) = op.edge.coords[0], op.edge.coords[-1]
+    (hx, hy), (lx, ly), (fx, fy) = swing(op, rooms)
     width = op.edge.length
-    into = rooms.get(op.into)
-    # swing towards the room the door opens into
-    mid = op.edge.interpolate(0.5, normalized=True)
-    if into is not None and not into.poly.contains(type(mid)(mid.x + nx * 0.3, mid.y + ny * 0.3)):
-        nx, ny = -nx, -ny
-    hx, hy, fx, fy = (x0, y0, x1, y1) if op.hinge_at_start else (x1, y1, x0, y0)
-    lx, ly = hx + nx * width, hy + ny * width
+    nx, ny = (lx - hx) / width, (ly - hy) / width
     sweep = 0 if (fx - hx) * ny - (fy - hy) * nx > 0 else 1
     return [
         f'<line x1="{hx:.3f}" y1="{hy:.3f}" x2="{lx:.3f}" y2="{ly:.3f}" stroke="{GREEN}" stroke-width="0.04"/>',
@@ -93,51 +86,137 @@ def _rect(xa, ya, xb, yb) -> Polygon:
     return box(min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb))
 
 
+def _swept(house: House) -> Polygon:
+    """Floor swept by every door leaf, with a little clearance."""
+    rooms = {r.id: r for r in house.rooms}
+    doors = [op for op in house.openings if op.kind in ("door", "entry")]
+    return unary_union([swing_area(op, rooms) for op in doors]).buffer(0.08)
+
+
+def _corner_box(inner: Polygon, corner, w: float, h: float) -> Polygon:
+    (ix0, iy0, _, _), (cx, cy) = inner.bounds, corner
+    sx, sy = (1 if cx == ix0 else -1), (1 if cy == iy0 else -1)
+    return _rect(cx, cy, cx + sx * w, cy + sy * h)
+
+
+def _place(inner: Polygon, sizes, taken) -> Polygon | None:
+    """First box of one of ``sizes`` set in a corner of ``inner``, inside it and clear of
+    ``taken``; None if nothing fits."""
+    ix0, iy0, ix1, iy1 = inner.bounds
+    for w, h in sizes:
+        for corner in ((ix0, iy0), (ix1, iy0), (ix0, iy1), (ix1, iy1)):
+            piece = _corner_box(inner, corner, w, h)
+            if inner.buffer(0.01).contains(piece) and not piece.intersects(taken):
+                return piece
+    return None
+
+
+def _toilet(piece: Polygon) -> str:
+    x0, y0, x1, y1 = piece.bounds
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    vertical = y1 - y0 > x1 - x0
+    rx, ry = (0.18, 0.26) if vertical else (0.26, 0.18)
+    return (
+        f'<path d="{_path(piece)}" fill="none" stroke="{CYAN}" stroke-width="0.025"/>'
+        f'<ellipse cx="{cx:.3f}" cy="{cy:.3f}" rx="{rx}" ry="{ry}" fill="none" stroke="{CYAN}" stroke-width="0.025"/>'
+    )
+
+
 def _fixtures(house: House) -> list[str]:
     out = []
+    swept = _swept(house)
     for r in house.interior:
-        x0, y0, x1, y1 = r.poly.bounds
         inner = r.poly.buffer(-0.12, join_style=2)
         if inner.is_empty:
             continue
-        ix0, iy0, ix1, iy1 = inner.bounds
-        if r.type == "wc":
-            cx, cy = (ix0 + ix1) / 2, iy0 + 0.05
-            out.append(
-                f'<rect x="{cx - 0.2:.3f}" y="{cy:.3f}" width="0.4" height="0.18" fill="none" stroke="{CYAN}" stroke-width="0.025"/>'
-                f'<ellipse cx="{cx:.3f}" cy="{cy + 0.45:.3f}" rx="0.18" ry="0.26" fill="none" stroke="{CYAN}" stroke-width="0.025"/>'
-            )
-        elif r.type == "bathroom" and (ix1 - ix0) > 1.2:
-            tub = box(ix0, iy0, ix0 + 0.72, min(iy1, iy0 + 1.68))
-            if r.label == "SDE":
-                tub = box(ix0, iy0, ix0 + 0.9, iy0 + 0.9)
-            out.append(f'<path d="{_path(tub)}" fill="none" stroke="{CYAN}" stroke-width="0.03"/>')
-            out.append(
-                f'<rect x="{ix1 - 0.75:.3f}" y="{iy0:.3f}" width="0.6" height="0.45" fill="none" stroke="{CYAN}" stroke-width="0.025"/>'
-                f'<ellipse cx="{ix1 - 0.45:.3f}" cy="{iy0 + 0.22:.3f}" rx="0.2" ry="0.13" fill="none" stroke="{CYAN}" stroke-width="0.02"/>'
-            )
+        p = label_point(r.poly)
+        label = box(p.x - 0.35, p.y - 0.12, p.x + 0.35, p.y + 0.22)
+        taken = unary_union([swept, label])
+        if r.type == "wc":  # in a tight WC the leaf sweeps over the bowl, as drawn in practice
+            sizes = [(0.4, 0.7), (0.7, 0.4)]
+            bowl = _place(inner, sizes, taken) or _place(inner, sizes, label)
+            out += [_toilet(bowl)] if bowl is not None else []
+        elif r.type == "bathroom":
+            out += _bathroom(r, inner, taken)
         elif r.type == "living_kitchen":
             out += _kitchen(house, r)
     return out
 
 
+def _bathroom(room, inner: Polygon, swept: Polygon) -> list[str]:
+    """A bath (or a shower tray in a shower room) and a basin, both clear of the door."""
+    tray = [(0.9, 0.9), (0.8, 0.8), (0.7, 0.7)]
+    sizes = tray if room.label == "SDE" else [(0.72, 1.68), (1.68, 0.72), *tray[1:]]
+    tub = _place(inner, sizes, swept)
+    taken = swept if tub is None else unary_union([swept, tub.buffer(0.05)])
+    basin = _place(inner, [(0.6, 0.45), (0.45, 0.6)], taken)
+    out = [
+        f'<path d="{_path(p)}" fill="none" stroke="{CYAN}" stroke-width="0.03"/>'
+        for p in (tub, basin)
+        if p is not None
+    ]
+    if basin is not None:
+        c, (x0, y0, x1, y1) = basin.centroid, basin.bounds
+        out.append(
+            f'<ellipse cx="{c.x:.3f}" cy="{c.y:.3f}" rx="{(x1 - x0) / 3:.3f}" ry="{(y1 - y0) / 3:.3f}" fill="none" stroke="{CYAN}" stroke-width="0.02"/>'
+        )
+    return out
+
+
+def _convex_corners(poly: Polygon):
+    """(x, y, sx, sy) of each convex corner of a rectilinear polygon, (sx, sy) pointing in."""
+    out = []
+    for x, y in poly.exterior.coords[:-1]:
+        inside = [
+            (sx, sy)
+            for sx in (1, -1)
+            for sy in (1, -1)
+            if poly.contains(Point(x + 0.05 * sx, y + 0.05 * sy))
+        ]
+        if len(inside) == 1:
+            out.append((x, y, *inside[0]))
+    return out
+
+
 def _kitchen(house: House, room) -> list[str]:
-    """An L counter, 0.6 m deep, in the room corner farthest from the label."""
+    """An L counter, 0.6 m deep, in a corner clear of every door swing, far from the label."""
     inner = room.poly.buffer(-0.12, join_style=2)
-    ix0, iy0, ix1, iy1 = inner.bounds
-    corners = [(ix0, iy0), (ix1, iy0), (ix0, iy1), (ix1, iy1)]
+    if inner.geom_type != "Polygon":
+        inner = max(getattr(inner, "geoms", []), key=lambda g: g.area, default=None)
+        if inner is None:
+            return []
+    swept = _swept(house)
     label = label_point(room.poly)
-    cx, cy = max(
-        (c for c in corners if inner.buffer(0.01).contains(type(label)(*c))),
-        key=lambda c: (c[0] - label.x) ** 2 + (c[1] - label.y) ** 2,
-        default=corners[0],
+    hint = getattr(house, "counter_near", {}).get(room.id)  # set when redrawing a plan read
+    corners = sorted(
+        _convex_corners(inner),
+        key=lambda c: (
+            (c[0] - hint.x) ** 2 + (c[1] - hint.y) ** 2
+            if hint is not None
+            else -((c[0] - label.x) ** 2 + (c[1] - label.y) ** 2)
+        ),
     )
-    sx = 1 if cx == ix0 else -1
-    sy = 1 if cy == iy0 else -1
-    counter = unary_union(
-        [_rect(cx, cy, cx + sx * 2.6, cy + sy * 0.6), _rect(cx, cy, cx + sx * 0.6, cy + sy * 1.8)]
-    ).intersection(inner)
-    sink = _rect(cx + sx * 1.3, cy + sy * 0.1, cx + sx * 1.8, cy + sy * 0.5)
+    options = []
+    for cx, cy, sx, sy in corners:
+        for long_x in (True, False):
+            a, b = (2.6, 1.8) if long_x else (1.8, 2.6)
+            full = unary_union(
+                [
+                    _rect(cx, cy, cx + sx * a, cy + sy * 0.6),
+                    _rect(cx, cy, cx + sx * 0.6, cy + sy * b),
+                ]
+            )
+            counter = full.intersection(inner)
+            sink_x = (1.3, 1.8) if long_x else (0.1, 0.5)
+            sink_y = (0.1, 0.5) if long_x else (1.3, 1.8)
+            sink = _rect(
+                cx + sx * sink_x[0], cy + sy * sink_y[0], cx + sx * sink_x[1], cy + sy * sink_y[1]
+            )
+            clipped = full.area - counter.area > 0.01
+            options.append(((counter.intersects(swept), clipped), counter, sink))
+    if not options:
+        return []
+    _, counter, sink = min(options, key=lambda o: o[0])
     return [
         f'<path d="{_path(counter)}" fill="none" stroke="{BLUE}" stroke-width="0.03"/>',
         f'<path d="{_path(sink)}" fill="none" stroke="{BLUE}" stroke-width="0.03"/>',
@@ -168,9 +247,10 @@ def _covered(house: House) -> list[str]:
 def _dimensions(house: House) -> list[str]:
     out = []
     minx, miny, maxx, maxy = house.outline().bounds
+    allx, _, _, ally = unary_union([r.poly for r in house.rooms]).bounds  # porches included
     for a, b, fixed, horizontal in (
-        (minx, maxx, maxy + 1.0, True),
-        (miny, maxy, minx - 1.0, False),
+        (minx, maxx, max(maxy + 1.0, ally + 0.6), True),
+        (miny, maxy, min(minx - 1.0, allx - 0.6), False),
     ):
         if horizontal:
             x1, y1, x2, y2, tx, ty, rot = a, fixed, b, fixed, (a + b) / 2, fixed - 0.06, 0

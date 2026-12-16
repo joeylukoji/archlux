@@ -1,0 +1,1775 @@
+[
+ {
+  "plan": "user_00_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_chambre_3_s_7_39_m2": [
+    "bedroom",
+    8.24,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Dgt: 10.06 -> 9.33 m2",
+   "Chambre 3: 8.24 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r03_chambre_2_s_7_23_m2": [
+    "bedroom",
+    8.27,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Chambre 1: 11.83 -> 11.98 m2",
+   "Dgt: 15.25 -> 14.67 m2",
+   "Chambre 2: 8.27 -> 9.00 m2 (minimum 9)",
+   "SDB: 8.13 -> 7.98 m2",
+   "WC: 7.84 -> 7.70 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_00_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "21/21 (read 21)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r11_sdb_s_2_07_m2": [
+    "bathroom",
+    2.63,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "21/21",
+  "corrections": [
+   "Suite parentale: 20.48 -> 20.78 m2",
+   "Dgt: 22.54 -> 22.05 m2",
+   "Dressing: 3.06 -> 3.18 m2",
+   "Chambre 3: 14.51 -> 14.22 m2",
+   "SDB: 2.63 -> 3.00 m2 (minimum 3)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_13_m2": [
+    "bedroom",
+    8.36,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 8.36 -> 9.00 m2 (minimum 9)",
+   "Dgt: 8.01 -> 7.87 m2",
+   "Entrée: 7.27 -> 6.71 m2",
+   "Chambre 2: 10.93 -> 10.99 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r07_chambre_2_s_7_13_m2": [
+    "bedroom",
+    8.31,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Dgt: 21.28 -> 20.59 m2",
+   "Chambre 2: 8.31 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_00_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_bureau_s_4_50_m2": [
+    "office",
+    5.31,
+    6.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Bureau: 5.31 -> 6.00 m2 (minimum 6)",
+   "Cuisine / Salon / Séjour: 69.20 -> 68.41 m2",
+   "Entrée: 15.06 -> 15.15 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r07_chambre_2_s_7_14_m2": [
+    "bedroom",
+    8.28,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Dgt: 14.42 -> 13.70 m2",
+   "Chambre 2: 8.28 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_chambre_2_s_7_13_m2": [
+    "bedroom",
+    8.16,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 18.64 -> 17.86 m2",
+   "Chambre 2: 8.16 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_01_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_wc_s_0_64_m2": [
+    "wc",
+    0.83,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 9.60 -> 9.43 m2",
+   "WC: 0.83 -> 1.00 m2 (minimum 1)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_01_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_sdb_s_2_16_m2": [
+    "bathroom",
+    2.78,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Dgt: 17.51 -> 17.61 m2",
+   "SDB: 2.78 -> 3.00 m2 (minimum 3)",
+   "WC: 7.92 -> 8.23 m2",
+   "Chambre 1: 13.15 -> 12.82 m2",
+   "Chambre 2: 12.45 -> 12.13 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_01_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sde"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "21/21 (read 21)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r06_sde_s_2_10_m2": [
+    "bathroom",
+    2.6,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "21/21",
+  "corrections": [
+   "Suite parentale: 18.92 -> 18.69 m2",
+   "Chambre 1: 10.34 -> 10.21 m2",
+   "SDE: 2.60 -> 3.00 m2 (minimum 3)",
+   "Dressing: 5.31 -> 5.13 m2",
+   "WC: 4.32 -> 4.44 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "14/14 (read 14)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_14_m2": [
+    "bedroom",
+    8.38,
+    9.0
+   ],
+   "r09_chambre_3_s_7_65_m2": [
+    "bedroom",
+    8.54,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "14/14",
+  "corrections": [
+   "Chambre 1: 8.38 -> 9.00 m2 (minimum 9)",
+   "Dgt: 9.94 -> 9.32 m2",
+   "SDB: 8.08 -> 8.52 m2",
+   "Cuisine / Salon / Séjour: 45.31 -> 44.15 m2",
+   "Cellier: 2.46 -> 2.72 m2",
+   "Chambre 3: 8.54 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_chambre_3_s_7_35_m2": [
+    "bedroom",
+    8.28,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 63.32 -> 62.60 m2",
+   "Chambre 3: 8.28 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_01_bathroom+office",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_bureau_s_4_51_m2": [
+    "office",
+    5.3,
+    6.0
+   ],
+   "r08_sdb_s_2_21_m2": [
+    "bathroom",
+    2.57,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 67.03 -> 66.28 m2",
+   "Bureau: 5.30 -> 6.00 m2 (minimum 6)",
+   "SDB: 2.57 -> 3.00 m2 (minimum 3)",
+   "Entrée: 16.53 -> 16.17 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_01_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "user_02_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_sdb_s_2_03_m2": [
+    "bathroom",
+    2.59,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "SDB: 2.59 -> 3.00 m2 (minimum 3)",
+   "Dgt: 6.61 -> 6.54 m2",
+   "Chambre 3: 15.95 -> 15.62 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_02_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_wc_s_0_64_m2": [
+    "wc",
+    0.85,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 10.27 -> 10.13 m2",
+   "WC: 0.85 -> 1.00 m2 (minimum 1)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r03_chambre_2_s_7_23_m2": [
+    "bedroom",
+    8.32,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Chambre 1: 12.04 -> 12.19 m2",
+   "Dgt: 15.76 -> 15.22 m2",
+   "Chambre 2: 8.32 -> 9.00 m2 (minimum 9)",
+   "WC: 8.37 -> 8.22 m2",
+   "SDB: 8.01 -> 7.87 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_02_bedroom+bathroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ],
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "22/22 (read 22)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r03_sdb_s_2_10_m2": [
+    "bathroom",
+    2.67,
+    3.0
+   ],
+   "r10_chambre_3_s_7_39_m2": [
+    "bedroom",
+    8.24,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "22/22",
+  "corrections": [
+   "SDB: 2.67 -> 3.00 m2 (minimum 3)",
+   "Chambre 2: 12.95 -> 12.65 m2",
+   "Dgt: 24.28 -> 23.43 m2",
+   "Dressing: 3.23 -> 3.37 m2",
+   "SDE: 5.79 -> 5.66 m2",
+   "Chambre 3: 8.24 -> 9.00 m2 (minimum 9)",
+   "Suite parentale: 20.17 -> 20.25 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_chambre_1_s_7_43_m2": [
+    "bedroom",
+    8.33,
+    9.0
+   ],
+   "r09_chambre_3_s_7_14_m2": [
+    "bedroom",
+    8.23,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 47.99 -> 47.81 m2",
+   "Chambre 1: 8.33 -> 9.00 m2 (minimum 9)",
+   "Dgt: 9.36 -> 8.62 m2",
+   "Chambre 2: 10.37 -> 11.12 m2",
+   "Entrée: 6.40 -> 5.63 m2",
+   "Cellier: 2.58 -> 2.31 m2",
+   "WC: 2.55 -> 2.25 m2",
+   "SDB: 7.28 -> 7.36 m2",
+   "Chambre 3: 8.23 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_chambre_1_s_7_35_m2": [
+    "bedroom",
+    8.36,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 64.04 -> 63.43 m2",
+   "Chambre 1: 8.36 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_02_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_46_m2": [
+    "bedroom",
+    8.72,
+    9.0
+   ],
+   "r07_chambre_2_s_7_14_m2": [
+    "bedroom",
+    8.29,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 8.72 -> 9.00 m2 (minimum 9)",
+   "Dgt: 13.84 -> 12.85 m2",
+   "Chambre 2: 8.29 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_03_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r06_wc_s_0_56_m2": [
+    "wc",
+    0.87,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "WC: 0.87 -> 1.00 m2 (minimum 1)",
+   "Dgt: 5.50 -> 5.37 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_03_garage",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_garage_s_9_07_m2": [
+    "garage",
+    10.71,
+    12.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 52.17 -> 51.67 m2",
+   "Buanderie: 12.60 -> 11.82 m2",
+   "Garage: 10.71 -> 12.00 m2 (minimum 12)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r07_chambre_2_s_7_14_m2": [
+    "bedroom",
+    8.32,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Dgt: 14.67 -> 14.12 m2",
+   "SDB: 8.25 -> 8.11 m2",
+   "WC: 7.39 -> 7.26 m2",
+   "Chambre 1: 11.89 -> 12.03 m2",
+   "Chambre 2: 8.32 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_03_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sde"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "22/22 (read 22)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_sde_s_2_09_m2": [
+    "bathroom",
+    2.57,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "22/22",
+  "corrections": [
+   "Dgt: 17.40 -> 17.28 m2",
+   "Dressing: 6.10 -> 5.74 m2",
+   "SDE: 2.57 -> 3.00 m2 (minimum 3)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_chambre_2_s_7_40_m2": [
+    "bedroom",
+    8.29,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 11.92 -> 12.05 m2",
+   "Dgt: 9.73 -> 9.11 m2",
+   "Chambre 2: 8.29 -> 9.00 m2 (minimum 9)",
+   "Entrée: 7.10 -> 6.98 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_03_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "office_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r05_chambre_2_s_7_36_m2": [
+    "bedroom",
+    8.32,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Dgt: 18.20 -> 17.52 m2",
+   "Chambre 2: 8.32 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_chambre_1_s_7_14_m2": [
+    "bedroom",
+    8.23,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Dgt: 13.81 -> 13.03 m2",
+   "Chambre 1: 8.23 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_04_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r06_wc_s_0_57_m2": [
+    "wc",
+    0.86,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "WC: 0.86 -> 1.00 m2 (minimum 1)",
+   "Dgt: 5.29 -> 5.16 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_04_bedroom+garage",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ],
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_garage_s_9_10_m2": [
+    "garage",
+    10.86,
+    12.0
+   ],
+   "r09_chambre_2_s_7_39_m2": [
+    "bedroom",
+    8.25,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Garage: 10.86 -> 12.00 m2 (minimum 12)",
+   "Cuisine / Salon / Séjour: 52.57 -> 52.52 m2",
+   "Dgt: 9.84 -> 9.14 m2",
+   "Chambre 1: 18.32 -> 18.27 m2",
+   "Buanderie: 16.43 -> 15.34 m2",
+   "Chambre 2: 8.25 -> 9.00 m2 (minimum 9)",
+   "Chambre 3: 11.84 -> 11.90 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_04_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r05_sdb_s_2_18_m2": [
+    "bathroom",
+    2.73,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Dgt: 17.28 -> 17.38 m2",
+   "WC: 7.14 -> 7.48 m2",
+   "SDB: 2.73 -> 3.00 m2 (minimum 3)",
+   "Chambre 1: 10.80 -> 10.45 m2",
+   "Chambre 2: 11.67 -> 11.30 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_04_bathroom+bedroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "21/21 (read 21)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_chambre_1_s_7_49_m2": [
+    "bedroom",
+    8.4,
+    9.0
+   ],
+   "r03_sdb_s_2_20_m2": [
+    "bathroom",
+    2.81,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "21/21",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 46.01 -> 45.41 m2",
+   "Chambre 1: 8.40 -> 9.00 m2 (minimum 9)",
+   "SDB: 2.81 -> 3.00 m2 (minimum 3)",
+   "Dgt: 21.69 -> 21.50 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_04_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "14/14 (read 14)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "14/14",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_04_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_chambre_3_s_7_14_m2": [
+    "bedroom",
+    8.26,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 17.00 -> 16.32 m2",
+   "Chambre 3: 8.26 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_04_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_sdb_s_2_21_m2": [
+    "bathroom",
+    2.57,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "SDB: 2.57 -> 3.00 m2 (minimum 3)",
+   "Entrée: 18.42 -> 18.01 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_04_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_chambre_1_s_7_13_m2": [
+    "bedroom",
+    8.26,
+    9.0
+   ],
+   "r07_chambre_2_s_7_14_m2": [
+    "bedroom",
+    8.22,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Dgt: 13.60 -> 12.07 m2",
+   "Chambre 1: 8.26 -> 9.00 m2 (minimum 9)",
+   "Chambre 2: 8.22 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_05_bedroom+bathroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ],
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r08_sdb_s_2_03_m2": [
+    "bathroom",
+    2.57,
+    3.0
+   ],
+   "r10_chambre_3_s_7_12_m2": [
+    "bedroom",
+    8.3,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 14.78 -> 14.38 m2",
+   "Dgt: 6.96 -> 6.78 m2",
+   "SDB: 2.57 -> 3.00 m2 (minimum 3)",
+   "Chambre 2: 20.52 -> 19.98 m2",
+   "Chambre 3: 8.30 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_05_garage",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r09_garage_s_9_30_m2": [
+    "garage",
+    11.1,
+    12.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 10.62 -> 9.94 m2",
+   "Dgt: 8.77 -> 7.18 m2",
+   "Cuisine / Salon / Séjour: 50.14 -> 49.78 m2",
+   "Buanderie: 8.42 -> 7.89 m2",
+   "Chambre 3: 17.08 -> 17.76 m2",
+   "WC: 2.44 -> 3.12 m2",
+   "Dressing: 3.76 -> 4.11 m2",
+   "Garage: 11.10 -> 12.00 m2 (minimum 12)",
+   "SDB: 8.29 -> 8.85 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_05_bathroom+bedroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_30_m2": [
+    "bedroom",
+    8.47,
+    9.0
+   ],
+   "r04_sdb_s_2_13_m2": [
+    "bathroom",
+    2.72,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Chambre 1: 8.47 -> 9.00 m2 (minimum 9)",
+   "Dgt: 18.63 -> 17.82 m2",
+   "SDB: 2.72 -> 3.00 m2 (minimum 3)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_05_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "22/22 (read 22)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "22/22",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "small_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "14/14 (read 14)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_14_m2": [
+    "bedroom",
+    8.33,
+    9.0
+   ],
+   "r09_chambre_3_s_7_79_m2": [
+    "bedroom",
+    8.7,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "14/14",
+  "corrections": [
+   "Chambre 1: 8.33 -> 9.00 m2 (minimum 9)",
+   "Dgt: 9.46 -> 8.79 m2",
+   "SDB: 8.07 -> 8.35 m2",
+   "Cuisine / Salon / Séjour: 43.66 -> 42.91 m2",
+   "Cellier: 2.63 -> 2.81 m2",
+   "Chambre 3: 8.70 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_chambre_1_s_7_13_m2": [
+    "bedroom",
+    8.33,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 1: 8.33 -> 9.00 m2 (minimum 9)",
+   "Dgt: 16.89 -> 16.71 m2",
+   "Chambre 2: 17.36 -> 16.87 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_05_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r11_bureau_s_4_58_m2": [
+    "office",
+    5.41,
+    6.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Entrée: 16.19 -> 16.44 m2",
+   "Cuisine / Salon / Séjour: 73.81 -> 72.96 m2",
+   "Bureau: 5.41 -> 6.00 m2 (minimum 6)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_10_m2": [
+    "bedroom",
+    8.27,
+    9.0
+   ],
+   "r07_chambre_2_s_7_14_m2": [
+    "bedroom",
+    8.23,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 8.27 -> 9.00 m2 (minimum 9)",
+   "Dgt: 12.85 -> 11.35 m2",
+   "Chambre 2: 8.23 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_06_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r07_wc_s_0_56_m2": [
+    "wc",
+    0.85,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Dgt: 5.78 -> 5.63 m2",
+   "WC: 0.85 -> 1.00 m2 (minimum 1)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_06_garage+wc",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ],
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r08_wc_s_0_68_m2": [
+    "wc",
+    0.88,
+    1.0
+   ],
+   "r09_garage_s_9_10_m2": [
+    "garage",
+    10.79,
+    12.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Chambre 2: 11.74 -> 11.64 m2",
+   "Cuisine / Salon / Séjour: 47.91 -> 47.80 m2",
+   "Buanderie: 15.53 -> 14.44 m2",
+   "WC: 0.88 -> 1.00 m2 (minimum 1)",
+   "Garage: 10.79 -> 12.00 m2 (minimum 12)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_06_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {},
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "21/21 (read 21)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r03_chambre_1_s_7_39_m2": [
+    "bedroom",
+    8.3,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "21/21",
+  "corrections": [
+   "Chambre 1: 8.30 -> 9.00 m2 (minimum 9)",
+   "Dgt: 18.85 -> 18.20 m2",
+   "Suite parentale: 20.78 -> 20.88 m2",
+   "WC: 4.29 -> 4.24 m2",
+   "SDE: 5.50 -> 5.44 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "small_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_chambre_1_s_7_13_m2": [
+    "bedroom",
+    8.29,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 8.29 -> 9.00 m2 (minimum 9)",
+   "Dgt: 11.25 -> 10.62 m2",
+   "Chambre 2: 9.29 -> 9.35 m2",
+   "Entrée: 6.65 -> 6.57 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r06_chambre_1_s_7_13_m2": [
+    "bedroom",
+    8.32,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Dgt: 18.72 -> 18.50 m2",
+   "Chambre 1: 8.32 -> 9.00 m2 (minimum 9)",
+   "Chambre 3: 19.16 -> 18.71 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "office_06_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "13/13",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_bureau_s_4_50_m2": [
+    "office",
+    5.29,
+    6.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "Cuisine / Salon / Séjour: 66.83 -> 66.02 m2",
+   "Bureau: 5.29 -> 6.00 m2 (minimum 6)",
+   "Entrée: 14.30 -> 14.39 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "compact_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "9/9",
+  "openings": "12/12 (read 12)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r01_chambre_1_s_7_14_m2": [
+    "bedroom",
+    8.33,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "12/12",
+  "corrections": [
+   "Chambre 1: 8.33 -> 9.00 m2 (minimum 9)",
+   "Dgt: 13.99 -> 13.32 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "user_07_bathroom+wc",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r04_sdb_s_2_04_m2": [
+    "bathroom",
+    2.61,
+    3.0
+   ],
+   "r07_wc_s_0_57_m2": [
+    "wc",
+    0.84,
+    1.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "SDB: 2.61 -> 3.00 m2 (minimum 3)",
+   "Dgt: 7.95 -> 7.73 m2",
+   "Chambre 3: 15.70 -> 15.37 m2",
+   "WC: 0.84 -> 1.00 m2 (minimum 1)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_07_clean",
+  "defects": [],
+  "reading": 10.0,
+  "rooms": "11/11",
+  "openings": "18/18 (read 18)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r08_chambre_2_s_7_69_m2": [
+    "bedroom",
+    8.58,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "18/18",
+  "corrections": [
+   "SDB: 9.18 -> 9.63 m2",
+   "Dgt: 9.11 -> 7.97 m2",
+   "WC: 2.14 -> 2.40 m2",
+   "Chambre 2: 8.58 -> 9.00 m2 (minimum 9)"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_07_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "8/8",
+  "openings": "13/13 (read 13)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r03_chambre_2_s_7_23_m2": [
+    "bedroom",
+    8.33,
+    9.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "13/13",
+  "corrections": [
+   "Chambre 1: 10.91 -> 11.05 m2",
+   "Dgt: 14.09 -> 13.56 m2",
+   "Chambre 2: 8.33 -> 9.00 m2 (minimum 9)",
+   "WC: 7.40 -> 7.26 m2",
+   "SDB: 7.51 -> 7.37 m2"
+  ],
+  "score": 10.0
+ },
+ {
+  "plan": "suite_07_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "reading": 10.0,
+  "rooms": "12/12",
+  "openings": "22/22 (read 22)",
+  "opening_f1": 1.0,
+  "under_min_before": {
+   "r02_sdb_s_2_03_m2": [
+    "bathroom",
+    2.58,
+    3.0
+   ]
+  },
+  "under_min_after": {},
+  "certified": true,
+  "redrawn": "22/22",
+  "corrections": [
+   "SDB: 2.58 -> 3.00 m2 (minimum 3)",
+   "Chambre 2: 14.92 -> 14.77 m2",
+   "Dgt: 20.62 -> 20.15 m2",
+   "Dressing: 2.96 -> 3.02 m2",
+   "Suite parentale: 17.79 -> 17.93 m2"
+  ],
+  "score": 10.0
+ }
+]

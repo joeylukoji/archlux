@@ -45,11 +45,13 @@ from archlux.data.raster_marks import (
     blue_ink,
     covered_spaces,
     dashes,
-    door_chords,
     door_leaves,
+    door_swings,
     green_ink,
+    swing_chords,
     thin_strays,
 )
+from archlux.data.raster_openings import DrawnOpening, read_openings
 from archlux.data.raster_typing import covered_names, unlabelled_names
 from archlux.errors import InvalidInput
 from archlux.types import Regulation
@@ -78,12 +80,15 @@ class RasterReading:
         Room index of every pixel after the walls are split (0 outside).
     names : tuple of str
         Name of each room index, from 1.
+    openings : tuple of DrawnOpening
+        Doors with a swing, windows and garage doors, between room indices.
     """
 
     drawn: DrawnPlan
     px_per_m: float
     rooms_px: np.ndarray
     names: tuple[str, ...]
+    openings: tuple[DrawnOpening, ...] = ()
 
 
 def _ink(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -283,6 +288,34 @@ def _split_walls(regions: np.ndarray, footprint: np.ndarray) -> np.ndarray:
     """
     _, (iy, ix) = ndi.distance_transform_edt(regions == 0, return_indices=True)
     return np.where(footprint, regions[iy, ix], 0)
+
+
+def _on_axes(rooms_px: np.ndarray, interior: np.ndarray, footprint: np.ndarray) -> np.ndarray:
+    """Stop the rooms at the axis of the exterior walls, as the partitions already are.
+
+    The outer half of an exterior wall goes to the covered space drawn against it, if any,
+    and to the outside otherwise: plans are measured on wall axes.
+
+    Parameters
+    ----------
+    rooms_px : numpy.ndarray
+        Room index per pixel, walls split, covered spaces after the interior rooms.
+    interior : numpy.ndarray
+        Interior room index per pixel, walls excluded.
+    footprint : numpy.ndarray
+        Pixels of the building, walls included.
+
+    Returns
+    -------
+    numpy.ndarray
+        ``rooms_px`` with the outer half of the exterior walls reassigned.
+    """
+    to_outside = ndi.distance_transform_edt(footprint)
+    outer = footprint & (to_outside < ndi.distance_transform_edt(interior == 0))
+    spaces = np.where(footprint, 0, rooms_px)
+    to_space, (iy, ix) = ndi.distance_transform_edt(spaces == 0, return_indices=True)
+    beyond = np.where(to_space <= to_outside + 1.5, spaces[iy, ix], 0)
+    return np.where(outer, beyond, rooms_px)
 
 
 def _flood(cost: np.ndarray, seeds: list[tuple[int, int, int]], inside: np.ndarray) -> np.ndarray:
@@ -643,7 +676,7 @@ def read_raster(
     door_px: int = 80,
     wall_px: int = 14,
     min_side_m: float = 0.6,
-    cell_m: float = 0.25,
+    cell_m: float = 0.15,
     min_room_m2: float = 1.2,
     regulation: Regulation | None = None,
 ) -> RasterReading:
@@ -684,9 +717,12 @@ def read_raster(
         raise InvalidInput("rgb", f"expected an (h, w, 3) image, got shape {rgb.shape}")
     barrier, fixtures = _ink(rgb[..., :3])
     strays = thin_strays(barrier)
-    barrier &= ~(door_leaves(rgb, barrier, max(4, wall_px // 2)) | strays)
+    leaves = door_leaves(rgb, barrier, max(4, wall_px // 2))
+    barrier &= ~(leaves | strays)
     blue = blue_ink(rgb)
-    chords = door_chords(blue, barrier, door_px // 3, int(door_px * 1.4))
+    swings = door_swings(blue, barrier, door_px // 3, int(door_px * 1.4))
+    green = green_ink(rgb)
+    chords = swing_chords(swings, barrier, green)
     barrier |= chords
     closed = _bridge_doors(barrier, door_px, wall_run_px=2 * wall_px)
     rough, _ = _regions(closed, min_side_px=max(3, wall_px))
@@ -703,9 +739,10 @@ def read_raster(
     covered = _drop_small(covered, {}, _MIN_COVERED_M2 * scale**2)
     rooms_px = _split_walls(interior, footprint)
     rooms_px = np.where(covered > 0, covered + interior.max(), rooms_px)
+    rooms_px = _on_axes(rooms_px, interior, footprint)
     if int(rooms_px.max()) == 0:
         raise InvalidInput("rgb", "no enclosed room found")
-    marks = {"fixtures": fixtures, "blue": blue, "green": green_ink(rgb), "chords": chords}
+    marks = {"fixtures": fixtures, "blue": blue, "green": green, "chords": chords}
     marks["pale_green"] = green_ink(rgb, pale=True)
     marks["outside"] = ~footprint  # covered spaces included: a porch is outdoors
     anchors = _anchor(np.where(covered > 0, rooms_px, interior), labels)
@@ -716,7 +753,10 @@ def read_raster(
         regulation=regulation,
         snap=0.02,
     )
-    return RasterReading(drawn, scale, rooms_px, tuple(names))
+    openings = read_openings(
+        swings, marks["green"], leaves, rooms_px, int(interior.max()), names, scale
+    )
+    return RasterReading(drawn, scale, rooms_px, tuple(names), openings)
 
 
 def _room_names(
@@ -795,7 +835,7 @@ def read_boxes(
     outline: Sequence[tuple[float, float]],
     *,
     px_m: float = 0.05,
-    cell_m: float = 0.25,
+    cell_m: float = 0.15,
     regulation: Regulation | None = None,
     keep_outline: bool = False,
 ) -> DrawnPlan:

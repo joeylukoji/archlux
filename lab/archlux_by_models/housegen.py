@@ -14,7 +14,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from shapely.geometry import LineString, MultiLineString, Polygon, box
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import linemerge, polylabel, unary_union
 
 # letter -> (label, archlux type, exterior)
@@ -108,6 +108,27 @@ TEMPLATES = {
             "BDSCLT",
         ],
     ),
+    "office": (
+        [3.4, 1.0, 1.2, 1.9, 2.8, 5.0],
+        [3.3, 1.2, 3.0, 3.2, 1.6],
+        [
+            "UUDQOL",
+            "RRDWLL",
+            "AADSLL",
+            "BBDNNL",
+            "...PPT",
+        ],
+    ),
+    "compact": (
+        [3.1, 1.0, 2.0, 6.0],
+        [3.0, 1.6, 3.2, 1.8],
+        [
+            "ADSL",
+            "DDWL",
+            "BDNL",
+            "..PT",
+        ],
+    ),
 }
 
 INTERIOR_WALL = 0.07
@@ -131,6 +152,7 @@ class Opening:
     edge: LineString  # the opening, on the wall axis
     into: str = ""  # room a door swings into
     hinge_at_start: bool = True
+    wall: LineString | None = None  # the whole wall the door is set in
 
 
 @dataclass
@@ -176,7 +198,9 @@ def _number_bedrooms(polys):
     return {ch: f"Chambre {k}" for k, ch in enumerate(order, 1)}
 
 
-def generate(template: str, seed: int) -> House:
+def generate(template: str, seed: int, edit=None) -> House:
+    """House ``seed`` of a template; ``edit(house, rng)``, if given, reshapes its rooms
+    (a drafting defect) before walls, doors and windows are set."""
     rng = random.Random(f"{template}-{seed}")
     cols, rows, grid = TEMPLATES[template]
     if seed:
@@ -194,22 +218,56 @@ def generate(template: str, seed: int) -> House:
         rid = label.lower().replace(" / ", "_").replace(" ", "_").replace("é", "e")
         rooms.append(Room(rid, label, kind, exterior, poly))
     house = House(f"{template}_{seed:02d}", rooms)
+    if edit is not None:
+        edit(house, rng)
+    return furnish(house, rng)
+
+
+def furnish(house: House, rng) -> House:
+    """Walls, net areas, doors and windows of a house whose rooms are set."""
     house.walls = _walls(house)
     for room in house.rooms:
-        room.net_area = round(room.poly.difference(house.walls).area, 2)
-    house.openings = _doors(house, rng) + _windows(house, rng)
+        room.net_area = net_area(room.poly, house.walls)
+    doors = _untangle(_doors(house, rng), house)
+    house.openings = doors + _windows(house, rng, doors)
     return house
+
+
+OUTLINE = 0.025  # half the dark outline stroke of a wall, and its anti-aliased rim
+
+
+def net_area(poly: Polygon, walls) -> float:
+    """Floor area of a room as a builder declares it: up to the drawn face of each wall."""
+    return round(poly.difference(walls.buffer(OUTLINE, join_style=2)).area, 2)
 
 
 def shared(a: Polygon, b: Polygon):
     """Shared boundary of two rooms, as one line or None."""
     inter = a.boundary.intersection(b.boundary)
-    lines = [g for g in getattr(inter, "geoms", [inter]) if g.geom_type == "LineString"]
+    lines = [
+        g for g in getattr(inter, "geoms", [inter]) if g.geom_type == "LineString" and g.length > 0
+    ]
     if not lines:
         return None
     merged = linemerge(MultiLineString(lines)) if len(lines) > 1 else lines[0]
     parts = getattr(merged, "geoms", [merged])
-    return max(parts, key=lambda g: g.length)
+    return max((s for g in parts if not g.is_empty for s in _straight(g)), key=lambda g: g.length)
+
+
+def _straight(line: LineString) -> list[LineString]:
+    """The straight runs of a polyline: a door is never set across a wall corner."""
+    runs, run = [], [line.coords[0]]
+    for a, b in zip(line.coords[1:], line.coords[2:], strict=False):
+        run.append(a)
+        if not _collinear(run[0], a, b):
+            runs.append(LineString(run))
+            run = [a]
+    run.append(line.coords[-1])
+    return [*runs, LineString(run)]
+
+
+def _collinear(a, b, c) -> bool:
+    return abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) < 1e-6
 
 
 def _walls(house: House):
@@ -226,6 +284,7 @@ def _walls(house: House):
 
 
 CIRCULATION = ("hallway", "living_kitchen")
+SWING_GAP = 0.06  # two door swings never touch on a builder's plan
 
 
 def _door_on(edge: LineString, width: float, rng, *, kind="door", into=""):
@@ -233,10 +292,86 @@ def _door_on(edge: LineString, width: float, rng, *, kind="door", into=""):
         width = max(0.6, edge.length - 0.3)
     start = min(0.15 + rng.uniform(0, 0.2), edge.length - width - 0.1)
     start = max(start, 0.05)
-    piece = LineString(
+    return Opening(kind, _piece(edge, start, width), into, rng.random() < 0.5, edge)
+
+
+def _piece(edge: LineString, start: float, width: float) -> LineString:
+    return LineString(
         [edge.interpolate(start).coords[0], edge.interpolate(start + width).coords[0]]
     )
-    return Opening(kind, piece, into, rng.random() < 0.5)
+
+
+def swing(op: Opening, rooms: dict) -> tuple:
+    """(hinge, leaf end, far jamb) of a door, the leaf open into ``op.into``."""
+    (x0, y0), (x1, y1) = op.edge.coords[0], op.edge.coords[-1]
+    width = op.edge.length
+    nx, ny = -(y1 - y0) / width, (x1 - x0) / width
+    into = rooms.get(op.into)
+    mid = op.edge.interpolate(0.5, normalized=True)
+    if into is not None and not into.poly.contains(Point(mid.x + nx * 0.3, mid.y + ny * 0.3)):
+        nx, ny = -nx, -ny
+    hinge, far = ((x0, y0), (x1, y1)) if op.hinge_at_start else ((x1, y1), (x0, y0))
+    return hinge, (hinge[0] + nx * width, hinge[1] + ny * width), far
+
+
+def swing_area(op: Opening, rooms: dict) -> Polygon:
+    """Floor swept by a door leaf: a quarter disc about the hinge."""
+    hinge, leaf, far = swing(op, rooms)
+    corner = (leaf[0] + far[0] - hinge[0], leaf[1] + far[1] - hinge[1])
+    square = Polygon([hinge, far, corner, leaf])
+    return Point(hinge).buffer(op.edge.length, 32).intersection(square)
+
+
+def _untangle(doors: list, house: House) -> list:
+    """Move or turn a door whose leaf would hit another one: a builder never draws that."""
+    rooms = {r.id: r for r in house.rooms}
+
+    def clear(op, others):
+        area = swing_area(op, rooms).buffer(SWING_GAP)
+        return not any(area.intersects(swing_area(o, rooms)) for o in others)
+
+    placed = []
+    for op in doors:
+        if op.kind not in ("door", "entry"):
+            placed.append(op)
+            continue
+        swung = [o for o in placed if o.kind in ("door", "entry")]
+        choice = next((c for c in _variants(op) if clear(c, swung)), None)
+        if choice is None:  # move the door it hits as well
+            for k, old in enumerate(placed):
+                if old.kind not in ("door", "entry") or clear(op, [old]):
+                    continue
+                rest = [o for o in swung if o is not old]
+                pair = next(
+                    (
+                        (a, b)
+                        for a in _variants(old)
+                        if clear(a, rest)
+                        for b in _variants(op)
+                        if clear(b, [*rest, a])
+                    ),
+                    None,
+                )
+                if pair:
+                    placed[k], choice = pair
+                    break
+        placed.append(choice or op)
+    return placed
+
+
+def _variants(op: Opening):
+    """The door as drawn, then slid to the other end or the middle of its wall; each way
+    with the hinge on either side."""
+    edges = [op.edge]
+    if op.wall is not None:
+        start = op.wall.project(Point(op.edge.coords[0]))
+        end = op.wall.project(Point(op.edge.coords[-1]))
+        width = abs(end - start)
+        free = op.wall.length - width
+        edges += [_piece(op.wall, free - min(start, end), width), _piece(op.wall, free / 2, width)]
+    for edge in edges:
+        yield Opening(op.kind, edge, op.into, op.hinge_at_start, op.wall)
+        yield Opening(op.kind, edge, op.into, not op.hinge_at_start, op.wall)
 
 
 def _doors(house: House, rng):
@@ -316,7 +451,7 @@ def _exterior_openings(house: House, rng, rooms):
     return out
 
 
-def _windows(house: House, rng):
+def _windows(house: House, rng, doors):
     out = []
     for room in house.interior:
         edges = [e for e in _exterior_edges(house, room) if e.length > 1.4]
@@ -331,10 +466,30 @@ def _windows(house: House, rng):
         else:
             picks = [(edges[0], 1.2)]
         for e, width in picks:
-            mid = e.length / 2 + rng.uniform(-0.2, 0.2) * (e.length - width) / 2
-            a, b = e.interpolate(mid - width / 2), e.interpolate(mid + width / 2)
-            out.append(Opening("window", LineString([a.coords[0], b.coords[0]])))
+            window = _window_on(e, width, doors, rng)
+            if window is not None:
+                out.append(window)
     return out
+
+
+def _window_on(edge: LineString, width: float, doors, rng):
+    """A window on ``edge``, clear of the doors set in the same wall, or None."""
+    taken = [
+        (edge.project(Point(d.edge.coords[0])), edge.project(Point(d.edge.coords[-1])))
+        for d in doors
+        if d.edge.distance(edge) < 0.01 and d.edge.length > 0
+    ]
+    taken = [(min(a, b) - 0.3, max(a, b) + 0.3) for a, b in taken]
+    for w in (width, 1.2, 0.6):
+        if w > edge.length - 0.4:
+            continue
+        mid = edge.length / 2 + rng.uniform(-0.2, 0.2) * (edge.length - w) / 2
+        for centre in (mid, 0.2 + w / 2, edge.length - 0.2 - w / 2):
+            lo, hi = centre - w / 2, centre + w / 2
+            if all(hi <= a or lo >= b for a, b in taken):
+                a, b = edge.interpolate(lo), edge.interpolate(hi)
+                return Opening("window", LineString([a.coords[0], b.coords[0]]))
+    return None
 
 
 def label_point(poly: Polygon):
