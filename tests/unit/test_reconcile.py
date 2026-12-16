@@ -134,3 +134,11 @@ def test_p63_rank_correlations_are_recomputed_from_raw_rows(claims) -> None:  # 
     assert "+0.711 / +0.763 / +0.526 / +0.395" in claim.recomputed
     assert "12024 rooms, 48 sites" in claim.recomputed
     assert claim.verdict == "consistent"
+
+
+def test_printed_numbers_must_appear_in_the_recomputed_order() -> None:
+    from archlux.bench._reconcile_phase6 import _agree
+
+    assert _agree("+0.711 / +0.763", "+0.711 / +0.763 (12024 rooms)") == "consistent"
+    assert _agree("+0.763 / +0.711", "+0.711 / +0.763 (12024 rooms)") == "article_wrong"
+    assert _agree("29/39", "on 39 cases; 29/39") == "consistent"

@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Fixed — review of the phase-6 reconciliation and of the draft
+
+- `bench._reconcile_phase6._agree` now requires the printed numbers in the order of the recomputed text: two values swapped (a model's rho given to another) were marked `consistent`. The 6.5 printed cost is reworded to that order (`within 1 mm on 29/39`); every other verdict is unchanged.
+- `bench._reconcile_paper._ablations` no longer divides by zero when no predicted gain is positive.
+- `bench.paper_draft.hand_typed_numbers` also refuses counts typed by hand (`39/40`); the template has none.
+
 ### Added — paper draft rendered from the raw rows (outline item 10)
 
 - `paper/draft/PAPER.md`, rendered from `paper/draft/PAPER.template.md` by `experiments/paper_draft.py` (now part of `make reconcile`): the nine sections of the outline in English, every number a `{{claim:...}}` or `{{table:...}}` placeholder filled with the value `bench.reconcile` recomputes from the raw rows. `bench.paper_draft.render` refuses an unknown claim and a claim without raw rows; `hand_typed_numbers` and `tests/unit/test_paper_draft.py` refuse a template that types a decimal or a percentage outside placeholders and code spans, and a committed draft that differs from a fresh render.

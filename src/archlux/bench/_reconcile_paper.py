@@ -134,11 +134,10 @@ def _ablations(root: Path) -> list[Claim]:
     sg, rg, valid, n = _paired_gains(_rows(root / ABLATIONS))
     predicted = sg > 0.0
     contradicted = int((rg[predicted] <= 0.0).sum())
+    share = _pct(contradicted, int(predicted.sum())) if predicted.any() else "no predicted gain"
     text = (
         f"{_pct(valid, n)}; median gain {np.nanmedian(sg):+.1f} % / "
-        f"{np.nanmedian(rg):+.1f} %; predicted gain contradicted "
-        f"{contradicted}/{int(predicted.sum())} "
-        f"({100 * contradicted / int(predicted.sum()):.1f} %)"
+        f"{np.nanmedian(rg):+.1f} %; predicted gain contradicted {share}"
     )
     return [
         Claim(
