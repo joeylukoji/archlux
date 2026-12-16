@@ -23,7 +23,7 @@ The output carries **two guarantees of different kinds**:
 | Guarantee | Kind | Verification |
 |---|---|---|
 | Geometric | **exact** on the model (axis-aligned rectangles) | `certify.proof.verify_exactly`: rational arithmetic on an axis-aligned rectangular outline (only tolerance: `SNAP_M` on lengths), GEOS with declared tolerances otherwise; infeasibility by a Farkas certificate verified exactly, **for the proposed relative order** |
-| Daylight performance | **probabilistic** | conformal prediction; coverage ≥ 1−α **only** in the `"exchangeable"` regime. A plan chosen by the optimizer is in the `"selected"` regime: coverage **not** guaranteed (`PerformanceBound.regime`) |
+| Daylight performance | **probabilistic** | conformal prediction; coverage ≥ 1−α **only** in the `"exchangeable"` regime. A plan chosen by the optimizer is in the `"selected"` regime: coverage **not** guaranteed (`PerformanceBound.regime`), unless calibrated on the frozen policy's outputs (`"policy_calibrated"`) or, for plans kept by a randomized rule, weighted by their keep probabilities (`"selection_adjusted"`, `uq.weighted`), each under its stated assumptions |
 
 **Never confuse them, not in the code, not in the types, not in the messages.**
 
@@ -97,10 +97,10 @@ measuring a cold LP.
 | `types` | `Plan`, `Room`, `Opening`, `Wall`, `Context`, `Certificate` | no |
 | `geom` | relative order → constraint graph → polytope | no |
 | `lmo` | solve `min <c,x>` over the polytope. **Ignores where `c` comes from** | no |
-| `solve` | Frank-Wolfe (+ away-steps, warm start, cuts) | no |
+| `solve` | Frank-Wolfe (+ away-steps, warm start, cuts); randomized keep of its outputs | no |
 | `light` | `Surrogate` protocol: `evaluate`, `gradient`, `incertitude` | **yes** |
 | `orient` | circular encoding and statistics | no |
-| `uq` | conformal calibration, drift control | no |
+| `uq` | conformal calibration (passive and weighted under selection), drift control | no |
 | `active` | selection of plans to simulate (uncertainty × density) | no |
 | `export` | IFC / DXF, pathologies, survival rate (Wilson) | no |
 | `feasibility` | existence of a valid plan (Farkas), without daylight | no |
@@ -291,10 +291,10 @@ archlux/
 │   ├── types.py
 │   ├── geom/{graph,polytope,tiling,grid,grid_repair,rectilinear,diagnostic}.py
 │   ├── lmo/{solver,cuts}.py
-│   ├── solve/{frank_wolfe,trace,displacement,sweep}.py
+│   ├── solve/{frank_wolfe,trace,displacement,sweep,selection}.py
 │   ├── light/{protocol,analytic,learned,base,tokens,objective,split_flux,validation,trust,three_states}.py
 │   ├── orient/circular.py
-│   ├── uq/{conformal,registry,drift,reliability,region}.py
+│   ├── uq/{conformal,weighted,registry,drift,reliability,region}.py
 │   ├── certify/{proof,farkas,bound,dual,report,run,validation,outcome,functional}.py
 │   ├── feasibility/__init__.py
 │   ├── active/{loop,density,selection}.py

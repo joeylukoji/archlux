@@ -27,14 +27,19 @@ If \(k > n\) (set too small for \(\alpha\)), `conformal_quantile` raises
 The coverage \(\ge 1-\alpha\) holds if the plan to bound is **exchangeable** with
 the \(n\) calibration plans. A plan *selected* by Frank-Wolfe to maximize \(\hat y\)
 no longer quite is: the optimizer seeks out the network's errors (winner's curse).
-Each bound therefore declares its **regime**: `"exchangeable"` (coverage is
-guaranteed) or `"selected"` (plan chosen by the optimizer: the interval is computed
-the same way, but its coverage is not guaranteed and the report does not announce
-it). `legalize` always returns `"selected"`. A procedure valid under selection
-(conformal selection, Jin & Candès 2023; weighted conformal, Fannjiang et al. 2022)
-is planned in phase 6.4 of the plan; the calibration on the frozen policy's outputs
-below is measured, not yet wired into `legalize`. For an exchangeable plan, if an exchangeability
-test rejects, `build_bound` returns `None` and the certificate carries
+Each bound therefore declares its **regime** (`PerformanceBound.regime`), and the
+report prints a coverage only for the three regimes that guarantee one:
+
+| Regime | Calibration | Plan bounded | Coverage \(\ge 1-\alpha\) |
+|---|---|---|---|
+| `"exchangeable"` | passive plans | a plan exchangeable with them | guaranteed, marginally |
+| `"selected"` | passive plans | a plan chosen by Frank-Wolfe | **not** guaranteed (winner's curse) |
+| `"policy_calibrated"` | outputs of the same frozen policy | an output of that policy | guaranteed, marginally over start plans |
+| `"selection_adjusted"` | the same, weighted by keep probabilities | an output of that policy kept by a randomized rule | guaranteed, marginally over start plans and the keep |
+
+`legalize` picks the regime from the calibration it is given (`Calibration`,
+`PolicyCalibration`, `SelectionCalibration`). For an exchangeable plan, if an
+exchangeability test rejects, `build_bound` returns `None` and the certificate carries
 `NOT EVALUABLE`.
 
 ## Exchangeability with grouped data
@@ -102,8 +107,70 @@ reference: none of this measures daylight.
 nominal level: `bench.selection.guarantee` returns `refused` below
 `minimal_n_conformal(alpha)` and `not guaranteed` for a passive calibrator applied to
 selected plans, and `below_target` flags any procedure or stratum whose
-repetition-level interval lies under \(1-\alpha\). `legalize` keeps returning
-`regime="selected"` until a policy calibration is wired into the certificate.
+repetition-level interval lies under \(1-\alpha\).
+
+## The selection-adjusted regime (PLAN.md 6.4)
+
+A designer rarely keeps every plan the optimizer returns: they keep the ones that
+**predict best**, a second selection on top of Frank-Wolfe's. The policy calibration
+above does not cover it: it is exchangeable with *all* the policy's outputs, not with
+the best-predicted ones. Module `archlux.uq.weighted`; sources: Tibshirani, Foygel
+Barber, Candès & Ramdas (2019), weighted conformal under covariate shift; Fannjiang,
+Bates, Angelopoulos, Listgarten & Jordan (2022), conformal prediction under feedback
+covariate shift ([bibliography](../formulas/sources.md) nos. 29 and 30).
+
+1. **The covariate is the start plan** \(Z\), not the plan returned. The score of a
+   calibration start is taken at the frozen policy's output,
+   \(s(Z) = \lvert y(\pi(Z)) - \hat y(\pi(Z))\rvert / \hat\sigma(\pi(Z))\). The
+   deterministic move \(Z \mapsto \pi(Z)\) is part of the score, so no density of
+   the returned plans is needed (they have none: Frank-Wolfe lands on faces of the
+   polytope).
+2. **The keep is randomized** with a known probability
+   \(p = \min(1, \exp(\lambda(\hat y - t)/s))\) (`SoftSelection`), drawn by
+   `solve.selection.select_randomized`. A kept start plan has density proportional to
+   \(p(Z)\,P(dZ)\): a covariate shift whose likelihood ratio is \(p\) itself, known
+   exactly, from quantities archlux has (the surrogate's prediction at the returned
+   plan).
+3. **Weighted quantile.** The interval is \(\hat y \pm \hat q(Z)\,\hat\sigma\), with
+   \(\hat q(Z)\) the \(1-\alpha\) quantile of
+   \(\sum_i p_i\,\delta_{s_i} + p_{n+1}\,\delta_{+\infty}\),
+   \(p_i \propto p(Z_i)\), \(p_{n+1} \propto p(Z)\) (`weighted_conformal_quantile`).
+   Equal weights give the split-conformal rank back.
+
+**When the coverage holds**, marginally over the calibration draw, the start plan and
+the keep: the calibration starts and the starts of use come from one distribution; the
+policy (surrogate, its \(\hat q\), budget, Frank-Wolfe settings) and the rule
+(\(t\), \(s\), \(\lambda\)) were frozen on data disjoint from the calibration set;
+the plan was kept by the randomized rule with exactly these probabilities, all
+\(> 0\). **When it does not**: a plan kept by a hard threshold (probability zero below
+it, no likelihood ratio), the best of a batch, a hand pick, a rule fitted on the
+calibration set, or a policy with other settings (`legalize` refuses that
+calibration). It is never conditional on the plan, an orientation or a prediction level.
+With heavy weights the effective calibration size \(( \sum p_i)^2 / \sum p_i^2\)
+shrinks; when the test point carries more than \(\alpha\) of the mass the quantile is
+infinite and the certificate says `NOT EVALUABLE` instead of publishing a bound. An
+unweighted calibrator cannot claim the regime: `bound(..., regime="selection_adjusted")`
+raises.
+
+**Measured** (preregistration `docs/preregistration/6.4-coverage-under-selection.md`,
+`experiments/p64_selection.py`, `results/p64_selection.md`): 24 calibration draws x
+400 synthetic two-room source plans x 4 azimuths, the frozen `SplitFluxOracle` as
+reference (the Radiance pipeline of 6.2 is postponed), \(\lambda = 1\), \(t\) and
+\(s\) the median and standard deviation of the predictions at the policy's outputs
+from the passive half. Mean over draws, Student 95 % interval:
+
+| Procedure | Plans | Coverage | Width / target sd | TOST in [86 ; 94] % |
+|---|---|--:|--:|:--:|
+| passive (exchangeable regime) | all test plans | 88.9 % [86.5 ; 91.3] | 1.30 | yes (p = 0.011) |
+| passive | Frank-Wolfe outputs kept by the rule (75.9 %) | **72.3 %** [67.1 ; 77.5] | 1.33 | no |
+| policy, unweighted | same | 86.4 % [83.1 ; 89.8] | 1.53 | no |
+| **selection-adjusted** (selected regime) | same | **91.2 %** [88.9 ; 93.5] | 1.60 | yes (p = 0.009) |
+
+Coverage is restored in both regimes. The preregistered success criterion is still
+**not met**: the intervals are 1.6 target standard deviations wide (criterion < 1).
+The width is the surrogate's, not the procedure's: the passive intervals on
+unselected plans already measure 1.3. Synthetic plans, closed-form reference: none of
+this measures daylight.
 
 ## Direction of the indicators
 
