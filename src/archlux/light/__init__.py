@@ -18,11 +18,13 @@ if TYPE_CHECKING:
     from archlux.light.analytic import AnalyticSurrogate as AnalyticSurrogate
     from archlux.light.objective import Daylight as Daylight
     from archlux.light.protocol import Surrogate as Surrogate
+    from archlux.light.scalarisation import Scalarisation as Scalarisation
     from archlux.light.split_flux import SplitFluxOracle as SplitFluxOracle
 
 __all__ = [
     "AnalyticSurrogate",
     "Daylight",
+    "Scalarisation",
     "SplitFluxOracle",
     "Surrogate",
 ]
@@ -31,6 +33,7 @@ _ATTRS = {
     "AnalyticSurrogate": "archlux.light.analytic",
     "Daylight": "archlux.light.objective",
     "Surrogate": "archlux.light.protocol",
+    "Scalarisation": "archlux.light.scalarisation",
     "SplitFluxOracle": "archlux.light.split_flux",
 }
 
