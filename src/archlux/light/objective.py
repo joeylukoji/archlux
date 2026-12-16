@@ -16,8 +16,9 @@ import numpy as np
 
 from archlux._deprecation import renamed_attributes
 from archlux.errors import InvariantViolation
-from archlux.light.protocol import Glazing, Surrogate
-from archlux.types import Indicator, Orientation
+from archlux.light.protocol import Glazing, PerRoomSurrogate, Surrogate
+from archlux.light.scalarisation import Scalarisation, scalarise
+from archlux.types import Indicator, Orientation, ScalarisationKind
 
 __all__ = ["Daylight"]
 
@@ -31,11 +32,34 @@ class Daylight:
 
     Implements :class:`~archlux.light.protocol.Surrogate`: Frank-Wolfe need not know that
     the objective is a bound rather than a prediction.
+
+    With ``scalarisation`` (PLAN.md 6.1), ``μ̂`` is no longer the plan value of the
+    surrogate but an explicit scalarisation of its **per-room** values
+    (:mod:`archlux.light.scalarisation`): area-weighted mean, smooth minimum over the
+    rooms, or smoothed share of rooms above a threshold. The surrogate must then be a
+    :class:`~archlux.light.protocol.PerRoomSurrogate`, and no conformal margin applies
+    (``pessimistic=False`` or ``q_hat=0``): ``σ̂`` is calibrated on the plan value, not on
+    the scalarisation. ``legalize`` checks both at the door. The certificate's
+    performance bound stays centred on the plan prediction
+    (:func:`~archlux.light.protocol.point_prediction`).
+
+    Attributes
+    ----------
+    surrogate : Surrogate
+        Wrapped surrogate.
+    q_hat : float
+        Calibrated conformal quantile, ``>= 0``.
+    pessimistic : bool
+        Return ``μ̂ − q̂ σ̂`` when ``True``, ``μ̂`` otherwise.
+    scalarisation : Scalarisation, str or None
+        Per-room scalarisation, by name (default settings) or in full; ``None`` keeps the
+        plan value of the surrogate.
     """
 
     surrogate: Surrogate
     q_hat: float
     pessimistic: bool = True
+    scalarisation: Scalarisation | ScalarisationKind | None = None
 
     def __post_init__(self) -> None:
         """Refuse a negative quantile: the conformal margin does not reverse the sense."""
@@ -79,7 +103,11 @@ class Daylight:
         sense under maximization: uncertainty worsens the objective. Do not wrap a raw
         positive ASE.
         """
-        mu = float(self.surrogate.evaluate(x, orientation, glazing=glazing))
+        mu = (
+            float(self.surrogate.evaluate(x, orientation, glazing=glazing))
+            if self.scalarisation is None
+            else self._scalarised(x, orientation, glazing)[0]
+        )
         if not self.pessimistic:
             return mu
         sigma = float(self.surrogate.uncertainty(x, orientation, glazing=glazing))
@@ -104,7 +132,11 @@ class Daylight:
         numpy.ndarray
             Gradient of ``mu - q_hat * sigma``.
         """
-        grad_mu = np.asarray(self.surrogate.gradient(x, orientation, glazing=glazing), dtype=float)
+        grad_mu = (
+            np.asarray(self.surrogate.gradient(x, orientation, glazing=glazing), dtype=float)
+            if self.scalarisation is None
+            else self._scalarised(x, orientation, glazing)[1]
+        )
         if not self.pessimistic:
             return grad_mu
         return grad_mu - self.q_hat * self._uncertainty_gradient(x, orientation, glazing)
@@ -152,6 +184,29 @@ class Daylight:
         return self.evaluate(x, orientation, glazing=glazing), self.gradient(
             x, orientation, glazing=glazing
         )
+
+    def _scalarised(
+        self, x: np.ndarray, orientation: Orientation, glazing: Glazing | None
+    ) -> tuple[float, np.ndarray]:
+        """Scalarised per-room value and gradient; the door has checked the surrogate.
+
+        Parameters
+        ----------
+        x
+            Decision vector of the plan.
+        orientation
+            Azimuth of the plan.
+        glazing
+            Glazing of the plan, or ``None``.
+
+        Returns
+        -------
+        tuple of float and numpy.ndarray
+            The scalarisation and its gradient.
+        """
+        if self.scalarisation is None or not isinstance(self.surrogate, PerRoomSurrogate):
+            raise InvariantViolation(("scalarisation needs a PerRoomSurrogate",))
+        return scalarise(self.scalarisation, self.surrogate, x, orientation, glazing=glazing)
 
     def _uncertainty_gradient(
         self, x: np.ndarray, orientation: Orientation, glazing: Glazing | None
