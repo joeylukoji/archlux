@@ -3,8 +3,8 @@
 Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
 claim is the one of the frozen result summary (``results/p6*.md``, the lab's
 ``graph2plan.md``) and of ``paper/OUTLINE.fr.md``; it is recomputed here from the raw
-rows only. A claim is ``consistent`` when every number of the printed text appears in
-the recomputed text, ``article_wrong`` otherwise.
+rows only. A claim is ``consistent`` when the numbers of the printed text appear, in the
+same order, among those of the recomputed text, ``article_wrong`` otherwise.
 """
 
 from __future__ import annotations
@@ -32,7 +32,10 @@ _NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
 
 
 def _agree(article: str, recomputed: str) -> Verdict:
-    """``consistent`` when every number of ``article`` appears in ``recomputed``.
+    """``consistent`` when the numbers of ``article`` appear, in order, in ``recomputed``.
+
+    The order matters: two values swapped between the printed and the recomputed text
+    (a model's rho given to another) are ``article_wrong``.
 
     Parameters
     ----------
@@ -46,7 +49,7 @@ def _agree(article: str, recomputed: str) -> Verdict:
     Verdict
         ``consistent`` or ``article_wrong``.
     """
-    found = set(_NUMBER.findall(recomputed))
+    found = iter(_NUMBER.findall(recomputed))
     ok = all(number in found for number in _NUMBER.findall(article))
     return "consistent" if ok else "article_wrong"
 
@@ -413,7 +416,7 @@ def _p65(root: Path) -> list[Claim]:
         _claim(
             "6.5",
             "cost of the fixed relative order, guillotine",
-            "+0.200 m (+6.7 %), 29/39 within 1 mm",
+            "+0.200 m (+6.7 %), within 1 mm on 29/39",
             _order_cost(rows),
             formula="paired l1_m archlux - milp on cases both repair",
             note="the MILP is optimal on its 0.10 m grid only, and 10/40 runs hit the "

@@ -497,7 +497,7 @@
  {
   "bench": "6.5",
   "quantity": "cost of the fixed relative order, guillotine",
-  "article": "+0.200 m (+6.7 %), 29/39 within 1 mm",
+  "article": "+0.200 m (+6.7 %), within 1 mm on 29/39",
   "recomputed": "+0.200 m (+6.7 %) on 39 cases; archlux within 1 mm of the MILP on 29/39",
   "source": "p65_repair_baselines_raw.csv",
   "formula": "paired l1_m archlux - milp on cases both repair",

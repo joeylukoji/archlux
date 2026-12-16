@@ -38,12 +38,12 @@ def test_a_table_placeholder_lists_the_claims_of_a_bench() -> None:
     assert "timing" in table and "cannot_verify" in table
 
 
-def test_hand_typed_decimals_and_percentages_are_found_outside_placeholders() -> None:
+def test_hand_typed_decimals_percentages_and_counts_are_found_outside_placeholders() -> None:
     text = (
-        "Rooms of 4 to 8, a 2 x 2 plan, 0.25 m, 30 %, {{claim:B1|valid}}, §9.2, 2026-12-16, "
-        "parameter `min_width = 0.50`.\n### 7.1 Generated plans\n"
+        "Rooms of 4 to 8, a 2 x 2 plan, 0.25 m, 30 %, 39/40 valid, {{claim:B1|valid}}, "
+        "§9.2, 2026-12-16, parameter `min_width = 0.50`, `n = 3/4`.\n### 7.1 Generated plans\n"
     )
-    assert hand_typed_numbers(text) == ["0.25", "30 %"]
+    assert hand_typed_numbers(text) == ["0.25", "30 %", "39/40"]
 
 
 def test_the_committed_draft_is_a_fresh_render_of_its_template() -> None:

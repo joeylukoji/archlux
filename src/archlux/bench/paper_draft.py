@@ -10,10 +10,10 @@ recomputes from the raw rows. Two placeholders exist:
 - ``{{table:BENCH}}``: every claim of one bench, as a Markdown table with its unit,
   source file and verdict.
 
-:func:`hand_typed_numbers` finds the decimals and percentages a template would print
-outside a placeholder; the test of the committed draft requires none. Numbers in
-backticks are parameters (``min_width = 0.50``) or identifiers (study ``6.3``), not
-results, and are allowed, as are section numbers (``§7.1``, ``### 7.1``).
+:func:`hand_typed_numbers` finds the decimals, percentages and counts (``39/40``) a
+template would print outside a placeholder; the test of the committed draft requires
+none. Numbers in backticks are parameters (``min_width = 0.50``) or identifiers (study
+``6.3``), not results, and are allowed, as are section numbers (``§7.1``, ``### 7.1``).
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ __all__ = ["hand_typed_numbers", "render"]
 _PLACEHOLDER = re.compile(r"\{\{(.*?)\}\}")
 _CODE = re.compile(r"`[^`]*`")
 _HEADING = re.compile(r"^#+ [\d.]+", re.MULTILINE)
-_HAND_TYPED = re.compile(r"(?<![§\d.])\d+\.\d+|\d+(?:\.\d+)?\s?%")
+_HAND_TYPED = re.compile(r"(?<![§\d.])\d+\.\d+|\d+(?:\.\d+)?\s?%|(?<![\w/])\d+/\d+")
 
 
 def _claim(spec: str, claims: dict[tuple[str, str], Claim]) -> str:
@@ -126,7 +126,7 @@ def render(template: str, claims: Sequence[Claim]) -> str:
 
 
 def hand_typed_numbers(template: str) -> list[str]:
-    """Decimals and percentages printed outside placeholders and code spans.
+    """Decimals, percentages and counts ``k/n`` printed outside placeholders and code spans.
 
     Parameters
     ----------
