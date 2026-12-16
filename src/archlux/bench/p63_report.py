@@ -138,7 +138,7 @@ def _write_raw(path: Path, test: RoomTable, predictions: dict[str, Prediction]) 
         Model -> predictions.
     """
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(["model", "apartment", "site", "room", "area", "target", "prediction"])
         for name, prediction in predictions.items():
             for i in range(len(test)):
