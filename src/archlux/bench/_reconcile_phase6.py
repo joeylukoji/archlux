@@ -1,4 +1,4 @@
-"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.4, 6.6, Graph2Plan).
+"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.4, 6.5, 6.6, Graph2Plan).
 
 Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
 claim is the one of the frozen result summary (``results/p6*.md``, the lab's
@@ -22,6 +22,7 @@ from archlux.bench.stats import tost
 
 P61 = "p61_per_room_raw.csv"
 P64 = "p64_selection_raw.csv"
+P65 = "p65_repair_baselines_raw.csv"
 P66 = "p66_active_raw.csv"
 G2P = Path("lab") / "archlux_by_models" / "results" / "graph2plan_raw.csv"
 """Graph2Plan's raw rows, relative to the repository root (``results/``'s parent)."""
@@ -283,6 +284,112 @@ def _p66(root: Path) -> list[Claim]:
     ]
 
 
+def _valid(rows: Sequence[dict[str, str]], **equal: str) -> str:
+    """``k/n`` of valid rows among those matching ``equal``.
+
+    Parameters
+    ----------
+    rows : Sequence[dict[str, str]]
+        Rows of ``p65_repair_baselines_raw.csv``.
+    **equal : str
+        Column values to keep.
+
+    Returns
+    -------
+    str
+        ``valid/total``.
+    """
+    kept = [r for r in rows if all(r[k] == v for k, v in equal.items())]
+    return f"{sum(_true(r['valid']) for r in kept)}/{len(kept)}"
+
+
+def _order_cost(rows: Sequence[dict[str, str]]) -> str:
+    """Paired L1 cost of archlux's fixed order against the MILP, guillotine main.
+
+    Parameters
+    ----------
+    rows : Sequence[dict[str, str]]
+        Rows of ``p65_repair_baselines_raw.csv``.
+
+    Returns
+    -------
+    str
+        Mean difference, relative cost and cases within 1 mm, on cases both repair.
+    """
+    by: dict[str, dict[str, dict[str, str]]] = defaultdict(dict)
+    for r in rows:
+        if (r["set"], r["config"]) == ("guillotine", "main") and _true(r["valid"]):
+            by[r["case"]][r["method"]] = r
+    pairs = [
+        (float(m["archlux"]["l1_m"]), float(m["milp"]["l1_m"]))
+        for m in by.values()
+        if {"archlux", "milp"} <= m.keys()
+    ]
+    ours, milp = np.array(pairs).T
+    near = int((ours - milp <= 1e-3).sum())
+    relative = 100 * (ours.mean() - milp.mean()) / milp.mean()
+    return (
+        f"{float((ours - milp).mean()):+.3f} m ({relative:+.1f} %) on {len(pairs)} cases; "
+        f"archlux within 1 mm of the MILP on {near}/{len(pairs)}"
+    )
+
+
+def _p65(root: Path) -> list[Claim]:
+    """6.5: repair baselines and ablations, ``p65_repair_baselines_raw.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        Validity per method, cost of the fixed order, the tiling ablation.
+    """
+    rows = _rows(root / P65)
+    guillotine = " / ".join(
+        _valid(rows, set="guillotine", config="main", method=m)
+        for m in ("archlux", "grid_snap", "milp")
+    )
+    tiling = " / ".join(
+        _valid(rows, set=s, config="no_tiling", method="archlux")
+        for s in ("two_by_two", "guillotine")
+    )
+    common = {
+        "source": P65,
+        "unit": "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans",
+    }
+    return [
+        _claim(
+            "6.5",
+            "valid repairs, guillotine (archlux / grid / MILP)",
+            "39/40 ; 27/40 ; 40/40",
+            guillotine,
+            formula="valid (exact proof and validator) over config=main",
+            **common,
+        ),
+        _claim(
+            "6.5",
+            "cost of the fixed relative order, guillotine",
+            "+0.200 m (+6.7 %), 29/39 within 1 mm",
+            _order_cost(rows),
+            formula="paired l1_m archlux - milp on cases both repair",
+            note="the MILP is optimal on its 0.10 m grid only, and 10/40 runs hit the "
+            "time limit: the cost is a lower bound on the price of the fixed order",
+            **common,
+        ),
+        _claim(
+            "6.5",
+            "valid without tiling, 2 x 2 / guillotine",
+            "37/90 ; 0/40",
+            tiling,
+            formula="valid over config=no_tiling, method=archlux",
+            **common,
+        ),
+    ]
+
+
 def _graph2plan(root: Path) -> list[Claim]:
     """Graph2Plan, milestone-8 protocol on 320 raw outputs (lab, ``graph2plan_raw.csv``).
 
@@ -348,6 +455,6 @@ def phase6_claims(root: Path) -> list[Claim]:
     Returns
     -------
     list of Claim
-        6.1, 6.4, 6.6 and Graph2Plan.
+        6.1, 6.4, 6.5, 6.6 and Graph2Plan.
     """
-    return [*_p61(root), *_p64(root), *_p66(root), *_graph2plan(root)]
+    return [*_p61(root), *_p64(root), *_p65(root), *_p66(root), *_graph2plan(root)]

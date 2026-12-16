@@ -99,3 +99,16 @@ def test_phase6_numbers_are_recomputed_from_raw_rows(claims, key, fragment) -> N
 def test_phase6_summary_only_numbers_are_not_marked_consistent(claims) -> None:  # type: ignore[no-untyped-def]
     claim = claims["Graph2Plan", "certified / every room kept (arbitrated grid)"]
     assert claim.verdict == "cannot_verify"
+
+
+@pytest.mark.parametrize(
+    ("key", "fragment"),
+    [
+        (("6.5", "valid repairs, guillotine (archlux / grid / MILP)"), "39/40 / 27/40 / 40/40"),
+        (("6.5", "cost of the fixed relative order, guillotine"), "+0.200 m"),
+        (("6.5", "valid without tiling, 2 x 2 / guillotine"), "37/90 / 0/40"),
+    ],
+)
+def test_repair_baselines_are_recomputed_from_raw_rows(claims, key, fragment) -> None:  # type: ignore[no-untyped-def]
+    assert fragment in claims[key].recomputed
+    assert claims[key].verdict == "consistent"
