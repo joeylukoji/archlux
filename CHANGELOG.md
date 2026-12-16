@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — preregistration 6.6 run: active and random acquisition are equivalent
+
+- `experiments/p66_active.py` and `archlux.bench.active_study`: the 959 paired campaigns of `docs/preregistration/6.6-active-learning.md`, campaign k on `derive(17, "6.6/<k>")` for both strategies (fresh seeds, not B5's `campaign/<k>`), paired bootstrap, Wilcoxon, TOST at ±0.528, verdict from the success criterion; `results/p66_active.md`, `_raw.csv`, `_manifest.json`.
+- Result: mean `width_random − width_active` +0.026, 95 % [−0.275, +0.327], active narrower in 464/959, Wilcoxon p = 0.80, TOST p = 0.0006: **equivalent**, the hypothesis is not confirmed. No deviation from the protocol. Reported in `docs/formulas/active-learning.md` (+ `.fr.md`) and `paper/OUTLINE.fr.md` §3.
+
 ### Added — phase-6 preregistrations frozen (PLAN.md 6.0, `paper/OUTLINE.fr.md` §3 #1)
 
 - `docs/preregistration/` 6.1, 6.3, 6.4 and 6.6 frozen on 2026-12-16, before any run: every template field filled, the scripts and results files each experiment will write (`experiments/p61_per_room.py`, `p63_baselines.py`, `p64_selection.py`, `p66_active.py` → `results/p6x_*.md`, `_raw.csv`, `_manifest.json`), the `SplitFluxOracle` as reference oracle until the Radiance pipeline (6.2) exists.
