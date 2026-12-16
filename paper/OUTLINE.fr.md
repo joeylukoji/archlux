@@ -92,5 +92,13 @@ personne, avec ses comptes : relier Zenodo au dépôt GitHub, activer GitHub Pag
 et en badge dans le README, ajouter les noms et ORCID des auteurs (liste dans
 `ARTIFACT.md`).
 
+État (6.6) : fait le 2026-12-16, tel que pré-enregistré (959 campagnes appariées,
+graines `derive(17, "6.6/<k>")`, aucun écart au protocole). Différence moyenne
+aléatoire − actif de +0,026 (IC 95 % [−0,275 ; +0,327]), actif plus étroit dans 464/959,
+Wilcoxon p = 0,80 ; TOST à ±0,528 : **équivalent** (p = 0,0006). L'apprentissage actif
+n'apporte rien de mesurable à ce budget : l'article le présente comme un résultat
+négatif (équivalence démontrée), pas comme une contribution. Voir
+`results/p66_active.md`.
+
 **Revues visées** pour ce titre : Automation in Construction, Building and Environment,
 Journal of Building Performance Simulation ; en conférence, CAADRIA, eCAADe ou SimAUD.
