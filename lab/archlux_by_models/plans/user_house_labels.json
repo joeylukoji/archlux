@@ -1,0 +1,16 @@
+{
+  "source": "Labels of plans/user_house.webp read visually by Claude (pixel anchors of the red texts). Tesseract OCR read none of them: the text is about 7 px high.",
+  "labels": [
+    [637, 487, "Chambre 1 S 12,16 m2"],
+    [813, 467, "WC S 1,92 m2"],
+    [623, 657, "SDB S 5,83 m2"],
+    [773, 657, "Dgt S 3,23 m2"],
+    [628, 800, "Chambre 2 S 12,12 m2"],
+    [894, 800, "Chambre 3 S 12,08 m2"],
+    [1103, 507, "Cuisine / Salon / Séjour S 53,64 m2"],
+    [1096, 156, "Garage S 30,27 m2"],
+    [1131, 334, "Cellier S 4,15 m2"],
+    [1457, 320, "Porche S 4,68 m2"],
+    [1446, 698, "Terrasse couverte S 11,24 m2"]
+  ]
+}

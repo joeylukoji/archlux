@@ -35,6 +35,7 @@ from shapely.ops import split, unary_union
 from archlux._deprecation import Alias, lazy_aliases, renamed_parameters
 from archlux.errors import InvariantViolation, UnsupportedInput
 from archlux.geom.polytope import Polytope
+from archlux.geom.rectilinear_widest import widest_partition
 from archlux.tolerances import AREA_PROOF_M2
 from archlux.types import Regulation, Room
 
@@ -64,6 +65,12 @@ Each sub-rectangle adds 4 variables to the polytope and its fusion equalities: t
 cap is a budget safeguard (`ARCHITECTURE.md` §9), not a limit of the algorithm.
 `decompose(..., max_rectangles=)` raises it case by case.
 """
+
+WIDEST_MAX_REFLEX = 8
+"""Above this many reflex vertices, ``strategy="widest"`` falls back to the convention.
+
+The widest search is exhaustive; a room has a handful of reflex vertices, a staircase
+traced from pixels can have hundreds."""
 
 _EPS = 1e-9
 _TOL_RECT = 1e-7
@@ -545,6 +552,7 @@ def decompose(
     id: str = "piece",
     room_type: str = "piece",
     max_rectangles: int = MAX_RECTANGLES,
+    strategy: str = "convention",
 ) -> RectilinearRoom:
     """Cut a rectilinear polygon into rectangles glued together.
 
@@ -564,6 +572,11 @@ def decompose(
         adds 4 variables to the polytope and its fusion equalities: raising this cap
         makes the LP heavier, hence the budget of `ARCHITECTURE.md` §9. A real corpus
         commonly needs 6 to 8.
+    strategy : {"convention", "widest"}, optional
+        ``"convention"`` (default) applies the fixed cut order above.
+        ``"widest"`` keeps the guillotine partition whose narrowest rectangle is the
+        widest (:func:`archlux.geom.rectilinear_widest.widest_partition`): use it when
+        ``Regulation.min_width`` would otherwise bind a sliver of the decomposition.
 
     Returns
     -------
@@ -584,7 +597,14 @@ def decompose(
         raise InvariantViolation((f"max_rectangles must be ≥ 1: {max_rectangles}",))
     if not _is_rectilinear(polygon):
         raise InvariantViolation(("non-rectilinear polygon: diagonal edge",))
-    parts = _cut_up(polygon)
+    if strategy == "widest" and len(_reflex_vertices(polygon)) <= WIDEST_MAX_REFLEX:
+        parts = widest_partition(polygon, max_rectangles=max_rectangles)
+    elif strategy == "widest":
+        parts = _cut_up(polygon)  # the exhaustive search would explode: convention instead
+    elif strategy == "convention":
+        parts = _cut_up(polygon)
+    else:
+        raise InvariantViolation((f"unknown decomposition strategy: {strategy!r}",))
     if len(parts) > max_rectangles:
         raise InvariantViolation((f"too many rectangles ({len(parts)}): max {max_rectangles}",))
     parts.sort(key=lambda g: (round(g.bounds[0], 9), round(g.bounds[1], 9)))

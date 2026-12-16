@@ -17,7 +17,12 @@ from shapely.geometry import Polygon
 
 from archlux._deprecation import renamed_parameters
 from archlux.errors import GridNotRecoverable, InvariantViolation, UnsupportedInput
-from archlux.geom.grid_repair import _consolidate, _coverage, _repair_partition
+from archlux.geom.grid_repair import (
+    _consolidate,
+    _coverage,
+    _merge_thin_strips,
+    _repair_partition,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -174,11 +179,19 @@ def deduce_grid(
         lines_x, borders_x, anchored_xs = _consolidate(lines_x, borders_x, anchored_xs, min_support)
         lines_y, borders_y, anchored_ys = _consolidate(lines_y, borders_y, anchored_ys, min_support)
 
-    incidences = [
-        (room.id, left, right, low, high)
-        for room, (left, right), (low, high) in zip(plan.rooms, borders_x, borders_y, strict=True)
-    ]
-    incidences = _verify_partition(ctx, lines_x, lines_y, incidences, repair_budget)
+    try:
+        incidences = _verify_partition(
+            ctx, lines_x, lines_y, _incidences(plan, borders_x, borders_y), repair_budget
+        )
+    except GridNotRecoverable:
+        # Fallback only: a strip thinner than the minimum width that no room owns is a
+        # drawing defect (see ``_merge_thin_strips``). Sound plans never reach here.
+        width = ctx.regulation.min_width
+        lines_x, borders_x, anchored_xs = _merge_thin_strips(lines_x, borders_x, anchored_xs, width)
+        lines_y, borders_y, anchored_ys = _merge_thin_strips(lines_y, borders_y, anchored_ys, width)
+        incidences = _verify_partition(
+            ctx, lines_x, lines_y, _incidences(plan, borders_x, borders_y), repair_budget
+        )
 
     # Last safety net: repair and consolidation only handle indices, and a
     # room with reversed edges would silently pass into the LP.
@@ -193,6 +206,29 @@ def deduce_grid(
         anchored_x=frozenset(anchored_xs),
         anchored_y=frozenset(anchored_ys),
     )
+
+
+def _incidences(
+    plan: Plan, borders_x: list[tuple[int, int]], borders_y: list[tuple[int, int]]
+) -> list[tuple[str, int, int, int, int]]:
+    """Cells covered by each room, as ``(id, left, right, low, high)`` line indices.
+
+    Parameters
+    ----------
+    plan
+        Plan whose rooms are indexed.
+    borders_x, borders_y
+        One ``(low_line, high_line)`` pair per room, per axis.
+
+    Returns
+    -------
+    list of tuple
+        One entry per room, in plan order.
+    """
+    return [
+        (room.id, left, right, low, high)
+        for room, (left, right), (low, high) in zip(plan.rooms, borders_x, borders_y, strict=True)
+    ]
 
 
 def _deduce_lines(

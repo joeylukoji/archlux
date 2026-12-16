@@ -378,3 +378,81 @@ def _best_touch_up(
                 if best is None or gain > best[2]:
                     best = (rank, propose, gain)
     return None if best is None else (best[0], best[1])
+
+
+def _merge_thin_strips(
+    lines: list[float],
+    borders: list[tuple[int, int]],
+    protected: set[int],
+    max_width: float,
+) -> tuple[list[float], list[tuple[int, int]], set[int]]:
+    """Merge the two lines of every strip thinner than ``max_width`` that no room owns.
+
+    Support consolidation (:func:`_consolidate`) leaves two well-supported lines a few
+    centimetres apart: a generator, or a person, drew the bottom of one room at 4.30 m
+    and the top of its neighbour at 4.35 m. Each line carries two edges, neither is an
+    orphan, and the 5 cm strip between them stays an uncovered row of cells that no
+    one-step repair can fill.
+
+    A strip thinner than the regulatory minimum width cannot be a room of its own. If
+    no room spans exactly that strip, it is a drawing defect, and its two lines are one
+    wall. The weaker line (fewer edges) is absorbed into the other; an outline line is
+    never absorbed, and a merge that would crush a room is refused, as in
+    :func:`_consolidate`.
+
+    Parameters
+    ----------
+    lines : list of float
+        Line positions, increasing.
+    borders : list of (int, int)
+        One ``(low_line, high_line)`` pair per room, on this axis.
+    protected : set of int
+        Lines never absorbed: the outline edges.
+    max_width : float
+        Strips strictly thinner than this, in metres, are merged. ``0`` merges nothing.
+
+    Returns
+    -------
+    tuple
+        ``(lines, borders, protected)`` reindexed.
+    """
+    while True:
+        pair = _thin_pair(lines, borders, protected, max_width)
+        if pair is None:
+            return lines, borders, protected
+        lines, borders, protected = _absorb(lines, borders, protected, *pair)
+
+
+def _thin_pair(
+    lines: list[float],
+    borders: list[tuple[int, int]],
+    protected: set[int],
+    max_width: float,
+) -> tuple[int, int] | None:
+    """The thinnest mergeable strip, as ``(absorbed line, kept line)``.
+
+    Parameters
+    ----------
+    lines, borders, protected, max_width
+        As in :func:`_merge_thin_strips`.
+
+    Returns
+    -------
+    tuple of int or None
+        The merge to apply, or ``None`` when no strip qualifies.
+    """
+    support = _support(len(lines), borders)
+    strips = sorted(
+        (lines[k + 1] - lines[k], k)
+        for k in range(len(lines) - 1)
+        if lines[k + 1] - lines[k] < max_width
+    )
+    for _, k in strips:
+        if (k, k + 1) in borders:
+            continue  # a room lives in this strip: it is a narrow room, not a defect
+        pair = sorted(
+            ((k, k + 1), (k + 1, k)), key=lambda p: (p[0] in protected, support.get(p[0], 0))
+        )[0]
+        if pair[0] not in protected and not _collapses(pair[0], pair[1], borders):
+            return pair
+    return None

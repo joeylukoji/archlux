@@ -1,0 +1,693 @@
+"""Read a plan from a raster image: walls from pixels, rooms from enclosed regions.
+
+A plan sent as a picture (a scan, a JPEG from a builder's brochure) has no vector
+structure. This reader recovers it in five steps, with ``numpy`` and ``scipy.ndimage``
+only:
+
+1. **Ink.** Grey and black pixels are walls; saturated green, blue and cyan pixels are
+   windows, doors and fixtures, and are barriers too. Red is the colour of labels and
+   annotations on most French builder plans, and is ignored.
+2. **Doors.** A door is a gap in a wall. Wall runs are extracted per axis (a
+   morphological opening along the axis keeps runs longer than a wall is thick) and
+   closed along that axis over ``door_px`` pixels, which bridges every door without
+   joining two parallel walls.
+3. **Rooms.** The free regions not connected to the image border are rooms; the one
+   that is, together with every region thinner than ``min_side_m``, is outside.
+4. **Walls split between rooms.** Every pixel of the footprint goes to the nearest
+   room, so a wall is shared along its axis, the convention of
+   :class:`~archlux.types.Room`. The rooms then tile the footprint at pixel level.
+5. **Rectilinear shapes.** Each room is resampled on a grid of ``cell_m``, its edges
+   are snapped onto lines shared with its neighbours, and it is handed to
+   :func:`archlux.data.plan_polygons.assemble_drawn_plan`.
+
+Names come from ``labels``: text anchors in pixels, from OCR or from a reader that
+can see the picture. A room without a label is named from its fixtures when it has
+some (a toilet alone makes a WC, a bathtub a bathroom); otherwise it stays ``room``.
+
+The scale is ``px_per_m`` if given. Otherwise it is estimated from the declared
+areas of the labels (``S 12,16 m2``): the interior area of a room in pixels over its
+declared area, median over the rooms.
+"""
+
+from __future__ import annotations
+
+import heapq
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+from scipy import ndimage as ndi
+
+from archlux.data.plan_labels import declared_area, room_type_of
+from archlux.data.plan_polygons import DrawnPlan, RawRoom, assemble_drawn_plan
+from archlux.errors import InvalidInput
+from archlux.types import Regulation
+
+__all__ = ["RasterReading", "read_raster"]
+
+_REACH_PX = 25
+"""Largest move of a label anchor onto its room, in pixels."""
+
+_SPECKLE_PX = 40
+"""Barrier components smaller than this, in pixels, are text or dots, not walls."""
+
+
+@dataclass(frozen=True, slots=True)
+class RasterReading:
+    """A plan read from pixels, with the intermediate results worth looking at.
+
+    Attributes
+    ----------
+    drawn : DrawnPlan
+        The plan, ready for :func:`archlux.legalize`.
+    px_per_m : float
+        Scale used, in pixels per metre.
+    rooms_px : numpy.ndarray
+        Room index of every pixel after the walls are split (0 outside).
+    names : tuple of str
+        Name of each room index, from 1.
+    """
+
+    drawn: DrawnPlan
+    px_per_m: float
+    rooms_px: np.ndarray
+    names: tuple[str, ...]
+
+
+def _ink(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Barrier pixels (walls, windows), and the cyan fixture pixels used to name rooms.
+
+    Grey and black are walls; green is windows and door leaves, drawn inside the wall.
+    Blue (door swings, kitchen counters), cyan (fixtures) and red (labels, furniture
+    outlines) are not barriers: a door swing would cut a room in pieces, a toilet would
+    fill a WC.
+
+    Parameters
+    ----------
+    rgb : numpy.ndarray
+        Image, shape ``(h, w, 3)``, values 0-255.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        Boolean masks ``(barrier, fixtures)``.
+    """
+    img = rgb.astype(float)
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    high, low = img.max(axis=-1), img.min(axis=-1)
+    grey = (high - low < 25) & (high < 235)
+    green = (g - r > 40) & (g - b > 25)
+    fixtures = (g - r > 40) & (b - r > 40) & (np.abs(g - b) < 60)
+    barrier = grey | green
+    # Speckles (anti-aliased letters, dots) are not walls: drop tiny components.
+    pieces, _ = ndi.label(barrier, structure=np.ones((3, 3), bool))
+    sizes = np.bincount(pieces.ravel())
+    small = sizes < _SPECKLE_PX
+    small[0] = False
+    return barrier & ~small[pieces], fixtures
+
+
+def _erode(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """Binary erosion by a rectangle, separable and fast.
+
+    Parameters
+    ----------
+    mask : numpy.ndarray
+        Boolean mask.
+    size : tuple of int
+        Rectangle ``(rows, cols)``.
+
+    Returns
+    -------
+    numpy.ndarray
+        The eroded mask.
+    """
+    return ndi.minimum_filter(mask.astype(np.uint8), size=size, mode="constant", cval=0) > 0
+
+
+def _dilate(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    """Binary dilation by a rectangle, separable and fast.
+
+    Parameters
+    ----------
+    mask : numpy.ndarray
+        Boolean mask.
+    size : tuple of int
+        Rectangle ``(rows, cols)``.
+
+    Returns
+    -------
+    numpy.ndarray
+        The dilated mask.
+    """
+    return ndi.maximum_filter(mask.astype(np.uint8), size=size, mode="constant", cval=0) > 0
+
+
+def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndarray:
+    """Extend every horizontal wall run towards the next barrier, if it is a door away.
+
+    A door is a gap between the end of a wall and the next wall, which may run along
+    the same axis or across it (a door in a corner). Both cases are bridged by
+    extending the run until it meets a barrier, when that barrier is at most
+    ``door_px`` pixels away.
+
+    Parameters
+    ----------
+    barrier : numpy.ndarray
+        Boolean barrier mask.
+    runs : numpy.ndarray
+        Horizontal wall runs, a subset of ``barrier``.
+    door_px : int
+        Widest gap bridged, in pixels.
+
+    Returns
+    -------
+    numpy.ndarray
+        The pixels added, as a boolean mask.
+    """
+    added = np.zeros_like(barrier)
+    width = barrier.shape[1]
+    for i in np.flatnonzero(runs.any(axis=1)):
+        edges = np.diff(np.concatenate([[0], runs[i].astype(np.int8), [0]]))
+        for end in np.flatnonzero(edges == -1):  # first pixel after a run
+            ahead = barrier[i, end : min(width, end + door_px)]
+            hit = np.flatnonzero(ahead)
+            if 0 < (hit[0] if hit.size else 0):
+                added[i, end : end + hit[0]] = True
+        for start in np.flatnonzero(edges == 1):  # first pixel of a run
+            behind = barrier[i, max(0, start - door_px) : start][::-1]
+            hit = np.flatnonzero(behind)
+            if 0 < (hit[0] if hit.size else 0):
+                added[i, start - hit[0] : start] = True
+    return added
+
+
+def _bridge_doors(barrier: np.ndarray, door_px: int, wall_run_px: int) -> np.ndarray:
+    """Close the door gaps: extend every wall run to the next barrier a door away.
+
+    Parameters
+    ----------
+    barrier : numpy.ndarray
+        Boolean barrier mask.
+    door_px : int
+        Widest gap bridged, in pixels.
+    wall_run_px : int
+        Shortest run kept as a wall, in pixels: longer than a wall is thick, so that
+        a wall is never extended across its own thickness.
+
+    Returns
+    -------
+    numpy.ndarray
+        The barrier with door gaps closed.
+    """
+    thick = _dilate(barrier, (3, 3))
+    horizontal = _dilate(_erode(thick, (1, wall_run_px)), (1, wall_run_px)) & thick
+    vertical = _dilate(_erode(thick, (wall_run_px, 1)), (wall_run_px, 1)) & thick
+    out = thick | _extend_runs(thick, horizontal, door_px)
+    return out | _extend_runs(thick.T, vertical.T, door_px).T
+
+
+def _regions(barrier: np.ndarray, min_side_px: int) -> tuple[np.ndarray, np.ndarray]:
+    """Label the enclosed free regions wide enough to be rooms, and the footprint.
+
+    Parameters
+    ----------
+    barrier : numpy.ndarray
+        Barrier mask, doors bridged.
+    min_side_px : int
+        Regions that a square of this side cannot enter are dropped.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        Region index per pixel (0 for barrier and outside), and the footprint: every
+        pixel not reachable from the image border, thin protrusions removed.
+    """
+    free = ~barrier
+    labels, _ = ndi.label(free)
+    border = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    inside = free & ~np.isin(labels, border)
+    square = (min_side_px, min_side_px)
+    kept = ndi.binary_propagation(_dilate(_erode(inside, square), square), mask=inside)
+    out, _ = ndi.label(kept)
+    footprint = ~np.isin(labels, border)
+    footprint = _dilate(_erode(footprint, square), square)
+    return out, footprint
+
+
+def _split_walls(regions: np.ndarray, footprint: np.ndarray) -> np.ndarray:
+    """Give every footprint pixel to its nearest region.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Room index per pixel, 0 elsewhere.
+    footprint : numpy.ndarray
+        Pixels of the building, walls included.
+
+    Returns
+    -------
+    numpy.ndarray
+        Room index per pixel, rooms grown over the walls between them.
+    """
+    _, (iy, ix) = ndi.distance_transform_edt(regions == 0, return_indices=True)
+    return np.where(footprint, regions[iy, ix], 0)
+
+
+def _flood(cost: np.ndarray, seeds: list[tuple[int, int, int]], inside: np.ndarray) -> np.ndarray:
+    """Marker watershed: grow every seed in order of increasing ``cost``.
+
+    Parameters
+    ----------
+    cost : numpy.ndarray
+        Cost per pixel; floods meet on its ridges.
+    seeds : list of (int, int, int)
+        ``(label, row, col)`` of each seed.
+    inside : numpy.ndarray
+        Pixels that may be flooded.
+
+    Returns
+    -------
+    numpy.ndarray
+        Label per pixel, 0 where no flood reached.
+    """
+    out = np.zeros(cost.shape, np.int32)
+    heap = [(float(cost[r, c]), k, r, c, lab) for k, (lab, r, c) in enumerate(seeds)]
+    heapq.heapify(heap)
+    order = len(heap)
+    rows, cols = cost.shape
+    while heap:
+        _, _, r, c, lab = heapq.heappop(heap)
+        if out[r, c]:
+            continue
+        out[r, c] = lab
+        for nr, nc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+            if 0 <= nr < rows and 0 <= nc < cols and inside[nr, nc] and not out[nr, nc]:
+                order += 1
+                heapq.heappush(heap, (float(cost[nr, nc]), order, nr, nc, lab))
+    return out
+
+
+def _split_by_anchors(
+    regions: np.ndarray, labels: Sequence[tuple[float, float, str]]
+) -> np.ndarray:
+    """Split every region holding several labels at its narrowest necks.
+
+    A door left open by :func:`_bridge_doors` joins two rooms through a neck about a
+    door wide. Flooding the region from each label, lowest where the region is widest
+    (a watershed on the distance to the walls), makes the floods meet at that neck.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Region index per pixel.
+    labels : sequence of (float, float, str)
+        Text anchors ``(x, y, text)`` in pixels.
+
+    Returns
+    -------
+    numpy.ndarray
+        Region index per pixel, renumbered from 1.
+    """
+    seeds: dict[int, list[tuple[int, int]]] = {}
+    for index, row, col, _ in _snapped(regions, labels, _REACH_PX):
+        seeds.setdefault(index, []).append((row, col))
+    out = regions.astype(np.int64) * 1000
+    for index, points in seeds.items():
+        if len(points) < 2:
+            continue
+        box = ndi.find_objects((regions == index).astype(int))[0]
+        inside = regions[box] == index
+        cost = -ndi.distance_transform_edt(ndi.binary_fill_holes(inside))
+        local = [(k + 1, r - box[0].start, c - box[1].start) for k, (r, c) in enumerate(points)]
+        flooded = _flood(cost, local, inside)
+        out[box] = np.where(inside, index * 1000 + flooded, out[box])
+    _, renumbered = np.unique(out, return_inverse=True)
+    return renumbered.reshape(regions.shape)
+
+
+def _scale(regions: np.ndarray, anchors: dict[int, list[str]], px_per_m: float | None) -> float:
+    """Pixels per metre: given, or the median over rooms with a declared area.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Interior room index per pixel, before the walls are split.
+    anchors : dict of int to list of str
+        Labels found in each region.
+    px_per_m : float or None
+        Scale given by the caller.
+
+    Returns
+    -------
+    float
+        The scale.
+
+    Raises
+    ------
+    InvalidInput
+        If no scale is given and no label declares an area.
+    """
+    if px_per_m is not None:
+        return px_per_m
+    ratios = []
+    for index, texts in anchors.items():
+        areas = [a for a in (declared_area(t) for t in texts) if a]
+        if len(texts) == 1 and areas:
+            ratios.append(float(np.sqrt(np.sum(regions == index) / areas[0])))
+    if not ratios:
+        raise InvalidInput("px_per_m", "no scale given and no label declares an area")
+    return float(np.median(ratios))
+
+
+def _snapped(
+    regions: np.ndarray, labels: Sequence[tuple[float, float, str]], reach_px: int
+) -> list[tuple[int, int, int, str]]:
+    """Each label moved to the nearest room pixel, if one is within ``reach_px``.
+
+    A label anchor may sit on a line (a door closed by :func:`_bridge_doors`) or just
+    outside an exterior space. Labels farther than ``reach_px`` from every room are
+    dropped: they name something outside the building.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Room index per pixel.
+    labels : sequence of (float, float, str)
+        Text anchors ``(x, y, text)`` in pixels.
+    reach_px : int
+        Largest move, in pixels.
+
+    Returns
+    -------
+    list of (int, int, int, str)
+        ``(region, row, col, text)`` per kept label.
+    """
+    distance, (iy, ix) = ndi.distance_transform_edt(regions == 0, return_indices=True)
+    out = []
+    for x, y, text in labels:
+        row = int(np.clip(round(y), 0, regions.shape[0] - 1))
+        col = int(np.clip(round(x), 0, regions.shape[1] - 1))
+        if distance[row, col] <= reach_px:
+            r, c = int(iy[row, col]), int(ix[row, col])
+            out.append((int(regions[r, c]), r, c, text))
+    return out
+
+
+def _anchor(regions: np.ndarray, labels: Sequence[tuple[float, float, str]]) -> dict[int, list[str]]:
+    """Labels of each region.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Room index per pixel.
+    labels : sequence of (float, float, str)
+        Text anchors ``(x, y, text)`` in pixels.
+
+    Returns
+    -------
+    dict of int to list of str
+        Texts per region index.
+    """
+    out: dict[int, list[str]] = {}
+    for index, _, _, text in _snapped(regions, labels, _REACH_PX):
+        out.setdefault(index, []).append(text)
+    return out
+
+
+def _name(
+    index: int, texts: list[str], fixtures: np.ndarray, regions: np.ndarray, scale: float
+) -> str:
+    """Name of a room: its labels, else what its fixtures say, else empty.
+
+    Parameters
+    ----------
+    index : int
+        Room index.
+    texts : list of str
+        Labels anchored in the room.
+    fixtures : numpy.ndarray
+        Cyan fixture mask (toilet, basin, bathtub).
+    regions : numpy.ndarray
+        Room index per pixel, walls split.
+    scale : float
+        Pixels per metre.
+
+    Returns
+    -------
+    str
+        The room's name; several labels are joined, the largest declared area first.
+        A room without label but with fixtures is a WC under 3 m², a bathroom above.
+    """
+    if texts:
+        return " | ".join(sorted(texts, key=lambda t: -(declared_area(t) or 0.0)))
+    mask = regions == index
+    if np.sum(fixtures & mask) < 0.02 * scale**2:  # less ink than a basin
+        return ""
+    return "WC" if np.sum(mask) < 3.0 * scale**2 else "SdB"
+
+
+def _wall_lines(rooms_px: np.ndarray, axis: int, min_run: int, window: int) -> np.ndarray:
+    """Pixel positions of the wall axes along one axis, from the room boundaries.
+
+    A wall axis is where many pixels change room between one column (or row) and the
+    next. The boundary pixels are counted per column; the columns carrying at least
+    ``min_run`` of them are kept, and within ``window`` pixels only the strongest.
+
+    Parameters
+    ----------
+    rooms_px : numpy.ndarray
+        Room index per pixel, walls split.
+    axis : int
+        ``1`` for vertical walls (positions on x), ``0`` for horizontal ones.
+    min_run : int
+        Fewest boundary pixels on a wall axis.
+    window : int
+        Two axes closer than this, in pixels, are one.
+
+    Returns
+    -------
+    numpy.ndarray
+        Increasing positions, the image edges included.
+    """
+    change = np.diff(rooms_px, axis=axis) != 0
+    counts = change.sum(axis=1 - axis).astype(float)
+    peaks = (counts >= min_run) & (counts == ndi.maximum_filter1d(counts, size=window))
+    positions = np.flatnonzero(peaks) + 1
+    kept: list[int] = []
+    for pos in positions:
+        if kept and pos - kept[-1] < window:
+            if counts[pos - 1] > counts[kept[-1] - 1]:
+                kept[-1] = int(pos)
+            continue
+        kept.append(int(pos))
+    return np.array(sorted({0, rooms_px.shape[axis], *kept}))
+
+
+def _cell_labels(
+    rooms_px: np.ndarray, min_run: int, window: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Most frequent room of every cell of the wall-axis grid.
+
+    Every room is then a union of cells of one grid shared by all rooms: they tile it
+    exactly and their edges lie on the detected wall axes.
+
+    Parameters
+    ----------
+    rooms_px : numpy.ndarray
+        Room index per pixel, 0 outside.
+    min_run : int
+        Fewest boundary pixels on a wall axis.
+    window : int
+        Two axes closer than this, in pixels, are one.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        Room index per cell, and the pixel edges of the cells on x and y.
+    """
+    xs = _wall_lines(rooms_px, 1, min_run, window)
+    ys = _wall_lines(rooms_px, 0, min_run, window)
+    count = int(rooms_px.max()) + 1
+    votes = np.zeros((len(ys) - 1, len(xs) - 1, count))
+    for index in range(count):
+        mask = (rooms_px == index).astype(float)
+        votes[..., index] = np.add.reduceat(np.add.reduceat(mask, ys[:-1], 0), xs[:-1], 1)
+    return votes.argmax(axis=-1), xs, ys
+
+
+def _boxes(
+    cells: np.ndarray, index: int, xs: np.ndarray, ys: np.ndarray
+) -> list[tuple[float, float, float, float]]:
+    """Horizontal runs of the cells of one room, as pixel boxes.
+
+    Parameters
+    ----------
+    cells : numpy.ndarray
+        Room index per cell.
+    index : int
+        The room.
+    xs, ys : numpy.ndarray
+        Pixel edges of the cells.
+
+    Returns
+    -------
+    list of (float, float, float, float)
+        Boxes ``(x0, y0, x1, y1)`` in pixels.
+    """
+    boxes = []
+    for i, row in enumerate(cells == index):
+        padded = np.concatenate([[False], row, [False]]).astype(int)
+        starts = np.flatnonzero(np.diff(padded) == 1)
+        stops = np.flatnonzero(np.diff(padded) == -1)
+        boxes += [
+            (float(xs[a]), float(ys[i]), float(xs[b]), float(ys[i + 1]))
+            for a, b in zip(starts, stops, strict=True)
+        ]
+    return boxes
+
+
+def _drop_small(regions: np.ndarray, anchors: dict[int, list[str]], min_px: float) -> np.ndarray:
+    """Remove unlabelled regions smaller than ``min_px`` pixels and renumber.
+
+    Door swings and the triangles of a crossed shaft enclose small regions that are
+    not rooms; their pixels go to the neighbouring rooms when the walls are split.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Region index per pixel.
+    anchors : dict of int to list of str
+        Labels per region; a labelled region is always kept.
+    min_px : float
+        Smallest unlabelled region kept, in pixels.
+
+    Returns
+    -------
+    numpy.ndarray
+        Region index per pixel, renumbered from 1.
+    """
+    sizes = np.bincount(regions.ravel())
+    keep = [i for i in range(1, len(sizes)) if sizes[i] >= min_px or i in anchors]
+    lookup = np.zeros(len(sizes), int)
+    lookup[keep] = np.arange(1, len(keep) + 1)
+    return lookup[regions]
+
+
+def read_raster(
+    rgb: np.ndarray,
+    *,
+    labels: Sequence[tuple[float, float, str]] = (),
+    px_per_m: float | None = None,
+    door_px: int = 80,
+    wall_px: int = 14,
+    min_side_m: float = 0.6,
+    cell_m: float = 0.25,
+    min_room_m2: float = 1.2,
+    regulation: Regulation | None = None,
+) -> RasterReading:
+    """Read a plan from an RGB image.
+
+    Parameters
+    ----------
+    rgb : numpy.ndarray
+        Image, shape ``(h, w, 3)``, values 0-255, north up.
+    labels : sequence of (float, float, str), optional
+        Text anchors ``(x, y, text)`` in pixels.
+    px_per_m : float or None, optional
+        Scale; ``None`` estimates it from the declared areas of ``labels``.
+    door_px : int, optional
+        Widest door gap bridged, in pixels.
+    wall_px : int, optional
+        Thickest wall, in pixels.
+    min_side_m : float, optional
+        Narrowest room side, in metres; thinner regions are dropped.
+    cell_m : float, optional
+        Two wall axes closer than this, in metres, are one.
+    min_room_m2 : float, optional
+        Smallest unlabelled region kept as a room, in square metres.
+    regulation : Regulation or None, optional
+        Regulation attached to the context.
+
+    Returns
+    -------
+    RasterReading
+        The plan and the intermediate rasters.
+
+    Raises
+    ------
+    InvalidInput
+        If the image is not ``(h, w, 3)``, or holds no enclosed room.
+    """
+    if rgb.ndim != 3 or rgb.shape[2] < 3:
+        raise InvalidInput("rgb", f"expected an (h, w, 3) image, got shape {rgb.shape}")
+    barrier, fixtures = _ink(rgb[..., :3])
+    closed = _bridge_doors(barrier, door_px, wall_run_px=2 * wall_px)
+    rough, _ = _regions(closed, min_side_px=max(3, wall_px))
+    anchors = _anchor(rough, labels)
+    scale = _scale(rough, anchors, px_per_m)
+    interior, footprint = _regions(closed, min_side_px=max(3, int(min_side_m * scale)))
+    interior = _split_by_anchors(interior, labels)
+    interior = _drop_small(interior, _anchor(interior, labels), min_room_m2 * scale**2)
+    anchors = _anchor(interior, labels)
+    rooms_px = _split_walls(interior, footprint)
+    count = int(rooms_px.max())
+    if count == 0:
+        raise InvalidInput("rgb", "no enclosed room found")
+    cells, xs, ys = _cell_labels(rooms_px, int(0.4 * scale), max(3, int(cell_m * scale)))
+    names, raw = [], []
+    height = rgb.shape[0]
+    for index in range(1, count + 1):
+        name = _name(index, anchors.get(index, []), fixtures, rooms_px, scale)
+        names.append(name)
+        boxes = _boxes(cells, index, xs, ys)
+        if not boxes:
+            continue
+        ring = _union_ring(boxes)
+        pts = tuple((x / scale, (height - y) / scale) for x, y in ring)
+        first = name.split(" | ")[0]
+        raw.append(RawRoom(f"r{index:02d}_{first}", name, pts, declared_area(first)))
+    drawn = assemble_drawn_plan(
+        [r if room_type_of(r.label) else _untyped(r) for r in raw],
+        regulation=regulation,
+        snap=0.02,
+    )
+    return RasterReading(drawn, scale, rooms_px, tuple(names))
+
+
+def _untyped(raw: RawRoom) -> RawRoom:
+    """A raw room typed ``room`` explicitly, so that it is kept, not guessed.
+
+    Parameters
+    ----------
+    raw : RawRoom
+        A room whose label names nothing known.
+
+    Returns
+    -------
+    RawRoom
+        The same room with ``type="room"``.
+    """
+    return RawRoom(raw.id, raw.label, raw.points, raw.declared_area, "room")
+
+
+def _union_ring(boxes: list[tuple[float, float, float, float]]) -> list[tuple[float, float]]:
+    """Exterior ring of the largest piece of a union of boxes.
+
+    Parameters
+    ----------
+    boxes : list of (float, float, float, float)
+        Boxes ``(x0, y0, x1, y1)``.
+
+    Returns
+    -------
+    list of (float, float)
+        Vertices of the exterior ring, not repeating the first.
+    """
+    from shapely.geometry import MultiPolygon, box
+    from shapely.ops import unary_union
+
+    union = unary_union([box(*b) for b in boxes])
+    if isinstance(union, MultiPolygon):
+        union = max(union.geoms, key=lambda g: g.area)
+    return [(float(x), float(y)) for x, y in union.exterior.coords[:-1]]
