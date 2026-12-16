@@ -17,6 +17,8 @@ __all__ = [
     "benjamini_hochberg",
     "cluster_bootstrap_proportion",
     "holm",
+    "holm_adjusted",
+    "mcnemar_exact",
     "nadeau_bengio",
     "paired_bootstrap",
     "power",
@@ -236,6 +238,85 @@ def holm(p_values: Sequence[float], *, alpha: float = 0.05) -> tuple[bool, ...]:
     rejections = np.empty(m, dtype=bool)
     rejections[order] = sorted_rejections
     return tuple(bool(v) for v in rejections)
+
+
+def holm_adjusted(p_values: Sequence[float]) -> tuple[float, ...]:
+    """Holm-adjusted p-values, in input order: reject ``i`` iff ``adjusted[i] <= alpha``.
+
+    Same decisions as :func:`holm` at every ``alpha``; the adjusted value is what a table
+    reports. ``adjusted_(k) = max_{j <= k} min(1, (m - j + 1) p_(j))`` on the sorted
+    p-values (Holm 1979; Wright 1992).
+
+    Parameters
+    ----------
+    p_values : Sequence[float]
+        The ``m`` p-values of the family, in ``[0, 1]``.
+
+    Returns
+    -------
+    tuple of float
+        One adjusted p-value per input, in ``[0, 1]``.
+
+    Raises
+    ------
+    InvariantViolation
+        Empty family or a p-value outside ``[0, 1]``.
+
+    Examples
+    --------
+    >>> from archlux.bench.stats import holm_adjusted
+    >>> holm_adjusted([0.01, 0.04, 0.03])
+    (0.03, 0.06, 0.06)
+    """
+    p = np.asarray(p_values, dtype=float)
+    if p.size == 0:
+        raise InvariantViolation(("empty family of p-values",))
+    if bool(np.any(p < 0.0) or np.any(p > 1.0)) or bool(np.any(np.isnan(p))):
+        raise InvariantViolation(("p-values outside [0, 1]",))
+    m = p.size
+    order = np.argsort(p, kind="stable")
+    scaled = np.minimum(1.0, p[order] * (m - np.arange(m)))
+    adjusted = np.empty(m, dtype=float)
+    adjusted[order] = np.maximum.accumulate(scaled)
+    return tuple(round(float(v), 15) for v in adjusted)
+
+
+def mcnemar_exact(only_first: int, only_second: int) -> float:
+    """Two-sided exact McNemar p-value on the discordant pairs.
+
+    Under the null, each discordant pair falls on either side with probability 1/2: the
+    p-value is the two-sided binomial test of ``only_first`` successes in
+    ``only_first + only_second`` trials. No discordant pair gives ``1.0``.
+
+    Parameters
+    ----------
+    only_first : int
+        Pairs where only the first condition holds (``b``).
+    only_second : int
+        Pairs where only the second condition holds (``c``).
+
+    Returns
+    -------
+    float
+        Exact two-sided p-value, in ``[0, 1]``.
+
+    Raises
+    ------
+    InvariantViolation
+        A negative count.
+
+    Examples
+    --------
+    >>> from archlux.bench.stats import mcnemar_exact
+    >>> round(mcnemar_exact(8, 1), 4)
+    0.0391
+    """
+    if only_first < 0 or only_second < 0:
+        raise InvariantViolation(("discordant counts must be >= 0",))
+    trials = only_first + only_second
+    if trials == 0:
+        return 1.0
+    return float(min(1.0, scipy_stats.binomtest(only_first, trials, 0.5).pvalue))
 
 
 def benjamini_hochberg(p_values: Sequence[float], *, q: float = 0.05) -> tuple[bool, ...]:
