@@ -11,7 +11,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 ### Added — paper draft rendered from the raw rows (outline item 10)
 
 - `paper/draft/PAPER.md`, rendered from `paper/draft/PAPER.template.md` by `experiments/paper_draft.py` (now part of `make reconcile`): the nine sections of the outline in English, every number a `{{claim:...}}` or `{{table:...}}` placeholder filled with the value `bench.reconcile` recomputes from the raw rows. `bench.paper_draft.render` refuses an unknown claim and a claim without raw rows; `hand_typed_numbers` and `tests/unit/test_paper_draft.py` refuse a template that types a decimal or a percentage outside placeholders and code spans, and a committed draft that differs from a fresh render.
-- Not done: the reviewer-grid pass, an outside reader, and the choice of `PLAN.md` §9.1 (left to the authors; the draft keeps the full title).
+- `PLAN.md` §9.1 decided by the authors: the full article under the retained title, daylight presented with its measured limits.
+- Not done: the reviewer-grid pass and an outside reader.
 
 ### Added — per-room surrogate against trivial baselines, measured (PLAN.md 6.3)
 
