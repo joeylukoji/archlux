@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — readers for drawn plans: French labels, room polygons, SVG
+
+- `data.plan_labels`: French and English room names to archlux types (`Cuisine / Salon / Séjour`, `Dgt`, `Cellier`, `Terrasse couverte`…), declared areas (`S 12,16 m2`), `french_house_regulation()`.
+- `data.plan_polygons.assemble_drawn_plan`: room polygons to a `DrawnPlan` (plan, context, fused rooms for `legalize(..., merges=)`); exterior spaces stay out of the tiling unless the rooms enclose them (a patio).
+- `data.svg_plans.read_svg` / `read_svg_text`: `rect`, `polygon`, `polyline` and M/L/H/V/Z paths, transforms, `data-unit`, labels from `data-label`, `<title>` or an inner `<text>`; curves are refused.
+
 ### Fixed — fused rectilinear rooms and recovered grids (certificate change: next major version)
 
 Found by reading drawn plans (`lab/archlux_by_models`). The validator and the proof now accept plans they wrongly refused; per the project rule, this changes `certify` and belongs to the next major version.
