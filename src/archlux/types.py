@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 __all__ = [
     "FIELDS_VECTOR",
     "INDICATOR_SENSE",
+    "SCALARISATIONS",
     "Certificate",
     "Context",
     "Fingerprintable",
@@ -46,6 +47,7 @@ __all__ = [
     "Point",
     "Regulation",
     "Room",
+    "ScalarisationKind",
     "Structure",
     "ValidationSummary",
     "Wall",
@@ -59,6 +61,14 @@ Indicator = Literal["sDA", "ASE", "UDI", "vue"]
 """Daylight indicator modelled by a surrogate and bounded by a certificate. Written once:
 ``PerformanceBound``, the ``Surrogate`` protocol, the surrogates and the calibration all
 share it."""
+
+ScalarisationKind = Literal["area_mean", "soft_min", "share_above"]
+"""How Frank-Wolfe turns per-room daylight values into one scalar (PLAN.md 6.1).
+Formulas: ``docs/formulas/scalarisation.md``. Written once: the light objective and the
+door checks of :mod:`archlux.validation` share it."""
+
+SCALARISATIONS: Final[tuple[ScalarisationKind, ...]] = ("area_mean", "soft_min", "share_above")
+"""Every :data:`ScalarisationKind`, in documentation order."""
 
 INDICATOR_SENSE: Final[MappingProxyType[Indicator, Literal["<=", ">="]]] = MappingProxyType(
     {"sDA": ">=", "ASE": "<=", "UDI": ">=", "vue": ">="}
@@ -755,7 +765,7 @@ class GeometricProof:
             )
 
 
-Regime = Literal["exchangeable", "selected", "policy_calibrated"]
+Regime = Literal["exchangeable", "selected", "policy_calibrated", "selection_adjusted"]
 """Under which assumption a conformal bound was computed (PLAN.md batch 1.6).
 
 - ``"exchangeable"``: the plan is exchangeable with the calibration set (for example a
@@ -770,9 +780,22 @@ Regime = Literal["exchangeable", "selected", "policy_calibrated"]
   then holds again, marginally over such inputs (``results/j5_selection.md``: 91.3 %
   measured for a 90 % target, on synthetic two-room plans). It says nothing about a
   plan produced with other settings, which :func:`archlux.legalize` refuses.
+- ``"selection_adjusted"``: the plan was returned by that same frozen policy **and then
+  kept** by a randomized selection rule with known keep probabilities
+  (:func:`archlux.solve.selection.select_randomized`). Weighted conformal scores of the
+  policy's outputs, weighted by those probabilities, restore the nominal coverage
+  marginally over start plans exchangeable with the calibration starts and over the
+  randomized keep (:mod:`archlux.uq.weighted`, PLAN.md 6.4). Only
+  :func:`archlux.uq.weighted.bound_weighted` issues it. It says nothing about a plan
+  kept by any other rule (a hard threshold, the best of a batch, a hand pick).
 """
 
-REGIMES: tuple[Regime, ...] = ("exchangeable", "selected", "policy_calibrated")
+REGIMES: tuple[Regime, ...] = (
+    "exchangeable",
+    "selected",
+    "policy_calibrated",
+    "selection_adjusted",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -811,10 +834,11 @@ class PerformanceBound:
         Returns
         -------
         bool
-            ``True`` in the exchangeable and policy-calibrated regimes, ``False`` for a
+            ``True`` in the exchangeable, policy-calibrated and selection-adjusted
+            regimes, each under its own assumptions (:data:`Regime`); ``False`` for a
             selected plan bounded by a passive calibration.
         """
-        return self.regime in ("exchangeable", "policy_calibrated")
+        return self.regime in ("exchangeable", "policy_calibrated", "selection_adjusted")
 
 
 @dataclass(frozen=True, slots=True)

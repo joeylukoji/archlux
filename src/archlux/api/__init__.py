@@ -24,11 +24,6 @@ from typing import TYPE_CHECKING, cast
 from archlux._deprecation import renamed_parameters
 from archlux._log import event
 from archlux.arrays import FloatVector
-from archlux.certify.bound import (
-    PolicyCalibration,
-    bound_policy_plan,
-    bound_selected_plan,
-)
 from archlux.certify.dual import translate_duals
 from archlux.certify.farkas import verify_infeasibility
 from archlux.certify.proof import verify_exactly
@@ -57,15 +52,16 @@ from archlux.lmo.cuts import (
 from archlux.lmo.solver import LPSolution
 from archlux.solve.frank_wolfe import frank_wolfe
 from archlux.types import Certificate, Context, GeometricProof, OptimizationStatus, Plan
-from archlux.validation import resolve_outline, validate_inputs
+from archlux.validation import resolve_outline, validate_inputs, validate_scalarisation
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from archlux.certify.bound import Calibration
+    from archlux.certify.bound import Calibration, PolicyCalibration, SelectionCalibration
     from archlux.solve.trace import Trace
 from archlux.api._policy import (  # split, re-exported
     _RENAMED_MEMBERS as _RENAMED_MEMBERS,
+    _bound_returned as _bound_returned,
     _check_calibration as _check_calibration,
     _check_count as _check_count,
     _check_policy as _check_policy,
@@ -389,7 +385,7 @@ def _optimize_light(
     corrected: Plan,
     poly: Polytope,
     objective: Surrogate,
-    calibration: Calibration | PolicyCalibration | None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None,
     duals_l1: tuple[tuple[str, float], ...],
     trace: bool,
     optimizer: _Optimizer,
@@ -469,10 +465,7 @@ def _optimize_light(
     if calibration is not None:
         # Centred on the prediction mu, not on the pessimistic objective mu - q sigma.
         mu, sigma = point_prediction(objective, result.x, ctx.orientation, glazing=glazing)
-        if isinstance(calibration, PolicyCalibration):
-            performance = bound_policy_plan(mu, calibration, uncertainty=sigma)
-        else:
-            performance = bound_selected_plan(mu, calibration, uncertainty=sigma)
+        performance = _bound_returned(mu, calibration, uncertainty=sigma)
     optimization = OptimizationStatus(
         status=result.status, iterations=result.iterations, gap=result.gap
     )
@@ -490,7 +483,7 @@ def _plan_polytope(
     ctx: Context,
     *,
     objective: Surrogate | None,
-    calibration: Calibration | PolicyCalibration | None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None,
     budget: float | None,
     merges: tuple[RectilinearRoom, ...],
     tiling: bool,
@@ -529,6 +522,7 @@ def _plan_polytope(
     """
     if objective is not None and not isinstance(objective, Surrogate):
         raise TypeError(_not_a_surrogate(objective))
+    validate_scalarisation(objective)
     validate_inputs(plan, ctx, budget=budget, repair_budget=repair_budget, stacklevel=stacklevel)
     ctx = resolve_outline(plan, ctx)
     _check_calibration(objective, calibration)
@@ -596,7 +590,7 @@ def _legalize(
     ctx: Context,
     *,
     objective: Surrogate | None,
-    calibration: Calibration | PolicyCalibration | None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None,
     budget: float | None,
     trace: bool,
     merges: tuple[RectilinearRoom, ...],
@@ -705,7 +699,7 @@ def legalize(
     ctx: Context,
     *,
     objective: Surrogate | None = None,
-    calibration: Calibration | PolicyCalibration | None = None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None = None,
     budget: float | None = None,
     trace: bool = False,
     merges: tuple[RectilinearRoom, ...] = (),
@@ -729,7 +723,7 @@ def legalize(
         Load-bearing structure, orientation, outline, regulation.
     objective : Surrogate or None, optional
         Objective to maximize. ``None`` means geometric proximity.
-    calibration : Calibration, PolicyCalibration or None, optional
+    calibration : Calibration, PolicyCalibration, SelectionCalibration or None, optional
         Conformal calibration of ``objective`` (same indicator, scores normalized by
         ``σ``). With a passive ``Calibration``, ``certificat.performance`` holds the
         conformal interval of the returned plan, labelled ``regime="selected"``: the
@@ -739,6 +733,12 @@ def legalize(
         ``regime="policy_calibrated"`` and its coverage holds marginally; a policy
         calibration fitted under other settings (objective type, ``budget``,
         ``tiling``, ``max_iter``, ``penalty``, ``stall_window``) raises ``InvalidInput``.
+        With a :class:`~archlux.certify.bound.SelectionCalibration` (the same scores,
+        weighted by a randomized keep rule, PLAN.md 6.4), the interval is labelled
+        ``regime="selection_adjusted"``: its coverage holds marginally **only** if the
+        caller then keeps or drops the returned plan with
+        :func:`archlux.solve.selection.select_randomized` and the calibration's rule,
+        which this call cannot check (:mod:`archlux.uq.weighted`). Same settings check.
         Requires ``objective``.
     budget : float or None, optional
         Maximum L-infinity displacement from the proposed plan, in metres, over the
@@ -910,7 +910,7 @@ def legalize_trace(
     ctx: Context,
     *,
     objective: Surrogate | None = None,
-    calibration: Calibration | PolicyCalibration | None = None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None = None,
     budget: float | None = None,
     merges: tuple[RectilinearRoom, ...] = (),
     tiling: bool = False,

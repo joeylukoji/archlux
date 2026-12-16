@@ -1,0 +1,75 @@
+{
+ "git": {
+  "commit": "6c12a58e8d94300aa43cd3338bbcfa4a52d50659",
+  "dirty": false
+ },
+ "manifest": {
+  "version": "0.10.0.dev0",
+  "timestamp": "2026-12-16T15:30:22.541028+00:00",
+  "seed": 17,
+  "data_fingerprint": null,
+  "split": null,
+  "environment": [
+   [
+    "networkx",
+    "3.7"
+   ],
+   [
+    "numpy",
+    "2.5.3"
+   ],
+   [
+    "ortools",
+    "9.15.6755"
+   ],
+   [
+    "python",
+    "3.13.18"
+   ],
+   [
+    "scipy",
+    "1.18.1"
+   ],
+   [
+    "shapely",
+    "2.2.0"
+   ]
+  ],
+  "parameters": [],
+  "model": null
+ },
+ "platform": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "seed": 17,
+ "command": "python experiments/p66_active.py results 959",
+ "parameters": {
+  "campaigns": 959,
+  "pool": 48,
+  "budget": 24,
+  "batch": 4,
+  "calibration": 16,
+  "holdout": 30,
+  "delta": 0.528,
+  "alpha": 0.05,
+  "oracle": "SplitFluxOracle",
+  "seeds": "derive(root, \"6.6/<k>\")",
+  "bootstrap_seed": "derive(root, \"6.6/bootstrap\")",
+  "bootstrap_replications": 9999
+ },
+ "files": [
+  {
+   "path": "results/p66_active_raw.csv",
+   "sha256": "289fe9e71674bdd7c8225a6741069f41ea7f7212e64ec62597069686e0d6f2fc",
+   "role": "output",
+   "redistributable": true
+  },
+  {
+   "path": "results/p66_active.md",
+   "sha256": "c2b67c862891e3dc4ddf18dd40cf89112e58b21a44582a4db4f8d33e43f6327e",
+   "role": "output",
+   "redistributable": true
+  }
+ ]
+}
