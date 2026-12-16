@@ -291,42 +291,152 @@ def assemble_drawn_plan(
         If no interior room remains.
     """
     notes: list[str] = []
-    every = [p for r in raw for p in r.points] + list(outline or ())
-    ox, oy = min(p[0] for p in every), min(p[1] for p in every)
-    read = _read_rooms(raw, (ox, oy), snap, notes)
+    origin = _origin(raw, outline)
+    read = _read_rooms(raw, origin, snap, notes)
     interior = [poly for _, poly, room_type, _ in read if room_type not in EXTERIOR_TYPES]
     if not interior:
         raise InvalidInput("rooms", "no interior room: only exterior spaces were found")
-    shifted_outline = tuple((x - ox, y - oy) for x, y in outline) if outline else None
-    ring_polygon = _outline(interior, shifted_outline, snap)
-    rooms: list[Room] = []
-    merges: list[RectilinearRoom] = []
-    labels, areas, exterior = [], [], []
+    shifted = tuple((x - origin[0], y - origin[1]) for x, y in outline) if outline else None
+    ring_polygon = _outline(interior, shifted, snap)
+    kept, exterior = _split_exterior(read, ring_polygon, snap, notes)
+    rooms, merges = _cut_all(kept, max_rectangles, notes)
+    ring = tuple(ring_polygon.exterior.coords[:-1])
+    plan = Plan(rooms=tuple(rooms), walls=(), openings=(), outline=ring)
+    ctx = _context(plan, ring, regulation, north_deg)
+    labels = tuple((rid, item.label) for rid, _, _, item in kept)
+    areas = _declared(kept)
+    return DrawnPlan(plan, ctx, tuple(merges), labels, areas, tuple(exterior), tuple(notes))
+
+
+def _origin(raw: list[RawRoom], outline: tuple[Point, ...] | None) -> Point:
+    """Lower-left corner of everything drawn.
+
+    Parameters
+    ----------
+    raw : list of RawRoom
+        The rooms.
+    outline : tuple of Point or None
+        The outline, if drawn.
+
+    Returns
+    -------
+    Point
+        Smallest abscissa and ordinate.
+    """
+    every = [p for r in raw for p in r.points] + list(outline or ())
+    return (min(p[0] for p in every), min(p[1] for p in every))
+
+
+def _declared(kept: list[tuple[str, Polygon, str, RawRoom]]) -> tuple[tuple[str, float], ...]:
+    """Areas written on the plan, per room.
+
+    Parameters
+    ----------
+    kept : list of (str, Polygon, str, RawRoom)
+        The rooms of the tiling.
+
+    Returns
+    -------
+    tuple of (str, float)
+        ``(id, area)`` of every room whose label states an area.
+    """
+    return tuple(
+        (rid, item.declared_area) for rid, _, _, item in kept if item.declared_area is not None
+    )
+
+
+def _split_exterior(
+    read: list[tuple[str, Polygon, str, RawRoom]],
+    ring: Polygon,
+    snap: float,
+    notes: list[str],
+) -> tuple[list[tuple[str, Polygon, str, RawRoom]], list[tuple[str, str, float]]]:
+    """Separate the spaces outside the outline from those of the tiling.
+
+    Parameters
+    ----------
+    read : list of (str, Polygon, str, RawRoom)
+        Every room read.
+    ring : Polygon
+        The outline.
+    snap : float
+        Straightening tolerance, in metres.
+    notes : list of str
+        Receives the reading notes.
+
+    Returns
+    -------
+    tuple
+        The rooms of the tiling, and ``(id, type, area)`` of each exterior space.
+    """
+    kept, exterior = [], []
     for rid, poly, room_type, item in read:
-        if room_type in EXTERIOR_TYPES and not _enclosed(poly, ring_polygon, snap):
+        outside = room_type in EXTERIOR_TYPES
+        if outside and not _enclosed(poly, ring, snap):
             exterior.append((rid, room_type, round(poly.area, 4)))
             continue
-        if room_type in EXTERIOR_TYPES:
-            notes.append(f"{rid}: {room_type} enclosed by the rooms, kept fixed in the tiling")
-        labels.append((rid, item.label))
-        if item.declared_area is not None:
-            areas.append((rid, item.declared_area))
+        if outside:
+            notes.append(f"{rid}: {room_type} enclosed by the rooms, kept in the tiling")
+        kept.append((rid, poly, room_type, item))
+    return kept, exterior
+
+
+def _context(
+    plan: Plan, ring: tuple[Point, ...], regulation: Regulation | None, north_deg: float
+) -> Context:
+    """Context of a drawn plan: no load-bearing wall, the program of its room types.
+
+    Parameters
+    ----------
+    plan : Plan
+        The plan.
+    ring : tuple of Point
+        Its outline.
+    regulation : Regulation or None
+        ``None`` takes :func:`archlux.data.plan_labels.french_house_regulation`.
+    north_deg : float
+        Orientation of north, in degrees.
+
+    Returns
+    -------
+    Context
+        The context.
+    """
+    return Context(
+        structure=Structure(load_bearing_walls=()),
+        orientation=Orientation(deg=north_deg),
+        regulation=regulation if regulation is not None else french_house_regulation(),
+        program=tuple(sorted({r.type for r in plan.rooms})),
+        outline=ring,
+    )
+
+
+def _cut_all(
+    kept: list[tuple[str, Polygon, str, RawRoom]], max_rectangles: int, notes: list[str]
+) -> tuple[list[Room], list[RectilinearRoom]]:
+    """Rectangles and fusions of every kept room.
+
+    Parameters
+    ----------
+    kept : list of (str, Polygon, str, RawRoom)
+        Identifier, polygon, type and source of each room of the tiling.
+    max_rectangles : int
+        Largest number of rectangles per room.
+    notes : list of str
+        Receives the reading notes.
+
+    Returns
+    -------
+    tuple of (list of Room, list of RectilinearRoom)
+        All rectangles, and the fusions of the rooms cut into several.
+    """
+    rooms: list[Room] = []
+    merges: list[RectilinearRoom] = []
+    for rid, poly, room_type, _ in kept:
         rooms_of, merged = _cut(poly, rid, room_type, max_rectangles, notes)
         rooms.extend(rooms_of)
         merges.extend(merged)
-    ring = tuple(ring_polygon.exterior.coords[:-1])
-    reg = regulation if regulation is not None else french_house_regulation()
-    plan = Plan(rooms=tuple(rooms), walls=(), openings=(), outline=ring)
-    ctx = Context(
-        structure=Structure(load_bearing_walls=()),
-        orientation=Orientation(deg=north_deg),
-        regulation=reg,
-        program=tuple(sorted({r.type for r in rooms})),
-        outline=ring,
-    )
-    return DrawnPlan(
-        plan, ctx, tuple(merges), tuple(labels), tuple(areas), tuple(exterior), tuple(notes)
-    )
+    return rooms, merges
 
 
 def _read_rooms(

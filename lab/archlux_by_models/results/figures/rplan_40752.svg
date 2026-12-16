@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="873" height="620" viewBox="0 0 873 620" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="white"/><text x="20.0" y="22" font-size="15" font-weight="600">Input (as read)</text>
+<polygon points="391.4,224.2 391.4,155.9 290.4,155.9 290.4,224.2 391.4,224.2" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="391.4,289.6 391.4,224.2 290.4,224.2 290.4,289.6 391.4,289.6" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="391.4,155.9 391.4,40.0 242.9,40.0 242.9,155.9 391.4,155.9" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="242.9,230.2 242.9,40.0 85.4,40.0 85.4,230.2 242.9,230.2" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="239.9,560.0 239.9,432.2 85.4,432.2 85.4,560.0 239.9,560.0" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="391.4,289.6 391.4,432.2 290.4,432.2 242.9,432.2 85.4,432.2 85.4,230.2 242.9,230.2 242.9,155.9 290.4,155.9 290.4,289.6 391.4,289.6" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="85.4,432.2 85.4,230.2 20.0,230.2 20.0,432.2 85.4,432.2" fill="#eeeeee" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="239.9,432.2 239.9,560.0 85.4,560.0 85.4,432.2 20.0,432.2 20.0,230.2 85.4,230.2 85.4,40.0 391.4,40.0 391.4,432.2 239.9,432.2" fill="none" stroke="#111" stroke-width="10.8" stroke-linejoin="miter"/>
+<text x="340.9" y="190.1" font-size="13.0" text-anchor="middle">bathroom</text><text x="340.9" y="205.1" font-size="12.0" fill="#555" text-anchor="middle">3.7 m²</text>
+<text x="340.9" y="256.9" font-size="13.0" text-anchor="middle">kitchen</text><text x="340.9" y="271.9" font-size="12.0" fill="#555" text-anchor="middle">3.5 m²</text>
+<text x="317.1" y="97.9" font-size="13.0" text-anchor="middle">bedroom</text><text x="317.1" y="112.9" font-size="12.0" fill="#555" text-anchor="middle">9.2 m²</text>
+<text x="164.1" y="135.1" font-size="13.0" text-anchor="middle">bedroom</text><text x="164.1" y="150.1" font-size="12.0" fill="#555" text-anchor="middle">15.9 m²</text>
+<text x="162.6" y="496.1" font-size="13.0" text-anchor="middle">bedroom</text><text x="162.6" y="511.1" font-size="12.0" fill="#555" text-anchor="middle">10.5 m²</text>
+<text x="238.4" y="360.9" font-size="13.0" text-anchor="middle">living_room</text><text x="238.4" y="375.9" font-size="12.0" fill="#555" text-anchor="middle">31.6 m²</text>
+<text x="52.7" y="331.2" font-size="13.0" text-anchor="middle">balcony</text><text x="52.7" y="346.2" font-size="12.0" fill="#555" text-anchor="middle">7.0 m²</text>
+<line x1="20.0" y1="578.0" x2="63.37623604546864" y2="578.0" stroke="#111" stroke-width="3"/><text x="69.37623604546863" y="582.0" font-size="11">1 m</text><text x="441.4285838217818" y="22" font-size="15" font-weight="600">archlux output</text>
+<polygon points="812.9,224.2 812.9,155.9 711.8,155.9 711.8,224.2 812.9,224.2" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="812.9,289.6 812.9,224.2 711.8,224.2 711.8,289.6 812.9,289.6" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="812.9,155.9 812.9,40.0 664.3,40.0 664.3,155.9 812.9,155.9" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="664.3,230.2 664.3,40.0 506.8,40.0 506.8,230.2 664.3,230.2" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="661.3,560.0 661.3,432.2 506.8,432.2 506.8,560.0 661.3,560.0" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="711.8,432.2 711.8,289.6 812.9,289.6 812.9,432.2 711.8,432.2" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="506.8,230.2 664.3,230.2 664.3,155.9 711.8,155.9 711.8,432.2 664.3,432.2 506.8,432.2 506.8,230.2" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="506.8,432.2 506.8,230.2 441.4,230.2 441.4,432.2 506.8,432.2" fill="#eeeeee" fill-opacity="0.85" stroke="#222" stroke-width="4.3" stroke-linejoin="miter"/>
+<polygon points="661.3,432.2 661.3,560.0 506.8,560.0 506.8,432.2 441.4,432.2 441.4,230.2 506.8,230.2 506.8,40.0 812.9,40.0 812.9,432.2 661.3,432.2" fill="none" stroke="#111" stroke-width="10.8" stroke-linejoin="miter"/>
+<text x="762.3" y="190.1" font-size="13.0" text-anchor="middle">bathroom</text><text x="762.3" y="205.1" font-size="12.0" fill="#555" text-anchor="middle">3.7 m²</text>
+<text x="762.3" y="256.9" font-size="13.0" text-anchor="middle">kitchen</text><text x="762.3" y="271.9" font-size="12.0" fill="#555" text-anchor="middle">3.5 m²</text>
+<text x="738.6" y="97.9" font-size="13.0" text-anchor="middle">bedroom</text><text x="738.6" y="112.9" font-size="12.0" fill="#555" text-anchor="middle">9.2 m²</text>
+<text x="585.5" y="135.1" font-size="13.0" text-anchor="middle">bedroom</text><text x="585.5" y="150.1" font-size="12.0" fill="#555" text-anchor="middle">15.9 m²</text>
+<text x="584.1" y="496.1" font-size="13.0" text-anchor="middle">bedroom</text><text x="584.1" y="511.1" font-size="12.0" fill="#555" text-anchor="middle">10.5 m²</text>
+<text x="609.3" y="331.2" font-size="13.0" text-anchor="middle">living_room</text><text x="609.3" y="346.2" font-size="12.0" fill="#555" text-anchor="middle">31.6 m²</text>
+<text x="474.1" y="331.2" font-size="13.0" text-anchor="middle">balcony</text><text x="474.1" y="346.2" font-size="12.0" fill="#555" text-anchor="middle">7.0 m²</text>
+<line x1="441.4285838217818" y1="578.0" x2="484.80481986725044" y2="578.0" stroke="#111" stroke-width="3"/><text x="490.80481986725044" y="582.0" font-size="11">1 m</text><text x="20" y="610" font-size="12" fill="#333">score 10.0/10 · valid=True · max move 0.00 m</text></svg>

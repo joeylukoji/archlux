@@ -43,7 +43,7 @@ from shapely.geometry import Polygon
 from archlux.data.plan_labels import declared_area, room_type_of
 from archlux.data.plan_polygons import DrawnPlan, RawRoom, assemble_drawn_plan
 from archlux.errors import InvalidInput, UnsupportedInput
-from archlux.types import Regulation
+from archlux.types import Point, Regulation
 
 __all__ = ["DrawnPlan", "RawRoom", "read_svg", "read_svg_text"]
 
@@ -127,8 +127,42 @@ def _transform(text: str, parent: _Affine) -> _Affine:
             tx, ty = tx + sx * values[4], ty + sy * values[5]
             sx, sy = sx * values[0], sy * values[3]
         else:
-            raise UnsupportedInput("transform", f"only axis-aligned transforms: {text!r}")
+            raise UnsupportedInput(f"SVG transform: only axis-aligned transforms, got {text!r}")
     return (sx, sy, tx, ty)
+
+
+def _path_step(cmd: str, values: list[float], x: float, y: float) -> list[tuple[float, float]]:
+    """Vertices one ``M``, ``L``, ``H`` or ``V`` command adds, from the pen at ``(x, y)``.
+
+    Parameters
+    ----------
+    cmd : str
+        The command letter; lower case is relative.
+    values : list of float
+        Its arguments.
+    x, y : float
+        Current pen position.
+
+    Returns
+    -------
+    list of tuple of float
+        The vertices, in order.
+    """
+    rel = cmd.islower()
+    out = []
+    kind = cmd.upper()
+    if kind in "ML":
+        for k in range(0, len(values) - 1, 2):
+            x, y = (x + values[k], y + values[k + 1]) if rel else (values[k], values[k + 1])
+            out.append((x, y))
+        return out
+    for v in values:
+        if kind == "H":
+            x = x + v if rel else v
+        else:
+            y = y + v if rel else v
+        out.append((x, y))
+    return out
 
 
 def _path_points(d: str) -> list[tuple[float, float]]:
@@ -150,26 +184,13 @@ def _path_points(d: str) -> list[tuple[float, float]]:
         On a curve command.
     """
     points: list[tuple[float, float]] = []
-    x = y = 0.0
     for cmd, args in re.findall(r"([A-Za-z])([^A-Za-z]*)", d):
         if cmd.upper() not in "MLHVZ":
-            raise UnsupportedInput("path", f"curve command {cmd!r}: rooms must be polygons")
-        values = _numbers(args)
-        rel = cmd.islower()
-        if cmd.upper() in "ML":
-            for k in range(0, len(values) - 1, 2):
-                x, y = (x + values[k], y + values[k + 1]) if rel else (values[k], values[k + 1])
-                points.append((x, y))
-        elif cmd.upper() == "H":
-            for v in values:
-                x = x + v if rel else v
-                points.append((x, y))
-        elif cmd.upper() == "V":
-            for v in values:
-                y = y + v if rel else v
-                points.append((x, y))
-        elif points:
+            raise UnsupportedInput(f"SVG path curve command {cmd!r}: rooms must be polygons")
+        if cmd.upper() == "Z":
             break
+        x, y = points[-1] if points else (0.0, 0.0)
+        points += _path_step(cmd, _numbers(args), x, y)
     return points
 
 
@@ -249,14 +270,37 @@ def _shapes(element: ET.Element, affine: _Affine, in_rooms: bool) -> list[_Shape
         if tag == "g":
             out.extend(_shapes(child, own, in_rooms or "rooms" in marker))
         elif tag in _SHAPES:
-            pts = [(own[0] * x + own[2], own[1] * y + own[3]) for x, y in _shape_points(child)]
-            attrs = dict(child.attrib)
-            title = next((t for t in child if _local(t.tag) == "title"), None)
-            if title is not None and title.text:
-                attrs["title"] = title.text.strip()
-            sid = child.get("id") or f"{tag}{len(out)}_{rank}"
-            out.append(_Shape(sid, tuple(pts), attrs, in_rooms))
+            out.append(_shape(child, own, in_rooms, f"{tag}{len(out)}_{rank}"))
     return out
+
+
+def _shape(element: ET.Element, affine: _Affine, in_rooms: bool, fallback_id: str) -> _Shape:
+    """One shape element, transformed to file units, with its title as an attribute.
+
+    Parameters
+    ----------
+    element : xml.etree.ElementTree.Element
+        A ``rect``, ``polygon``, ``polyline`` or ``path``.
+    affine : tuple of float
+        Its transform.
+    in_rooms : bool
+        Whether an enclosing group is the ``rooms`` group.
+    fallback_id : str
+        Identifier used when the element has no ``id``.
+
+    Returns
+    -------
+    _Shape
+        The shape.
+    """
+    pts = [
+        (affine[0] * x + affine[2], affine[1] * y + affine[3]) for x, y in _shape_points(element)
+    ]
+    attrs = dict(element.attrib)
+    title = next((t for t in element if _local(t.tag) == "title"), None)
+    if title is not None and title.text:
+        attrs["title"] = title.text.strip()
+    return _Shape(element.get("id") or fallback_id, tuple(pts), attrs, in_rooms)
 
 
 def _is_outline(shape: _Shape) -> bool:
@@ -370,6 +414,43 @@ def read_svg_text(
     >>> [(r.type, r.w, r.h) for r in drawn.plan.rooms]
     [('bedroom', 4.0, 3.0), ('bathroom', 2.0, 3.0)]
     """
+    root, unit = _parse_root(text)
+    identity: _Affine = (1.0, 1.0, 0.0, 0.0)
+    shapes = _shapes(root, identity, in_rooms=False)
+    texts = _texts(root, identity)
+    outline = next((s for s in shapes if _is_outline(s)), None)
+    raw = [_raw_room(shape, texts, unit) for shape in shapes if shape is not outline]
+    raw_rooms = [r for r in raw if r is not None]
+    if not raw_rooms:
+        raise InvalidInput("svg", "no room found: mark rooms with data-type, a label or a title")
+    outline_pts = _metres(outline.points, unit) if outline is not None else None
+    return assemble_drawn_plan(
+        raw_rooms,
+        outline=outline_pts,
+        regulation=regulation,
+        snap=snap,
+        north_deg=float(root.get("data-north", "0") or 0.0),
+    )
+
+
+def _parse_root(text: str) -> tuple[ET.Element, float]:
+    """Parse the document and read its unit.
+
+    Parameters
+    ----------
+    text : str
+        The SVG document.
+
+    Returns
+    -------
+    tuple of (Element, float)
+        The root element and the size of one file unit, in metres.
+
+    Raises
+    ------
+    InvalidInput
+        If the text is not well-formed SVG, or names an unknown unit.
+    """
     try:
         root = ET.fromstring(text)
     except ET.ParseError as error:
@@ -379,28 +460,48 @@ def read_svg_text(
     unit = _UNITS.get(root.get("data-unit", "m").strip().lower())
     if unit is None:
         raise InvalidInput("data-unit", f"unknown unit {root.get('data-unit')!r}")
-    identity: _Affine = (1.0, 1.0, 0.0, 0.0)
-    shapes = _shapes(root, identity, in_rooms=False)
-    texts = _texts(root, identity)
-    outline = next((s for s in shapes if _is_outline(s)), None)
-    raw = []
-    for shape in shapes:
-        label = "" if shape is outline else _label(shape, texts)
-        if shape is not outline and _is_room(shape, label):
-            pts = tuple((x * unit, -y * unit) for x, y in shape.points)
-            raw.append(RawRoom(shape.element_id, label, pts, declared_area(label)))
-    if not raw:
-        raise InvalidInput("svg", "no room found: mark rooms with data-type, a label or a title")
-    outline_pts = (
-        tuple((x * unit, -y * unit) for x, y in outline.points) if outline is not None else None
-    )
-    return assemble_drawn_plan(
-        raw,
-        outline=outline_pts,
-        regulation=regulation,
-        snap=snap,
-        north_deg=float(root.get("data-north", "0") or 0.0),
-    )
+    return root, unit
+
+
+def _raw_room(shape: _Shape, texts: list[tuple[float, float, str]], unit: float) -> RawRoom | None:
+    """The room a shape draws, in metres with the y axis up, or ``None`` for a decoration.
+
+    Parameters
+    ----------
+    shape : _Shape
+        A shape that is not the outline.
+    texts : list of (float, float, str)
+        Every label of the file.
+    unit : float
+        Size of one file unit, in metres.
+
+    Returns
+    -------
+    RawRoom or None
+        The room, or ``None``.
+    """
+    label = _label(shape, texts)
+    if not _is_room(shape, label):
+        return None
+    return RawRoom(shape.element_id, label, _metres(shape.points, unit), declared_area(label))
+
+
+def _metres(points: tuple[tuple[float, float], ...], unit: float) -> tuple[Point, ...]:
+    """Points in metres with the y axis up.
+
+    Parameters
+    ----------
+    points : tuple of (float, float)
+        Points in file units, y axis down.
+    unit : float
+        Size of one file unit, in metres.
+
+    Returns
+    -------
+    tuple of Point
+        The points.
+    """
+    return tuple((x * unit, -y * unit) for x, y in points)
 
 
 def read_svg(

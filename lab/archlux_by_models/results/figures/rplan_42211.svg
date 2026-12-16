@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="619" viewBox="0 0 838 619" font-family="Helvetica, Arial, sans-serif"><rect width="100%" height="100%" fill="white"/><text x="20.0" y="22" font-size="15" font-weight="600">Input (as read)</text>
+<polygon points="163.4,228.0 163.4,40.0 20.0,40.0 20.0,228.0 163.4,228.0" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="287.7,103.7 287.7,40.0 163.4,40.0 163.4,103.7 287.7,103.7" fill="#f0d6a8" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="373.8,218.5 373.8,94.2 287.7,94.2 287.7,218.5 373.8,218.5" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="99.7,314.1 99.7,228.0 20.0,228.0 20.0,314.1 99.7,314.1" fill="#cfe3ee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="112.4,553.1 39.1,553.1 39.1,527.6 20.0,527.6 20.0,314.1 173.0,314.1 173.0,527.6 112.4,527.6 112.4,553.1" fill="#d9e6cf" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="335.5,559.5 335.5,524.4 173.0,524.4 173.0,559.5 335.5,559.5" fill="#eeeeee" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="173.0,314.1 163.4,314.1 99.7,314.1 99.7,228.0 163.4,228.0 163.4,103.7 287.7,103.7 287.7,218.5 373.8,218.5 373.8,288.6 335.5,288.6 335.5,524.4 287.7,524.4 173.0,524.4 173.0,314.1" fill="#f3e3c3" fill-opacity="0.85" stroke="#222" stroke-width="4.6" stroke-linejoin="miter"/>
+<polygon points="373.8,288.6 335.5,288.6 335.5,559.5 173.0,559.5 173.0,527.6 112.4,527.6 112.4,553.1 39.1,553.1 39.1,527.6 20.0,527.6 20.0,40.0 287.7,40.0 287.7,94.2 373.8,94.2 373.8,288.6" fill="none" stroke="#111" stroke-width="11.5" stroke-linejoin="miter"/>
+<text x="91.7" y="134.0" font-size="13.0" text-anchor="middle">bedroom</text><text x="91.7" y="149.0" font-size="12.0" fill="#555" text-anchor="middle">12.7 m²</text>
+<text x="225.6" y="71.9" font-size="13.0" text-anchor="middle">kitchen</text><text x="225.6" y="86.9" font-size="12.0" fill="#555" text-anchor="middle">3.7 m²</text>
+<text x="330.7" y="156.3" font-size="13.0" text-anchor="middle">bathroom</text><text x="330.7" y="171.3" font-size="12.0" fill="#555" text-anchor="middle">5.1 m²</text>
+<text x="59.8" y="271.1" font-size="13.0" text-anchor="middle">bathroom</text><text x="59.8" y="286.1" font-size="12.0" fill="#555" text-anchor="middle">3.2 m²</text>
+<text x="96.5" y="420.9" font-size="13.0" text-anchor="middle">bedroom</text><text x="96.5" y="435.9" font-size="12.0" fill="#555" text-anchor="middle">16.3 m²</text>
+<text x="254.2" y="542.0" font-size="13.0" text-anchor="middle">balcony</text><text x="254.2" y="557.0" font-size="12.0" fill="#555" text-anchor="middle">2.7 m²</text>
+<text x="254.2" y="419.3" font-size="13.0" text-anchor="middle">living_room</text><text x="254.2" y="434.3" font-size="12.0" fill="#555" text-anchor="middle">34.5 m²</text>
+<line x1="20.0" y1="577.489822" x2="66.0" y2="577.489822" stroke="#111" stroke-width="3"/><text x="72.0" y="581.489822" font-size="11">1 m</text><text x="423.76300000000003" y="60" font-size="15" fill="#c0392b">archlux output</text><text x="20" y="609" font-size="12" fill="#333">score 3.0/10 · FAILED: Infeasible</text></svg>

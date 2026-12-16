@@ -1,0 +1,1180 @@
+[
+ {
+  "name": "claude_loft_studio",
+  "source": "claude",
+  "rooms": 7,
+  "rectangles": 7,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 0.6258828995128614,
+  "intact": true,
+  "seconds": 0.125909350000029,
+  "score": 8.5
+ },
+ {
+  "name": "claude_modern_house",
+  "source": "claude",
+  "rooms": 14,
+  "rectangles": 16,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 1,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 7.105427357601002e-15,
+  "intact": true,
+  "seconds": 0.007863956000164762,
+  "score": 10.0
+ },
+ {
+  "name": "claude_patio_villa",
+  "source": "claude",
+  "rooms": 11,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "rect10_10: terrace enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 7.105427357601002e-15,
+  "intact": true,
+  "seconds": 0.0051356679998662,
+  "score": 10.0
+ },
+ {
+  "name": "claude_t3_apartment",
+  "source": "claude",
+  "rooms": 10,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 0.04999999999999938,
+  "intact": true,
+  "seconds": 0.004874895000057222,
+  "score": 10.0
+ },
+ {
+  "name": "user_house_transcription",
+  "source": "transcription",
+  "rooms": 11,
+  "rectangles": 17,
+  "typed_share": 1.0,
+  "area_error": 0.16740994854202415,
+  "exterior": 2,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 4.440892098500626e-15,
+  "intact": true,
+  "seconds": 0.009004728000036266,
+  "score": 10.0
+ },
+ {
+  "name": "user_house_raster",
+  "source": "raster",
+  "rooms": 10,
+  "rectangles": 18,
+  "typed_share": 0.8888888888888888,
+  "area_error": 0.27677504636779804,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 1.2847348930001772,
+  "score": 9.0
+ },
+ {
+  "name": "rplan_63423",
+  "source": "rplan",
+  "rooms": 5,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.005263941000066552,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_8287",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_7: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.006255893000115975,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_34762",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.007467396000038207,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_3891",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.006034230000068419,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_44697",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.00529587599999104,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_40752",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 3.552713678800501e-15,
+  "intact": true,
+  "seconds": 0.004966969999941284,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_8060",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.006782900000189329,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_68995",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 7,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_4: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.003387209000038638,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_31438",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.0054370619998280745,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_18269",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 15,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 3.552713678800501e-15,
+  "intact": true,
+  "seconds": 0.00771754599986707,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_64031",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.005830727000102343,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_55346",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_1: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.00551521500005947,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_53174",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 14,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_1: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.007372935999910624,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_34794",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.005254738000076031,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_57614",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 7,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.00402908999990359,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_40790",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004973647000042547,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_66460",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 6,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 4.440892098500626e-16,
+  "intact": true,
+  "seconds": 0.0029880529998536076,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_42211",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.007853371999999581,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_4760",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.1102230246251565e-15,
+  "intact": true,
+  "seconds": 0.0057369789999484055,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_23585",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004623251999873901,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_78615",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.005743341999959739,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_76444",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_4: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004510031999870989,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_1688",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_4: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.0062084349999622646,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_3590",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.00578505600014978,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_30013",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 15,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.009797181000067212,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_25699",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.004782864999924641,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_71308",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.005819082000016351,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_22141",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.006180903000085891,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_54762",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.006020021000040288,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_68014",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.006511539000030098,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_45154",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004430365999951391,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_3749",
+  "source": "rplan",
+  "rooms": 5,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.004695925000078205,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_23277",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_1: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.00701657000013256,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_17956",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 3.552713678800501e-15,
+  "intact": true,
+  "seconds": 0.005149037000137469,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_41998",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.006587550999938685,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_50195",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 13,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.0067864499999359396,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_29258",
+  "source": "rplan",
+  "rooms": 5,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.005008895999935703,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_44098",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_7: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.008262061000095855,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_56243",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.005983953000168185,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_63771",
+  "source": "rplan",
+  "rooms": 5,
+  "rectangles": 5,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_1: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.002724885999896287,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_75353",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_4: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.00594885600003181,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_79875",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 13,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_7: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.006841076999990037,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_19788",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 3.1086244689504383e-15,
+  "intact": true,
+  "seconds": 0.00473199999987628,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_45201",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 6,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_1: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.002932100999942122,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_22466",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 12,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_4: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.006260631000031935,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_26012",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.3322676295501878e-15,
+  "intact": true,
+  "seconds": 0.005725824000137436,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_75174",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 7,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 4.440892098500626e-16,
+  "intact": true,
+  "seconds": 0.0033677970000098867,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_45649",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 15,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.01002066600017315,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_8151",
+  "source": "rplan",
+  "rooms": 8,
+  "rectangles": 16,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_6: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.009971572000040396,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_12853",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.004526259000158461,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_6653",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.006388025000205744,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_10456",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004579690999889863,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_18254",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.00591816199994355,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_48720",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.004716465000001335,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_30966",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 8.881784197001252e-16,
+  "intact": true,
+  "seconds": 0.004813839000007647,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_2337",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 11,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_0: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.007007877999967604,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_8522",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.004427434000035646,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_77295",
+  "source": "rplan",
+  "rooms": 7,
+  "rectangles": 10,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling",
+   "balcony_5: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.006433987000036723,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_1404",
+  "source": "rplan",
+  "rooms": 5,
+  "rectangles": 8,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_3: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 1.7763568394002505e-15,
+  "intact": true,
+  "seconds": 0.004319595999959347,
+  "score": 10.0
+ },
+ {
+  "name": "rplan_65578",
+  "source": "rplan",
+  "rooms": 6,
+  "rectangles": 9,
+  "typed_share": 1.0,
+  "area_error": null,
+  "exterior": 0,
+  "notes": [
+   "balcony_2: balcony enclosed by the rooms, kept in the tiling"
+  ],
+  "valid": true,
+  "error": "",
+  "max_move_m": 2.6645352591003757e-15,
+  "intact": true,
+  "seconds": 0.00471964600001229,
+  "score": 10.0
+ }
+]

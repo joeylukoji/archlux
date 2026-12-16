@@ -79,7 +79,7 @@ def _ink(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
     Grey and black are walls; green is windows and door leaves, drawn inside the wall.
     Blue (door swings, kitchen counters), cyan (fixtures) and red (labels, furniture
-    outlines) are not barriers: a door swing would cut a room in pieces, a toilet would
+    outlines) are not barriers: a door swing would cut a room in two, a toilet would
     fill a WC.
 
     Parameters
@@ -100,11 +100,11 @@ def _ink(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     fixtures = (g - r > 40) & (b - r > 40) & (np.abs(g - b) < 60)
     barrier = grey | green
     # Speckles (anti-aliased letters, dots) are not walls: drop tiny components.
-    pieces, _ = ndi.label(barrier, structure=np.ones((3, 3), bool))
-    sizes = np.bincount(pieces.ravel())
+    blobs, _ = ndi.label(barrier, structure=np.ones((3, 3), bool))
+    sizes = np.bincount(blobs.ravel())
     small = sizes < _SPECKLE_PX
     small[0] = False
-    return barrier & ~small[pieces], fixtures
+    return barrier & ~small[blobs], fixtures
 
 
 def _erode(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
@@ -122,7 +122,10 @@ def _erode(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     numpy.ndarray
         The eroded mask.
     """
-    return ndi.minimum_filter(mask.astype(np.uint8), size=size, mode="constant", cval=0) > 0
+    eroded: np.ndarray = ndi.minimum_filter(
+        mask.astype(np.uint8), size=size, mode="constant", cval=0
+    )
+    return eroded > 0
 
 
 def _dilate(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
@@ -140,7 +143,10 @@ def _dilate(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     numpy.ndarray
         The dilated mask.
     """
-    return ndi.maximum_filter(mask.astype(np.uint8), size=size, mode="constant", cval=0) > 0
+    dilated: np.ndarray = ndi.maximum_filter(
+        mask.astype(np.uint8), size=size, mode="constant", cval=0
+    )
+    return dilated > 0
 
 
 def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndarray:
@@ -172,12 +178,12 @@ def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndar
         for end in np.flatnonzero(edges == -1):  # first pixel after a run
             ahead = barrier[i, end : min(width, end + door_px)]
             hit = np.flatnonzero(ahead)
-            if 0 < (hit[0] if hit.size else 0):
+            if hit.size and hit[0] > 0:
                 added[i, end : end + hit[0]] = True
         for start in np.flatnonzero(edges == 1):  # first pixel of a run
             behind = barrier[i, max(0, start - door_px) : start][::-1]
             hit = np.flatnonzero(behind)
-            if 0 < (hit[0] if hit.size else 0):
+            if hit.size and hit[0] > 0:
                 added[i, start - hit[0] : start] = True
     return added
 
@@ -204,7 +210,8 @@ def _bridge_doors(barrier: np.ndarray, door_px: int, wall_run_px: int) -> np.nda
     horizontal = _dilate(_erode(thick, (1, wall_run_px)), (1, wall_run_px)) & thick
     vertical = _dilate(_erode(thick, (wall_run_px, 1)), (wall_run_px, 1)) & thick
     out = thick | _extend_runs(thick, horizontal, door_px)
-    return out | _extend_runs(thick.T, vertical.T, door_px).T
+    bridged: np.ndarray = out | _extend_runs(thick.T, vertical.T, door_px).T
+    return bridged
 
 
 def _regions(barrier: np.ndarray, min_side_px: int) -> tuple[np.ndarray, np.ndarray]:
@@ -394,7 +401,9 @@ def _snapped(
     return out
 
 
-def _anchor(regions: np.ndarray, labels: Sequence[tuple[float, float, str]]) -> dict[int, list[str]]:
+def _anchor(
+    regions: np.ndarray, labels: Sequence[tuple[float, float, str]]
+) -> dict[int, list[str]]:
     """Labels of each region.
 
     Parameters
@@ -571,7 +580,8 @@ def _drop_small(regions: np.ndarray, anchors: dict[int, list[str]], min_px: floa
     keep = [i for i in range(1, len(sizes)) if sizes[i] >= min_px or i in anchors]
     lookup = np.zeros(len(sizes), int)
     lookup[keep] = np.arange(1, len(keep) + 1)
-    return lookup[regions]
+    relabelled: np.ndarray = lookup[regions]
+    return relabelled
 
 
 def read_raster(

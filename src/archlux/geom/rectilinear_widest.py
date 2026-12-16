@@ -4,15 +4,16 @@ Why a second partition
 ----------------------
 :func:`archlux.geom.rectilinear.decompose` follows a fixed cut convention (vertical
 cut at the smallest abscissa first, `MILESTONE-6.md` §2), so that decompositions are
-reproducible. The convention ignores the width of the pieces it produces. On a
+reproducible. The convention ignores the width of the rectangles it produces. On a
 hallway shaped like a T or a Z, it can cut a sliver a few centimetres wide.
 ``Regulation.min_width`` then bounds that sliver from below like a room, and the
-solver moves partitions of an already valid plan to widen a piece of the
+solver moves partitions of an already valid plan to widen a rectangle of the
 decomposition that no one sees. Measured on a hand-drawn house: 0.39 m of
 displacement on a plan with no defect.
 
 This module searches every guillotine partition whose cuts start at a reflex vertex,
-vertical or horizontal, and keeps the one whose narrowest rectangle is the widest.
+vertical or horizontal, and keeps the one whose narrowest feature (rectangle side or
+shared seam) is the widest.
 Ties go to fewer rectangles, then to the first partition found in a fixed order, so
 the result is deterministic.
 
@@ -29,7 +30,13 @@ from shapely.ops import split
 
 from archlux.errors import InvariantViolation
 
-__all__ = ["widest_partition"]
+__all__ = ["WIDEST_MAX_REFLEX", "partition", "widest_partition"]
+
+WIDEST_MAX_REFLEX = 8
+"""Above this many reflex vertices, ``strategy="widest"`` falls back to the convention.
+
+The widest search is exhaustive; a room has a handful of reflex vertices, a staircase
+traced from pixels can have hundreds."""
 
 _EPS = 1e-9
 
@@ -101,19 +108,37 @@ def _chord(poly: Polygon, pivot: tuple[float, float], vertical: bool) -> LineStr
         if vertical
         else LineString([(minx - 1.0, py), (maxx + 1.0, py)])
     )
-    inter = line.intersection(poly)
-    pieces = getattr(inter, "geoms", [inter])
-    axis = 1 if vertical else 0
-    values = [
-        c[axis]
-        for g in pieces
-        if g.geom_type == "LineString" and g.length > _EPS and g.distance(Point(pivot)) < 1e-6
-        for c in g.coords
-    ]
+    values = _chord_values(line.intersection(poly), pivot, 1 if vertical else 0)
     if not values or max(values) - min(values) <= _EPS:
         return None
     low, high = min(values), max(values)
     return LineString([(px, low), (px, high)]) if vertical else LineString([(low, py), (high, py)])
+
+
+def _chord_values(inter: object, pivot: tuple[float, float], axis: int) -> list[float]:
+    """Coordinates along ``axis`` of the intersection pieces touching ``pivot``.
+
+    Parameters
+    ----------
+    inter : shapely geometry
+        Intersection of the cutting line with the polygon.
+    pivot : tuple of float
+        The reflex vertex.
+    axis : int
+        0 for x, 1 for y.
+
+    Returns
+    -------
+    list of float
+        The coordinates; empty if no segment passes through ``pivot``.
+    """
+    segments = getattr(inter, "geoms", [inter])
+    return [
+        c[axis]
+        for g in segments
+        if g.geom_type == "LineString" and g.length > _EPS and g.distance(Point(pivot)) < 1e-6
+        for c in g.coords
+    ]
 
 
 def _is_rectangle(poly: Polygon) -> bool:
@@ -129,11 +154,15 @@ def _is_rectangle(poly: Polygon) -> bool:
     bool
         ``True`` when the polygon is its own bounding box, up to rounding.
     """
-    return abs(poly.envelope.area - poly.area) <= 1e-7 * max(1.0, poly.area)
+    return bool(abs(poly.envelope.area - poly.area) <= 1e-7 * max(1.0, poly.area))
 
 
 def _min_side(parts: list[Polygon]) -> float:
-    """Smallest side among the bounding boxes of ``parts``.
+    """Narrowest feature of a partition: a rectangle side or a shared edge.
+
+    Both bind the solver: ``Regulation.min_width`` bounds every side, and the seams of
+    a fused room must share at least that length (:func:`overlap_constraints
+    <archlux.geom.rectilinear.overlap_constraints>`).
 
     Parameters
     ----------
@@ -143,13 +172,18 @@ def _min_side(parts: list[Polygon]) -> float:
     Returns
     -------
     float
-        The narrowest side, in the polygon's units.
+        The shortest side or seam, in the polygon's units.
     """
     sides = []
     for p in parts:
         x0, y0, x1, y1 = p.bounds
         sides.append(min(x1 - x0, y1 - y0))
-    return min(sides)
+    for i, a in enumerate(parts):
+        for b in parts[i + 1 :]:
+            seam = a.boundary.intersection(b.boundary).length
+            if seam > _EPS:
+                sides.append(seam)
+    return float(min(sides))
 
 
 def _cuts(poly: Polygon) -> list[list[Polygon]]:
@@ -178,6 +212,44 @@ def _cuts(poly: Polygon) -> list[list[Polygon]]:
             if len(parts) >= 2:
                 out.append(parts)
     return out
+
+
+def partition(
+    polygon: Polygon,
+    strategy: str,
+    max_rectangles: int,
+    *,
+    convention: Callable[[Polygon], list[Polygon]],
+) -> list[Polygon]:
+    """Rectangles of ``polygon`` under the chosen strategy.
+
+    Parameters
+    ----------
+    polygon : Polygon
+        Valid rectilinear polygon.
+    strategy : {"convention", "widest"}
+        Cut order: the fixed convention, or the widest guillotine partition.
+    max_rectangles : int
+        Cap passed to the widest search.
+    convention : callable
+        The conventional partition, used for ``"convention"`` and for a staircase of
+        more than :data:`WIDEST_MAX_REFLEX` reflex vertices.
+
+    Returns
+    -------
+    list of Polygon
+        The rectangles.
+
+    Raises
+    ------
+    InvariantViolation
+        On an unknown strategy.
+    """
+    if strategy not in ("convention", "widest"):
+        raise InvariantViolation((f"unknown decomposition strategy: {strategy!r}",))
+    if strategy == "widest" and len(_reflex(polygon)) <= WIDEST_MAX_REFLEX:
+        return widest_partition(polygon, max_rectangles=max_rectangles)
+    return convention(polygon)
 
 
 def widest_partition(poly: Polygon, *, max_rectangles: int) -> list[Polygon]:
@@ -240,9 +312,9 @@ def _combine(parts: list[Polygon], budget: int, best: _Search) -> _Found | None:
     parts : list of Polygon
         Pieces of one cut.
     budget : int
-        Rectangles available for all pieces together.
+        Rectangles available for all parts together.
     best : callable
-        The memoized search, ``best(piece, budget)``.
+        The memoized search, ``best(part, budget)``.
 
     Returns
     -------
@@ -250,9 +322,9 @@ def _combine(parts: list[Polygon], budget: int, best: _Search) -> _Found | None:
         ``(narrowest side, rectangle count, rectangles)``, or ``None`` if over budget.
     """
     rects: list[Polygon] = []
-    for k, piece in enumerate(parts):
-        # Each piece still to come needs at least one rectangle.
-        sub = best(piece, budget - len(rects) - (len(parts) - k - 1))
+    for k, part in enumerate(parts):
+        # Each part still to come needs at least one rectangle.
+        sub = best(part, budget - len(rects) - (len(parts) - k - 1))
         if sub is None:
             return None
         rects.extend(sub[2])
