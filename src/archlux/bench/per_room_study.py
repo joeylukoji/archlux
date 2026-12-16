@@ -1,64 +1,75 @@
 """PLAN.md 6.1: per-room surrogate against plan-level surrogate (``experiments/p61_per_room.py``).
 
-Preregistration: ``docs/preregistration/6.1-per-room-surrogate.md``. For every generated
-plan held by the repository and each of eight azimuths, the plan is legalized once
-(tiling, repair budget 16, regulatory minimum width 0.90 m), then Frank-Wolfe runs from it
-within a 3 m budget under four objectives built on the same
-:class:`~archlux.light.analytic.AnalyticSurrogate` (the B9 surrogate):
+Follows the frozen preregistration ``docs/preregistration/6.1-per-room-surrogate.md``:
 
-- ``plan``: the plan-level value (the sum of the room values), as in B9;
-- ``area_mean``, ``soft_min``, ``share_above``: the explicit scalarisations of
-  :mod:`archlux.light.scalarisation`, with their default temperature; the threshold of
-  ``share_above`` is the median room intensity of the starting plan at that azimuth.
+- **plans**: the HouseDiffusion plans of J8/J9 the repository publishes
+  (``results/p61_inputs.json``, rebuilt by ``experiments/p61_inputs.py``), the six B9
+  plans excluded, in the order of a permutation seeded by ``derive(17, "6.1/plans")``;
+  the first :data:`N_PLANS` that the legalization accepts (tiling, repair budget 16,
+  regulatory ``min_width`` 0.90 m) are kept, each at eight azimuths;
+- **plan-level arm**: Frank-Wolfe on :class:`~archlux.light.analytic.AnalyticSurrogate`;
+- **per-room arms**: Frank-Wolfe on an explicit scalarisation
+  (:mod:`archlux.light.scalarisation`) of a per-room surrogate trained on synthetic typed
+  four-room plans labelled per room by the frozen
+  :class:`~archlux.light.split_flux.SplitFluxOracle` (seed ``derive(17, "6.1/train")``):
+  the analytic room values rescaled per room
+  (:class:`~archlux.bench.room_selection.RoomAffineSurrogate`). The threshold of
+  ``share_above`` is the median per-room intensity of the training labels.
 
-The primary outcome of a variant is **degenerate**: a room whose smaller side sits on the
-regulatory ``min_width`` (within :data:`DEGENERATE_TOL_M`). The statistics and the page
-are in :mod:`archlux.bench.per_room_report`.
-
-What this measures: where the optimiser pushes the rooms. Not daylight: the surrogate is a
-closed form, not a simulation.
+A variant is **saturated** when a room's smaller side is ``<= min_width + 0.001`` m.
+Statistics and page: :mod:`archlux.bench.per_room_report`. What this measures: where the
+optimiser pushes the rooms; not daylight (the surrogates are closed forms).
 """
 
 from __future__ import annotations
 
 import csv
 import json
-import math
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from archlux.bench.stats import power
+from archlux.bench.room_selection import (
+    RoomAffineSurrogate,
+    _fit_rooms as fit_rooms,
+    four_room_variants,
+)
 from archlux.errors import ArchluxError
 from archlux.io.json_io import from_dict
 from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.objective import Daylight
 from archlux.light.protocol import Surrogate
-from archlux.light.scalarisation import Scalarisation, room_intensities
+from archlux.light.scalarisation import Scalarisation
+from archlux.light.split_flux import SplitFluxOracle
 from archlux.seeds import derive
 from archlux.types import SCALARISATIONS, Context, Orientation, Plan, Regulation, Structure
 
 __all__ = [
     "ARMS",
     "AZIMUTHS",
-    "B9_RATE",
+    "B9_PLANS",
     "BUDGET_M",
-    "DEGENERATE_TOL_M",
     "MIN_WIDTH_M",
+    "N_PLANS",
     "RAW_COLUMNS",
     "REPAIR_BUDGET",
+    "SATURATION_TOL_M",
     "SEED",
+    "PerRoomModel",
+    "draw_order",
     "load_generated_plans",
     "plan_rows",
     "regulatory_context",
-    "required_pairs",
+    "select_plans",
+    "train_per_room",
     "write_raw",
 ]
 
 SEED = 17
-"""Root seed of the preregistration: ``derive(17, "6.1/<plan>/<azimuth>")``."""
+"""Root seed of the preregistration."""
 MIN_WIDTH_M = 0.90
 """Regulatory minimum width (``archlux.preset("fr/new-collective-housing")``)."""
 BUDGET_M = 3.0
@@ -66,31 +77,38 @@ BUDGET_M = 3.0
 REPAIR_BUDGET = 16
 """Tiling repair budget of the legalization, as in B9 (``j8_generation.py``)."""
 AZIMUTHS = tuple(range(0, 360, 45))
-"""Eight azimuths, as in B9."""
-DEGENERATE_TOL_M = 1e-3
-"""A room sits on the minimum width when its smaller side is within 1 mm of it."""
-B9_RATE = 20 / 48
-"""Share of B9 variants pushing a room to the 0.50 m floor: the effect sized for power."""
+"""Eight azimuths, 0 to 315 degrees."""
+SATURATION_TOL_M = 1e-3
+"""A room is at the floor when its smaller side is ``<= min_width + 1 mm``."""
+N_PLANS = 40
+"""Frozen sample size: 40 plans x 8 azimuths = 320 variants."""
+B9_PLANS = frozenset(
+    f"divers/{p}" for p in ("hd0012", "hd0013", "hd0016", "hd0018", "hd0022", "hd0026")
+)
+"""The six plans that generated the hypothesis, excluded."""
+N_TRAIN_SOURCES = 200
+"""Synthetic four-room source plans of the training set (4 azimuths each)."""
 ARMS = ("plan", *SCALARISATIONS)
 """The plan-level reference arm, then one arm per scalarisation."""
 
 RAW_COLUMNS = (
     "plan",
+    "conditioning",
     "azimuth",
     "seed",
     "arm",
+    "scalarisation",
     "status",
     "n_rooms",
-    "threshold",
     "smallest_side_start_m",
     "smallest_side_m",
     "smallest_area_m2",
     "rooms_at_min_width",
-    "degenerate",
+    "saturated",
+    "objective_before",
+    "objective_after",
     "plan_value_before",
     "plan_value_after",
-    "min_intensity_before",
-    "min_intensity_after",
     "iterations",
 )
 """Columns of ``p61_per_room_raw.csv``, one row per (plan, azimuth, arm)."""
@@ -98,51 +116,87 @@ RAW_COLUMNS = (
 Row = dict[str, Any]
 LegalizeTrace = Callable[..., tuple[Plan, Any]]
 """``archlux.legalize_trace``: returns the plan and its Frank-Wolfe trace."""
-SURROGATE = AnalyticSurrogate(target_indicator="sDA")
+PLAN_LEVEL = AnalyticSurrogate(target_indicator="sDA")
 
 
-def required_pairs(*, power_target: float = 0.80, alpha: float = 0.05) -> int:
-    """Smallest number of (plan, azimuth) pairs that detects the B9 effect.
+@dataclass(frozen=True, slots=True)
+class PerRoomModel:
+    """The trained per-room surrogate and the ``share_above`` threshold.
 
-    The paired difference of the binary outcome is approximated by a one-sample t-test
-    (:func:`archlux.bench.stats.power`): mean :data:`B9_RATE` (every degenerate variant
-    removed), standard deviation ``sqrt(p (1 - p))``, at the Holm level ``alpha / 3`` of
-    the smallest p-value.
+    Attributes
+    ----------
+    surrogate : RoomAffineSurrogate
+        Analytic room values rescaled on the oracle's room labels.
+    threshold : float
+        Median per-room intensity (label per square metre) of the training set.
+    n_rooms : int
+        Training rooms.
+    """
+
+    surrogate: RoomAffineSurrogate
+    threshold: float
+    n_rooms: int
+
+
+def train_per_room(*, seed: int = SEED, n_sources: int = N_TRAIN_SOURCES) -> PerRoomModel:
+    """Train the per-room surrogate on synthetic plans, disjoint from the optimised ones.
 
     Parameters
     ----------
-    power_target : float, optional
-        Required power.
-    alpha : float, optional
-        Family-wise error rate.
+    seed : int, optional
+        Root seed; the training seed is ``derive(seed, "6.1/train")``.
+    n_sources : int, optional
+        Synthetic four-room source plans (4 azimuths each).
 
     Returns
     -------
-    int
-        Number of pairs.
+    PerRoomModel
+        The surrogate and the threshold, both fixed before any optimisation.
     """
-    sigma = math.sqrt(B9_RATE * (1.0 - B9_RATE))
-    n = 2
-    while power(B9_RATE, sigma, n=n, alpha=alpha / len(SCALARISATIONS)) < power_target:
-        n += 1
-    return n
+    train = four_room_variants(n_sources, seed=derive(seed, "6.1/train"), prefix="p61")
+    oracle = SplitFluxOracle(target_indicator="sDA")
+    surrogate = fit_rooms(AnalyticSurrogate(target_indicator="sDA"), oracle, train)
+    intensities = np.concatenate(
+        [oracle.evaluate_rooms(v.x, v.orientation) / (v.x[2::4] * v.x[3::4]) for v in train]
+    )
+    return PerRoomModel(surrogate, float(np.median(intensities)), int(intensities.size))
 
 
-def load_generated_plans(path: Path) -> dict[str, Plan]:
-    """Generated plans stored in the repository: ``timing_plans`` of ``j9_inputs.json``.
+def load_generated_plans(path: Path) -> dict[str, tuple[str, Plan]]:
+    """Generated plans of ``results/p61_inputs.json``: name to (conditioning, plan).
 
     Parameters
     ----------
     path : pathlib.Path
-        ``results/j9_inputs.json``.
+        ``results/p61_inputs.json``.
 
     Returns
     -------
     dict
-        Proposed (generated) plan by name, sorted by name.
+        ``"<conditioning>/<sheet>"`` to its conditioning and proposed plan.
     """
-    data = json.loads(path.read_text(encoding="utf-8"))["timing_plans"]
-    return {name: from_dict(data[name]["proposed"]) for name in sorted(data)}
+    data = json.loads(path.read_text(encoding="utf-8"))["plans"]
+    return {n: (data[n]["conditioning"], from_dict(data[n]["proposed"])) for n in sorted(data)}
+
+
+def draw_order(names: list[str], *, seed: int = SEED) -> list[str]:
+    """Preregistered order: B9 plans removed, permutation seeded by ``derive(seed, "6.1/plans")``.
+
+    Parameters
+    ----------
+    names : list of str
+        Plan names.
+    seed : int, optional
+        Root seed.
+
+    Returns
+    -------
+    list of str
+        The eligible names, permuted.
+    """
+    eligible = sorted(n for n in names if n not in B9_PLANS)
+    order = np.random.default_rng(derive(seed, "6.1/plans")).permutation(len(eligible))
+    return [eligible[int(k)] for k in order]
 
 
 def regulatory_context(plan: Plan, azimuth: float) -> Context:
@@ -170,94 +224,126 @@ def regulatory_context(plan: Plan, azimuth: float) -> Context:
     )
 
 
+def select_plans(
+    plans: dict[str, tuple[str, Plan]],
+    legalize_trace: LegalizeTrace,
+    *,
+    n_plans: int = N_PLANS,
+) -> tuple[list[tuple[str, str, Plan]], list[tuple[str, str]]]:
+    """Legalize the plans in the preregistered order until ``n_plans`` are accepted.
+
+    Parameters
+    ----------
+    plans : dict
+        Output of :func:`load_generated_plans`.
+    legalize_trace : callable
+        :func:`archlux.legalize_trace`, injected: ``bench`` may not import ``api``.
+    n_plans : int, optional
+        Plans to keep.
+
+    Returns
+    -------
+    tuple of list
+        Kept ``(name, conditioning, legalized plan)``, and the ``(name, error)`` skipped
+        before the last kept one.
+    """
+    kept: list[tuple[str, str, Plan]] = []
+    skipped: list[tuple[str, str]] = []
+    for name in draw_order(list(plans)):
+        if len(kept) == n_plans:
+            break
+        conditioning, proposed = plans[name]
+        ctx = regulatory_context(proposed, 0.0)
+        try:
+            valid = legalize_trace(proposed, ctx, tiling=True, repair_budget=REPAIR_BUDGET)[0]
+        except ArchluxError as error:
+            skipped.append((name, type(error).__name__))
+            continue
+        kept.append((name, conditioning, valid))
+    return kept, skipped
+
+
 def _vector(plan: Plan) -> np.ndarray:
     return np.array([v for r in plan.rooms for v in (r.x, r.y, r.w, r.h)], dtype=float)
 
 
-def _objective(arm: str, threshold: float) -> Surrogate:
+def _objective(arm: str, model: PerRoomModel) -> Surrogate:
     if arm == "plan":
-        return SURROGATE
-    spec = Scalarisation(arm, threshold=threshold if arm == "share_above" else None)  # type: ignore[arg-type]
-    return Daylight(SURROGATE, q_hat=0.0, pessimistic=False, scalarisation=spec)
+        return PLAN_LEVEL
+    spec = Scalarisation(arm, threshold=model.threshold if arm == "share_above" else None)  # type: ignore[arg-type]
+    return Daylight(model.surrogate, q_hat=0.0, pessimistic=False, scalarisation=spec)
 
 
-def _measures(plan: Plan, orientation: Orientation, prefix: str) -> Row:
+def _values(plan: Plan, objective: Surrogate, orientation: Orientation, when: str) -> Row:
     x = _vector(plan)
     return {
-        f"plan_value_{prefix}": SURROGATE.evaluate(x, orientation),
-        f"min_intensity_{prefix}": float(room_intensities(SURROGATE, x, orientation).min()),
+        f"objective_{when}": objective.evaluate(x, orientation),
+        f"plan_value_{when}": PLAN_LEVEL.evaluate(x, orientation),
     }
 
 
-def _arm_row(valid: Plan, ctx: Context, arm: str, threshold: float, legalize: LegalizeTrace) -> Row:
+def _arm_row(valid: Plan, ctx: Context, objective: Surrogate, legalize: LegalizeTrace) -> Row:
+    row = _values(valid, objective, ctx.orientation, "before")
     try:
-        variant, trace = legalize(valid, ctx, objective=_objective(arm, threshold), budget=BUDGET_M)
+        variant, trace = legalize(valid, ctx, objective=objective, budget=BUDGET_M)
     except ArchluxError as error:
-        return {"status": type(error).__name__}
+        return row | {"status": type(error).__name__}
     sides = [min(r.w, r.h) for r in variant.rooms]
-    at_min = sum(s <= MIN_WIDTH_M + DEGENERATE_TOL_M for s in sides)
-    return {
+    at_min = sum(s <= MIN_WIDTH_M + SATURATION_TOL_M for s in sides)
+    return row | {
         "status": "ok",
         "smallest_side_m": min(sides),
         "smallest_area_m2": min(r.w * r.h for r in variant.rooms),
         "rooms_at_min_width": at_min,
-        "degenerate": at_min > 0,
+        "saturated": at_min > 0,
         "iterations": len(trace.iterations) if trace is not None else 0,
-        **_measures(variant, ctx.orientation, "after"),
+        **_values(variant, objective, ctx.orientation, "after"),
     }
 
 
-def _azimuth_rows(base: Row, valid: Plan, azimuth: int, legalize: LegalizeTrace) -> list[Row]:
-    ctx = regulatory_context(valid, azimuth)
-    threshold = float(np.median(room_intensities(SURROGATE, _vector(valid), ctx.orientation)))
-    start = base | {
-        "threshold": threshold,
-        "smallest_side_start_m": min(min(r.w, r.h) for r in valid.rooms),
-    }
-    start |= _measures(valid, ctx.orientation, "before")
-    return [start | {"arm": arm} | _arm_row(valid, ctx, arm, threshold, legalize) for arm in ARMS]
-
-
-def plan_rows(name: str, proposed: Plan, legalize_trace: LegalizeTrace) -> list[Row]:
-    """Every raw row of one generated plan: eight azimuths x four arms.
+def plan_rows(
+    name: str,
+    conditioning: str,
+    valid: Plan,
+    model: PerRoomModel,
+    legalize_trace: LegalizeTrace,
+) -> list[Row]:
+    """Every raw row of one legalized plan: eight azimuths x four arms.
 
     Parameters
     ----------
     name : str
         Plan name.
-    proposed : Plan
-        Generated plan.
+    conditioning : str
+        HouseDiffusion conditioning of the plan (J8).
+    valid : Plan
+        The plan legalized at ``min_width`` 0.90 m, start of every arm.
+    model : PerRoomModel
+        Output of :func:`train_per_room`.
     legalize_trace : callable
-        :func:`archlux.legalize_trace`, injected: ``bench`` may not import ``api``.
+        :func:`archlux.legalize_trace`, injected.
 
     Returns
     -------
     list of dict
-        Rows keyed by :data:`RAW_COLUMNS` (missing measures left empty on a failure).
+        Rows keyed by :data:`RAW_COLUMNS`.
     """
-    valid: Plan | None = None
-    failure = ""
-    try:
-        valid = legalize_trace(
-            proposed,
-            regulatory_context(proposed, 0.0),
-            tiling=True,
-            repair_budget=REPAIR_BUDGET,
-        )[0]
-    except ArchluxError as error:
-        failure = f"legalize:{type(error).__name__}"
     rows: list[Row] = []
+    start = min(min(r.w, r.h) for r in valid.rooms)
     for azimuth in AZIMUTHS:
+        ctx = regulatory_context(valid, azimuth)
         base: Row = {
             "plan": name,
+            "conditioning": conditioning,
             "azimuth": azimuth,
             "seed": derive(SEED, f"6.1/{name}/{azimuth}"),
-            "n_rooms": len(proposed.rooms),
+            "n_rooms": len(valid.rooms),
+            "smallest_side_start_m": start,
         }
-        if valid is None:
-            rows += [base | {"arm": arm, "status": failure} for arm in ARMS]
-        else:
-            rows += _azimuth_rows(base, valid, azimuth, legalize_trace)
+        for arm in ARMS:
+            label = {"arm": arm, "scalarisation": "none" if arm == "plan" else arm}
+            row = _arm_row(valid, ctx, _objective(arm, model), legalize_trace)
+            rows.append(base | label | row)
     return rows
 
 
