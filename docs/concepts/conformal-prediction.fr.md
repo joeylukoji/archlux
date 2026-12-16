@@ -27,14 +27,20 @@ Si \(k > n\) (jeu trop petit pour \(\alpha\)), `conformal_quantile` lève
 La couverture \(\ge 1-\alpha\) vaut si le plan à borner est **échangeable** avec
 les \(n\) plans de calibration. Un plan *sélectionné* par Frank-Wolfe pour
 maximiser \(\hat y\) ne l'est plus tout à fait : l'optimiseur cherche les
-erreurs du réseau (malédiction du vainqueur). Chaque borne déclare donc son
-**régime** : `"exchangeable"` (la couverture est garantie) ou `"selected"` (plan
-choisi par l'optimiseur : l'intervalle est calculé de la même façon, mais sa
-couverture n'est pas garantie et le rapport ne l'annonce pas). `legalize` rend
-toujours `"selected"`. Une procédure valide sous sélection (sélection conforme,
-Jin & Candès 2023 ; conforme pondéré, Fannjiang et al. 2022) est prévue en phase
-6.4 du plan. Pour un plan échangeable, si un test d'échangeabilité rejette,
-`build_bound` rend `None` et le certificat porte `NOT EVALUABLE`.
+erreurs du réseau (malédiction du vainqueur). Chaque borne déclare donc son **régime** (`PerformanceBound.regime`), et le rapport
+n'imprime une couverture que pour les trois régimes qui en garantissent une :
+
+| Régime | Calibration | Plan borné | Couverture \(\ge 1-\alpha\) |
+|---|---|---|---|
+| `"exchangeable"` | plans passifs | un plan échangeable avec eux | garantie, marginalement |
+| `"selected"` | plans passifs | un plan choisi par Frank-Wolfe | **non** garantie (malédiction du vainqueur) |
+| `"policy_calibrated"` | sorties de la même politique figée | une sortie de cette politique | garantie, marginalement sur les plans de départ |
+| `"selection_adjusted"` | les mêmes, pondérées par les probabilités de conservation | une sortie de cette politique conservée par une règle randomisée | garantie, marginalement sur les plans de départ et le tirage |
+
+`legalize` choisit le régime selon la calibration reçue (`Calibration`,
+`PolicyCalibration`, `SelectionCalibration`). Pour un plan échangeable, si un test
+d'échangeabilité rejette, `build_bound` rend `None` et le certificat porte
+`NOT EVALUABLE`.
 
 ## Échangeabilité et données groupées
 
@@ -71,6 +77,69 @@ elle dépend de l'orientation. Par plan, ensemble bootstrap de 5 `DenseSurrogate
 passive 88,3 %, sur plans sélectionnés **45,1 %**, politique figée 90,3 %, mais
 seulement 81,4 % à l'ouest. Plans synthétiques, référence en forme close : aucune de
 ces valeurs ne mesure l'éclairement.
+
+## Le régime ajusté à la sélection (PLAN.md 6.4)
+
+Un concepteur garde rarement tous les plans que rend l'optimiseur : il garde ceux qui
+**prédisent le mieux**, une seconde sélection après celle de Frank-Wolfe. La calibration
+sur la politique ne la couvre pas : elle est échangeable avec *toutes* les sorties de la
+politique, pas avec les mieux prédites. Module `archlux.uq.weighted` ; sources :
+Tibshirani, Foygel Barber, Candès & Ramdas (2019), conforme pondéré sous décalage de
+covariables ; Fannjiang, Bates, Angelopoulos, Listgarten & Jordan (2022), prédiction
+conforme sous décalage de covariables rétroactif ([bibliographie](../formulas/sources.md) n° 29 et 30).
+
+1. **La covariable est le plan de départ** \(Z\), pas le plan rendu. Le score d'un
+   départ de calibration est pris à la sortie de la politique figée,
+   \(s(Z) = \lvert y(\pi(Z)) - \hat y(\pi(Z))\rvert / \hat\sigma(\pi(Z))\). Le
+   déplacement déterministe \(Z \mapsto \pi(Z)\) fait partie du score : aucune densité
+   des plans rendus n'est nécessaire (ils n'en ont pas : Frank-Wolfe aboutit sur des
+   faces du polytope).
+2. **La conservation est randomisée** avec une probabilité connue
+   \(p = \min(1, \exp(\lambda(\hat y - t)/s))\) (`SoftSelection`), tirée par
+   `solve.selection.select_randomized`. Un départ conservé a une densité proportionnelle
+   à \(p(Z)\,P(dZ)\) : un décalage de covariables dont le rapport de vraisemblance est
+   \(p\) lui-même, connu exactement, à partir de ce qu'archlux possède (la prédiction
+   du substitut au plan rendu).
+3. **Quantile pondéré.** L'intervalle est \(\hat y \pm \hat q(Z)\,\hat\sigma\), où
+   \(\hat q(Z)\) est le quantile \(1-\alpha\) de
+   \(\sum_i p_i\,\delta_{s_i} + p_{n+1}\,\delta_{+\infty}\),
+   \(p_i \propto p(Z_i)\), \(p_{n+1} \propto p(Z)\) (`weighted_conformal_quantile`).
+   Des poids égaux redonnent le rang conforme habituel.
+
+**Quand la couverture tient**, marginalement sur le tirage de la calibration, le plan
+de départ et la conservation : les départs de calibration et d'usage viennent d'une même
+loi ; la politique (substitut, son \(\hat q\), budget, réglages de Frank-Wolfe) et la
+règle (\(t\), \(s\), \(\lambda\)) ont été figées sur des données disjointes de la
+calibration ; le plan a été conservé par la règle randomisée avec exactement ces
+probabilités, toutes \(> 0\). **Quand elle ne tient pas** : plan gardé par un seuil
+strict (probabilité nulle en dessous, pas de rapport de vraisemblance), meilleur d'un
+lot, choix à la main, règle ajustée sur la calibration, ou politique aux autres réglages
+(`legalize` refuse alors cette calibration). Elle n'est jamais conditionnelle au plan,
+à une orientation ou à un niveau de prédiction. Avec des poids lourds, la taille
+effective \(( \sum p_i)^2 / \sum p_i^2\) diminue ; quand le point testé porte plus de
+\(\alpha\) de la masse, le quantile est infini et le certificat dit `NOT EVALUABLE` au
+lieu de publier une borne. Un calibrateur non pondéré ne peut pas revendiquer ce
+régime : `bound(..., regime="selection_adjusted")` lève une erreur.
+
+**Mesuré** (pré-enregistrement `docs/preregistration/6.4-coverage-under-selection.md`,
+`experiments/p64_selection.py`, `results/p64_selection.md`) : 24 tirages de
+calibration x 400 plans sources synthétiques à deux pièces x 4 azimuts, référence
+`SplitFluxOracle` figée (le pipeline Radiance de 6.2 est reporté), \(\lambda = 1\),
+\(t\) et \(s\) médiane et écart-type des prédictions aux sorties de la politique
+depuis la moitié passive. Moyenne sur les tirages, intervalle de Student à 95 % :
+
+| Procédure | Plans | Couverture | Largeur / écart-type cible | TOST dans [86 ; 94] % |
+|---|---|--:|--:|:--:|
+| passive (régime échangeable) | tous les plans de test | 88,9 % [86,5 ; 91,3] | 1,30 | oui (p = 0,011) |
+| passive | sorties de Frank-Wolfe conservées par la règle (75,9 %) | **72,3 %** [67,1 ; 77,5] | 1,33 | non |
+| politique, non pondérée | les mêmes | 86,4 % [83,1 ; 89,8] | 1,53 | non |
+| **ajustée à la sélection** (régime sélectionné) | les mêmes | **91,2 %** [88,9 ; 93,5] | 1,60 | oui (p = 0,009) |
+
+La couverture est rétablie dans les deux régimes. Le critère de succès pré-enregistré
+n'est pourtant **pas atteint** : les intervalles font 1,6 écart-type de la cible
+(critère < 1). La largeur est celle du substitut, pas de la procédure : les intervalles
+passifs sur plans non sélectionnés mesurent déjà 1,3. Plans synthétiques, référence en
+forme close : rien de ceci ne mesure l'éclairement.
 
 ## Sens des indicateurs
 
