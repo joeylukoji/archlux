@@ -107,9 +107,11 @@ Pass either as `objective=` to `legalize`.
 
 ## Measured (6.1)
 
-On 23 generated plans × 8 azimuths with `min_width` 0.90 m, none of the three
-scalarisations of `AnalyticSurrogate` reduced the share of variants with a room on
-`min_width` significantly (exact McNemar, Holm): see
+On 40 HouseDiffusion plans × 8 azimuths with `min_width` 0.90 m (frozen design), the
+share of variants with a room on `min_width` is 59.4 % under the plan-level surrogate,
+59.4 % under `area_mean`, 14.4 % under `soft_min` and 41.9 % under `share_above` of a
+per-room surrogate (exact McNemar, Holm p < 1e-5 for the last two). No scalarisation
+removes the saturation entirely, so the preregistered criterion is not met: see
 [`results/p61_per_room.md`](https://github.com/joeylukoji/archlux/blob/main/results/p61_per_room.md).
 
 ## Source

@@ -102,10 +102,11 @@ optimiserait une scalarisation explicite de ces valeurs.
 
 C'est désormais en place (PLAN.md 6.1, [scalarisation](formulas/scalarisation.md)) :
 Frank-Wolfe peut optimiser une moyenne pondérée par l'aire, un minimum lissé ou une part
-lissée des pièces au-dessus d'un seuil. Sur le substitut en forme close, aucune n'a
-réduit la part des variantes ayant une pièce poussée à `min_width`
-(`results/p61_per_room.md`) : l'objectif par pièce existe, un substitut par pièce qui
-vaille d'être optimisé, non.
+lissée des pièces au-dessus d'un seuil. Sur 320 variantes, le minimum lissé fait passer
+la part des variantes ayant une pièce poussée à `min_width` de 59 % à 14 %, la part
+lissée à 42 %, la moyenne pondérée pas du tout ; aucune ne la supprime
+(`results/p61_per_room.md`) : le critère pré-enregistré n'est pas atteint et la
+saturation reste une limite déclarée.
 
 ## Le masque urbain n'est pas le facteur manquant
 

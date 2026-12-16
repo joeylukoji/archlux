@@ -109,9 +109,12 @@ lit_rooms = Daylight(
 
 ## Mesuré (6.1)
 
-Sur 23 plans générés × 8 azimuts avec `min_width` 0,90 m, aucune des trois
-scalarisations de `AnalyticSurrogate` n'a réduit significativement la part des variantes
-ayant une pièce à `min_width` (McNemar exact, Holm) : voir
+Sur 40 plans HouseDiffusion × 8 azimuts avec `min_width` 0,90 m (protocole figé), la
+part des variantes ayant une pièce à `min_width` vaut 59,4 % avec le substitut au niveau
+du plan, 59,4 % avec `area_mean`, 14,4 % avec `soft_min` et 41,9 % avec `share_above`
+d'un substitut par pièce (McNemar exact, Holm p < 1e-5 pour les deux derniers). Aucune
+scalarisation ne supprime entièrement la saturation : le critère pré-enregistré n'est pas
+atteint, voir
 [`results/p61_per_room.md`](https://github.com/joeylukoji/archlux/blob/main/results/p61_per_room.md).
 
 ## Source
