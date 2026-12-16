@@ -17,10 +17,10 @@
 
 ## Uncertainty penalty with a varying sigma_hat
 
-Same 270 cases. Surrogate = bootstrap ensemble of 5 `DenseSurrogate` (trained on 200 other four-room plans, q_hat 2.028 calibrated on 100 more), sigma_hat = spread of the members. Surrogate gains are the ensemble's, paired against `repair`. Raw rows: `ablations_ensemble_raw.csv`.
+Same 270 cases. Surrogate = bootstrap ensemble of 5 `DenseSurrogate` (trained on 200 other four-room plans, q_hat 7.280 calibrated on 100 more), sigma_hat = spread of the members. Surrogate gains are the ensemble's, paired against `repair`. Raw rows: `ablations_ensemble_raw.csv`.
 
 | config | n | valid | Wilson 95 % | cluster 95 % | median displ. (m) | surrogate gain | reference gain | predicted gain contradicted | valid and confirmed | FW at max_iter | spread across inits |
 |---|--:|--:|:--:|:--:|--:|--:|--:|--:|--:|--:|--:|
 | repair | 270 | 270 | [98.6 ; 100.0] | [100.0 ; 100.0] | 0.250 | +0.0 % | +0.0 % | nan % | 0.0 % | 0 | 0.000 |
-| fw_ensemble | 270 | 270 | [98.6 ; 100.0] | [100.0 ; 100.0] | 0.761 | +0.7 % | +0.4 % | 9.7 % | 82.2 % | 0 | 0.000 |
-| fw_ensemble_no_penalty | 270 | 270 | [98.6 ; 100.0] | [100.0 ; 100.0] | 0.827 | +0.9 % | +0.5 % | 16.7 % | 83.3 % | 0 | 0.000 |
+| fw_ensemble | 270 | 270 | [98.6 ; 100.0] | [100.0 ; 100.0] | 0.638 | +0.3 % | +0.2 % | 19.3 % | 63.3 % | 0 | 0.000 |
+| fw_ensemble_no_penalty | 270 | 270 | [98.6 ; 100.0] | [100.0 ; 100.0] | 0.827 | +1.2 % | +0.4 % | 22.2 % | 77.8 % | 0 | 0.000 |

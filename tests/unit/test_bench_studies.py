@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import archlux as ax
-from archlux.bench.ablation_study import run_ablation_study
+from archlux.bench.ablation_study import calibrated_ensemble, run_ablation_study
 from archlux.bench.orientation import (
     QUAD_OUTLINE,
     SweepPoint,
@@ -28,6 +28,9 @@ from archlux.bench.validity import FIELDS, repair_check, validity_rows
 from archlux.data.synthetic import b1_context, generate_corpus
 from archlux.errors import Infeasible
 from archlux.light.analytic import AnalyticSurrogate
+from archlux.light.split_flux import SplitFluxOracle
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
@@ -129,3 +132,27 @@ def test_the_rooms_study_writes_its_four_files(tmp_path: Path) -> None:
     assert "## 2. Per plan, bootstrap ensemble of 2 DenseSurrogate" in summary
     manifest = json.loads((tmp_path / "j5_rooms_manifest.json").read_text(encoding="utf-8"))
     assert set(manifest["runs"]) == {"rooms", "ensemble"}
+
+
+def test_the_ablation_ensemble_is_the_same_on_every_run() -> None:
+    first = calibrated_ensemble(SplitFluxOracle(), seed=17, k=2, pool=8, cal=20)
+    second = calibrated_ensemble(SplitFluxOracle(), seed=17, k=2, pool=8, cal=20)
+    assert first[1] == second[1]
+
+
+def test_the_published_ablation_ensemble_matches_the_code() -> None:
+    """``results/ablations.md`` was left stale once when ``DenseSurrogate.fit`` changed.
+
+    Its ``q_ensemble`` is a fingerprint of the bootstrap ensemble: this test fails as soon
+    as the surrogate's training moves without ``experiments/ablations.py`` being rerun.
+    """
+    manifest = json.loads((ROOT / "results" / "ablations_manifest.json").read_text("utf-8"))
+    params = manifest["parameters"]
+    _, q_ens = calibrated_ensemble(
+        SplitFluxOracle(),
+        seed=manifest["seed"],
+        k=params["ensemble_k"],
+        pool=params["ensemble_pool"],
+        cal=params["ensemble_calibration"],
+    )
+    assert q_ens == pytest.approx(params["q_ensemble"], rel=1e-9)

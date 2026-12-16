@@ -52,14 +52,19 @@ a Linux x86_64 machine (measured 2026-12-16, CPython 3.13, no GPU needed); `make
 check-results` alone is the first part of it. Timings of the benches themselves are
 orders of magnitude, not benchmarks (`REPRODUCING.md`, "Known limits").
 
-**What a rerun reproduces exactly.** A rerun of `make paper` at commit c5a1441
-(2026-12-16, environment of `requirements-lock.txt`) left `results/RECONCILIATION.md`, every
-`results/*_raw.csv` of the synthetic benches and the `make check-results` files
-byte-identical, with two exceptions: the manifests (timestamps, commit) and the bootstrap
-ensemble pass of the ablations (`ablations_ensemble_raw.csv`, and its `q_hat` and
-`fw_ensemble*` rows in `ablations.md`), which came out different. Those rows are not
-cited by the paper; until the cause is found (nondeterministic training, or files not
-regenerated since the code moved), treat them as not reproducible.
+**What a rerun reproduces exactly.** A rerun of `make paper` leaves `results/RECONCILIATION.md`,
+every `results/*_raw.csv` of the synthetic benches, `results/ablations.md` and the
+`make check-results` files byte-identical (environment of `requirements-lock.txt`); only the
+manifests differ (timestamps, commit), by design. Two consecutive runs of
+`experiments/ablations.py` give identical files: the code is deterministic. A first
+timing at commit c5a1441 found the bootstrap-ensemble pass of the ablations
+(`ablations_ensemble_raw.csv`, its `q_hat` and `fw_ensemble*` rows) different from the
+committed files. Cause: those files predated commit 04061bb, which changed how
+`DenseSurrogate` is trained (frozen translation-dependent descriptors, weight decay,
+cosine step) and regenerated the gradient benches but not the ablations; the commit
+before it reproduces the old files byte for byte. They are now regenerated, and
+`tests/unit/test_bench_studies.py` fails if the ensemble's `q_hat` drifts from
+`results/ablations_manifest.json` again. The paper cites none of these rows.
 
 ## Restricted corpora
 
