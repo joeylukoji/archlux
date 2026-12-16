@@ -193,6 +193,7 @@ def scalarise(
     orientation: Orientation,
     *,
     glazing: Glazing | None = None,
+    with_gradient: bool = True,
 ) -> tuple[float, np.ndarray]:
     """Scalarised per-room daylight and its gradient: what Frank-Wolfe maximises.
 
@@ -209,6 +210,8 @@ def scalarise(
         Azimuth of the plan.
     glazing
         Glazing of the plan, or ``None``.
+    with_gradient
+        ``False`` skips the Jacobian (the value alone, gradient returned as zeros).
 
     Returns
     -------
@@ -217,6 +220,10 @@ def scalarise(
         direction for the optimiser, not a daylight measurement.
     """
     contributions = np.asarray(surrogate.evaluate_rooms(x, orientation, glazing=glazing))
-    jacobian = room_jacobian(surrogate, x, orientation, glazing=glazing)
     vector = np.asarray(x, dtype=float).ravel()
+    jacobian = (
+        room_jacobian(surrogate, x, orientation, glazing=glazing)
+        if with_gradient
+        else np.zeros((contributions.size, vector.size), dtype=float)
+    )
     return Scalarisation.of(spec).value_and_gradient(contributions.astype(float), jacobian, vector)
