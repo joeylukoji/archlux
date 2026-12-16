@@ -1,0 +1,51 @@
+{
+  "title": "archlux: geometric legalization of generated floor plans, with a differentiable daylight surrogate, projection-free optimization and a conformal bound",
+  "upload_type": "software",
+  "description": "<p>Reproducibility artifact of the article <em>Geometric legalization of generated floor plans: differentiable daylight surrogate, projection-free optimization, conformal bound</em>.</p><p>archlux repairs a generated floor plan into a geometrically valid one, with a certificate checked exactly in rational arithmetic (infeasibility is proved by a Farkas certificate), then improves daylight by Frank-Wolfe without leaving validity, and bounds the daylight of the returned plan with split conformal prediction. Geometry is exact; daylight is probabilistic, and the bound holds for the frozen oracle used, not for an LM-83 sDA.</p><p>The archive holds the source code, the raw result files of every synthetic benchmark (results/, with SHA-256 sums), the Dockerfile and the locked environment (requirements-lock.txt). <code>make paper</code> regenerates every table of the article that does not need a restricted corpus; see REPRODUCING.md and paper/ARTIFACT.md.</p>",
+  "creators": [
+    { "name": "joeylukoji" },
+    { "name": "BlissFundi" }
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "floor plan",
+    "generative design",
+    "geometric legalization",
+    "linear programming",
+    "Farkas certificate",
+    "daylight",
+    "surrogate model",
+    "Frank-Wolfe",
+    "conformal prediction",
+    "BIM",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/joeylukoji/archlux",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://joeylukoji.github.io/archlux/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.7788422",
+      "relation": "references",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/978-3-031-73636-0_4",
+      "relation": "references",
+      "resource_type": "publication-conferencepaper",
+      "scheme": "doi"
+    }
+  ]
+}

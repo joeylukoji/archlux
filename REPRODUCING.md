@@ -12,7 +12,8 @@ the environment and the checks.
 | Python | 3.13 (CI also runs 3.11 and 3.12) |
 | numpy / scipy / shapely / networkx / ortools | 2.5.3 / 1.18.1 / 2.2.0 / 3.7 / 9.15.6755 |
 | OS / CPU | Linux x86_64 (timings: one Windows 11 machine, see `results/j9_timing_raw.csv`) |
-| Install | `pip install -e ".[dev]"`, or `docker build -t archlux . && docker run --rm archlux` |
+| Install | locked: `pip install -r requirements-lock.txt && pip install --no-deps -e .`; loose: `pip install -e ".[dev]"`; container: `docker build -t archlux . && docker run --rm archlux` |
+| Lock file | [`requirements-lock.txt`](requirements-lock.txt): exact versions of `archlux[dev,docs]` and their dependencies (CPython 3.13, Linux x86_64), installed by the `Dockerfile` |
 | Seeds | root seed 17 everywhere; sub-seeds through `archlux.seeds.derive(17, name)` |
 
 Each run of the newer benches writes a manifest (`results/*_manifest.json`): git commit
@@ -30,6 +31,21 @@ of inputs and outputs.
 | B6 (MSD), B7 (Swiss Dwellings), B8 (HouseDiffusion) | see `docs/formulas/benchmark.md` | restricted, below | rerun and compare the summaries |
 | Physical check of B9 (Radiance) | `python experiments/b9_three_states.py results` with `oconv`, `rtrace`, `gensky` on PATH | none | column `reference` = `physical` |
 
+## Artifact available
+
+The reproducibility artifact of the paper is the GitHub release archived on Zenodo
+(metadata in [`.zenodo.json`](.zenodo.json)): the code, `results/` with its SHA-256 sums
+and manifests, the `Dockerfile` and `requirements-lock.txt`. It holds no restricted
+corpus. What is archived, how to rerun `make paper` (about 7 minutes on four
+CPU cores), how to obtain each restricted corpus (Swiss Dwellings, MSD, HouseDiffusion
+and DiffPlanner outputs), and the steps that need a maintainer's account (Zenodo, GitHub
+Pages, DOI, ORCID) are in [`paper/ARTIFACT.md`](paper/ARTIFACT.md).
+
+```bash
+docker build -t archlux .
+docker run --rm archlux make paper
+```
+
 ## Data that cannot be redistributed
 
 | Corpus | Licence | Why it is not in the repository | How to rebuild |
@@ -37,6 +53,7 @@ of inputs and outputs.
 | MSD | see `docs/data/msd.md` | redistribution restricted | download, then `scripts/prepare_data.py` |
 | Swiss Dwellings v3.0.0 | CC BY 4.0, raw rows large | the per-room rows are not mirrored here | download from Zenodo (doi:10.5281/zenodo.7788422) |
 | HouseDiffusion outputs | GPL (model) | generated with the official weights; the model is GPL | `docs/data/` and `experiments/j8_generation.py` |
+| DiffPlanner outputs (lab) | per the DiffPlanner release | generated with the official weights and RPLAN test set | `lab/archlux_by_models/REPORT.md`, `diffplanner_bench.py` |
 
 The raw rows derived from these corpora that are publishable (`j7_*`, `j8_*`) are in
 `results/`; the summaries are recomputed from them by `make reconcile`.
