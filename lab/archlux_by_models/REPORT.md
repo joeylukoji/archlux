@@ -194,7 +194,7 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
 | User's plan, read from the image without any text | **8** | Certified; garage, cellier, WC, SDB, three bedrooms, living room, porch and terrace found and named from the drawing alone; the `Dgt` is found but named a cellier. |
 | Realistic builder plans drawn by Claude, read from the image | **9.9** | 10.00 clean, 9.96 after WebP compression (q50); 40/40 certified (§7). |
 | Realistic builder plans, read without any text | **9.8** | 9.85 clean, 9.73 after WebP; 93 % of types right on clean images. |
-| Sixty realistic plans with drafting defects: read, corrected, redrawn | **10** | 67 rooms under their legal minimum read, 0 after archlux; 990/990 doors and windows read and redrawn; 60/60 certified (§7). |
+| Sixty realistic plans with drafting defects: read, corrected, redrawn | **10** | 67 rooms under their legal minimum read, 0 after archlux; 982/982 doors and windows read and redrawn; 60/60 certified (§7). |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
 | Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
@@ -347,7 +347,7 @@ is left under its minimum, 1 if certified, 1 x the share of openings redrawn.
 
 - Mean grade: **10.00 / 10**.
 - Rooms under their legal minimum: 67 read from the images, 0 after archlux.
-- Doors and windows: 990/990 read, 990/990 redrawn on the corrected walls.
+- Doors and windows: 982/982 read, 982/982 redrawn on the corrected walls.
 - Certified: 60/60.
 
 One figure per plan in `results/figures/defects/`: the image on the left, archlux's
