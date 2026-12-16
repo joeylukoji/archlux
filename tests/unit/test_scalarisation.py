@@ -159,3 +159,29 @@ def test_a_name_and_a_spec_give_the_same_objective() -> None:
         surrogate, q_hat=0.0, pessimistic=False, scalarisation=Scalarisation("soft_min")
     )
     assert by_name.evaluate(x, orientation) == by_spec.evaluate(x, orientation)
+
+
+def test_the_rescaled_room_surrogate_has_the_scaled_jacobian() -> None:
+    from archlux.bench.room_selection import RoomAffineSurrogate
+
+    x, orientation = _plan(3), Orientation(deg=60.0)
+    rescaled = RoomAffineSurrogate(base=AnalyticSurrogate(), scale=1.7, offset=0.4)
+    assert isinstance(rescaled, PerRoomGradientSurrogate)
+    numeric = np.stack(
+        [
+            _numeric_gradient(lambda v, k=k: rescaled.evaluate_rooms(v, orientation)[k], x)
+            for k in range(3)
+        ]
+    )
+    assert rescaled.gradient_rooms(x, orientation) == pytest.approx(numeric, rel=1e-5, abs=1e-6)
+
+
+def test_the_value_alone_matches_the_value_with_gradient() -> None:
+    from archlux.light.scalarisation import scalarise
+
+    x, orientation = _plan(4), Orientation(deg=60.0)
+    for kind in SCALARISATIONS:
+        spec = _spec(kind)
+        full = scalarise(spec, SplitFluxOracle(), x, orientation)[0]
+        alone = scalarise(spec, SplitFluxOracle(), x, orientation, with_gradient=False)[0]
+        assert alone == full
