@@ -18,10 +18,10 @@ from scipy.stats import rankdata
 from archlux.bench.stats import Interval
 from archlux.data.loaders import split_by_site
 from archlux.data.sd_rooms import SDApartment
-from archlux.light.analytic import AnalyticSurrogate
 from archlux.light.protocol import Glazing
 from archlux.light.room_features import room_features
 from archlux.light.room_model import PerceptronConfig, fit_room_ensemble, fit_room_perceptron
+from archlux.light.split_flux import SplitFluxOracle
 from archlux.seeds import derive
 
 __all__ = [
@@ -68,7 +68,8 @@ class RoomTable:
     target : numpy.ndarray
         Simulated label.
     analytic : numpy.ndarray
-        Raw per-room value of :class:`~archlux.light.analytic.AnalyticSurrogate`.
+        Raw per-room value of the frozen :class:`~archlux.light.split_flux.SplitFluxOracle`,
+        the analytic reference the preregistration names.
     features : numpy.ndarray
         :func:`~archlux.light.room_features.room_features` rows.
     """
@@ -144,7 +145,7 @@ def build_table(
     RoomTable
         One row per labelled room, apartments in input order.
     """
-    analytic = AnalyticSurrogate()
+    analytic = SplitFluxOracle()
     ids: list[tuple[str, str, str]] = []
     numbers: list[np.ndarray] = []
     for flat in apartments:
