@@ -233,8 +233,10 @@ def figures(entries, arbitrated, scale, types, *, model, label):
         (OUT / "figures" / f"{label}_{entry['name']}.svg").write_text(svg, encoding="utf-8")
 
 
-def run(entries, types, *, model, label, prefix, header):
+def run(entries, types, *, model, label, prefix, header, notes=""):
     """Run every protocol on ``entries``; write ``results/<label>.md``, CSV and figures.
+
+    ``notes`` (provenance, caveats) is appended to the Markdown as given.
 
     Returns ``(summary, arbitrated rows, exact-outline rows, scale)``, for a caller that
     adds its own lines.
@@ -280,7 +282,7 @@ def run(entries, types, *, model, label, prefix, header):
         f"IoU {statistics.median(all_ious):.2f}.** Largest move of `legalize` after arbitration: "
         f"{max((r['move_m'] for r in arbitrated if r['valid']), default=0):.2f} m."
     )
-    summary += "\n".join(lines) + "\n"
+    summary += "\n".join(lines) + "\n" + notes
     (OUT / f"{label}.md").write_text(summary, encoding="utf-8")
     print(f"{len(entries)} plans, scale {scale:.4f} m/unit, rejected {rejections}")
     return summary, arbitrated, exact, scale
