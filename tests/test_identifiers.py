@@ -131,6 +131,7 @@ MIGRATED: tuple[str, ...] = (
     "src/archlux/bench/_reconcile_synthetic.py",
     "src/archlux/bench/_reconcile_corpus.py",
     "src/archlux/bench/active_campaign.py",
+    "src/archlux/bench/active_study.py",
     "src/archlux/bench/ablation_study.py",
     "src/archlux/bench/breakdown_study.py",
     "src/archlux/bench/coverage.py",

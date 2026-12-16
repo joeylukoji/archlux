@@ -18,7 +18,7 @@ import numpy as np
 from archlux._deprecation import Alias, lazy_aliases, renamed_attributes
 from archlux.errors import InvariantViolation
 from archlux.light.analytic import AnalyticSurrogate, sector_factor
-from archlux.light.protocol import Glazing
+from archlux.light.protocol import Glazing, separable_room_jacobian
 from archlux.light.tokens import FIELDS_PER_ROOM
 from archlux.orient.circular import encode_orientation
 from archlux.types import Indicator, Orientation, indicator_sign
@@ -319,6 +319,32 @@ class SplitFluxOracle:
             area = max(width, _EPS) * max(height, _EPS)
             parts[i] += sign * self.DF_SCALE * df * area
         return parts
+
+    def gradient_rooms(
+        self, x: np.ndarray, orientation: Orientation, *, glazing: Glazing | None = None
+    ) -> np.ndarray:
+        """Jacobian of :meth:`evaluate_rooms`, exact (PLAN.md 6.1).
+
+        Each room's value depends on its own four fields only, so the Jacobian is the
+        plan gradient on a block diagonal
+        (:func:`~archlux.light.protocol.separable_room_jacobian`). Same kink convention
+        as :meth:`gradient`.
+
+        Parameters
+        ----------
+        x
+            Decision vector of the plan.
+        orientation
+            Azimuth of the plan.
+        glazing
+            Ignored.
+
+        Returns
+        -------
+        numpy.ndarray
+            Shape ``(n_rooms, len(x))``.
+        """
+        return separable_room_jacobian(self.gradient(x, orientation, glazing=glazing))
 
     def _score_and_gradient(
         self, x: np.ndarray, orientation: Orientation, *, with_gradient: bool
