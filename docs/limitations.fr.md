@@ -108,6 +108,16 @@ lissée à 42 %, la moyenne pondérée pas du tout ; aucune ne la supprime
 (`results/p61_per_room.md`) : le critère pré-enregistré n'est pas atteint et la
 saturation reste une limite déclarée.
 
+Par pièce, un substitut avec ouvertures classe bien mieux les pièces que leur surface
+(PLAN.md 6.3, pré-enregistré) : sur 12 024 pièces de 48 sites de Swiss Dwellings tenus à
+l'écart de l'entraînement, ρ de Spearman = +0,711 [+0,645 ; +0,766] pour un perceptron
+avec ouvertures contre +0,526 [+0,480 ; +0,575] pour la surface seule, intervalles par
+site disjoints ([`results/p63_baselines.md`](https://github.com/joeylukoji/archlux/blob/main/results/p63_baselines.md)). C'est un classement de
+l'éclairement d'un instant (`sun_201803211200_mean`), chaque pièce approchée par un
+rectangle et chaque fenêtre par une ouverture sur toute la largeur ; ce n'est pas une
+sDA et son \(R^2\) reste faible (+0,229) : le substitut ordonne les pièces, il ne
+prédit pas leur valeur.
+
 ## Le masque urbain n'est pas le facteur manquant
 
 L'hypothèse était naturelle, et deux vérifications indépendantes la réfutent.
