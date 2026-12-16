@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — per-room surrogate against trivial baselines, measured (PLAN.md 6.3)
+
+- `data.sd_rooms` (Swiss Dwellings geometry per room, without the MSD join), `light.room_features` and `light.room_model` (per-room descriptors with openings, perceptron, site-bootstrap ensemble), `bench.p63_study`, `bench.p63_report`, `experiments/p63_baselines.py`.
+- `results/p63_baselines.{md,_raw.csv,_manifest.json}` on Swiss Dwellings v3.0.0 (`python experiments/p63_baselines.py donnees/swiss-dwellings-v3.0.0.zip results`, 3 min, byte-identical on a rerun). 12,024 test rooms on 48 held-out sites: Spearman ρ +0.711 [+0.645 ; +0.766] (perceptron with openings), +0.763 (ensemble), against +0.526 [+0.480 ; +0.575] for floor area alone. The preregistered criterion is **met**; deviations are listed in the results file. Daylight mode does not become "experimental".
+- `docs/limitations(.fr).md`, `docs/data/swiss-dwellings.md` (file checksums), `paper/ARTIFACT.md`, `paper/OUTLINE.fr.md`: the result and how to rerun it.
+
 ### Added — repair baselines and ablations, measured (PLAN.md 6.5)
 
 - `results/p65_repair_baselines.{md,_raw.csv,_manifest.json}` (`python experiments/p65_repair_baselines.py results 90 40 5`, 8 min on 4 cores), run after the MILP area-slack fix (56e2b85). Guillotine plans of 4 to 8 rooms: valid 39/40 (archlux), 27/40 (grid snapping), 40/40 (MILP); the fixed relative order costs +0.200 m of L1 displacement [0.072 ; 0.359] (+6.7 %) on the 39 shared cases, archlux within 1 mm of the MILP on 29/39. 2 x 2 plans: 90/90 for every method, archlux at the MILP optimum on all. Without tiling: 37/90 and 0/40.

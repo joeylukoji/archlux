@@ -1,0 +1,79 @@
+{
+ "git": {
+  "commit": "1e48c28925fd79387661d43c5ccaac982e72830f",
+  "dirty": false
+ },
+ "manifest": {
+  "version": "0.10.0.dev0",
+  "timestamp": "2026-12-16T20:59:36.479616+00:00",
+  "seed": 17,
+  "data_fingerprint": null,
+  "split": null,
+  "environment": [
+   [
+    "networkx",
+    "3.7"
+   ],
+   [
+    "numpy",
+    "2.5.3"
+   ],
+   [
+    "ortools",
+    "9.15.6755"
+   ],
+   [
+    "python",
+    "3.13.18"
+   ],
+   [
+    "scipy",
+    "1.18.1"
+   ],
+   [
+    "shapely",
+    "2.2.0"
+   ]
+  ],
+  "parameters": [],
+  "model": null
+ },
+ "platform": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "seed": 17,
+ "command": "python experiments/p63_baselines.py donnees/swiss-dwellings-v3.0.0.zip results",
+ "parameters": {
+  "n_bootstrap": 2000,
+  "n_repeats": 10,
+  "sizes": {
+   "train_apartments": 6930,
+   "train_sites": 214,
+   "train_rooms": 50627,
+   "test_apartments": 2117,
+   "test_sites": 48,
+   "test_rooms": 12024
+  }
+ },
+ "files": [
+  {
+   "path": "donnees/swiss-dwellings-v3.0.0.zip",
+   "sha256": "382e528fae3220b7747f4e6bc7d79261fee1b5d4d7902f18c548c0e6f22ef80a",
+   "role": "input",
+   "redistributable": false
+  },
+  {
+   "path": "results/p63_baselines.md",
+   "sha256": "226e323b4cb2f98d55081340815ee130541fd764214dc9b0f225f1507ca71975",
+   "role": "output",
+   "redistributable": true
+  },
+  {
+   "path": "results/p63_baselines_raw.csv",
+   "sha256": "aa3ac0e0ea612154ca3b23dfcd292357e8a57214041a6a74652520e4bf5d1e1c",
+   "role": "output",
+   "redistributable": true
+  }
+ ]
+}

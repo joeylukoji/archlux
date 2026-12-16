@@ -107,6 +107,15 @@ pushed to `min_width` from 59 % to 14 %, the smoothed share to 42 %, the area-we
 mean not at all; none removes it (`results/p61_per_room.md`), so the preregistered
 criterion is not met and the plan-level saturation stays a stated limitation.
 
+Per room, a surrogate with openings does rank rooms better than their floor area
+(PLAN.md 6.3, preregistered): on 12,024 rooms of 48 Swiss Dwellings sites held out from
+training, Spearman ρ = +0.711 [+0.645 ; +0.766] for a perceptron with openings against
++0.526 [+0.480 ; +0.575] for floor area alone, disjoint cluster intervals by site
+([`results/p63_baselines.md`](https://github.com/joeylukoji/archlux/blob/main/results/p63_baselines.md)). This is a ranking of one instant's irradiance
+(`sun_201803211200_mean`), with each room approximated by a rectangle and each window by
+a full-width opening; it is not an sDA and its \(R^2\) stays low (+0.229): the surrogate
+orders rooms, it does not predict their value.
+
 ## The urban mask is not the missing factor
 
 The hypothesis was natural, and two independent checks refute it.
