@@ -30,6 +30,7 @@ The `formulas/` pages explain *which equality* is coded, and where it comes from
 | Gradient M4 | `light.validation` | [Gradient validation](gradient-validation.md) | sign agreement |
 | Frank-Wolfe | `solve.frank_wolfe` | [Frank-Wolfe](frank-wolfe.md) | exact iterates; optimality gap |
 | Per-room scalarisation | `light.scalarisation` | [Scalarisation](scalarisation.md) | **no guarantee** (a direction) |
+| Repair baselines 6.5 | `bench.milp_repair`, `bench.grid_snap` | [Repair baselines](repair-baselines.md) | exact proof of every output; MILP optimal on its grid |
 | Statistics M5 | `uq.conformal` | [Conformal prediction](statistics.md) | probabilistic |
 
 ## How to read a page
