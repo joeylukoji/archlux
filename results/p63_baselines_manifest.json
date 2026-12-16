@@ -1,11 +1,11 @@
 {
  "git": {
-  "commit": "1e48c28925fd79387661d43c5ccaac982e72830f",
+  "commit": "51cabc91d78e135562facc66744712371914f24a",
   "dirty": false
  },
  "manifest": {
   "version": "0.10.0.dev0",
-  "timestamp": "2026-12-16T20:59:36.479616+00:00",
+  "timestamp": "2026-12-16T21:03:50.409622+00:00",
   "seed": 17,
   "data_fingerprint": null,
   "split": null,
@@ -71,7 +71,7 @@
   },
   {
    "path": "results/p63_baselines_raw.csv",
-   "sha256": "aa3ac0e0ea612154ca3b23dfcd292357e8a57214041a6a74652520e4bf5d1e1c",
+   "sha256": "becdd949eac6c808a28ff829d744f914d972b12ca2143166dd94d10fc0c46f82",
    "role": "output",
    "redistributable": true
   }
