@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-unit="cm" data-north="0" viewBox="-20 -20 1620 1414">
+  <!-- Transcription of a single-storey house plan (image sent by the user). Wall axes, centimetres. -->
+  <polygon id="outline" fill="none" stroke="#333" stroke-width="20" points="0,1374 798,1374 798,1246 1268,1246 1268,869 1580,869 1580,510 1305,510 1305,0 523,0 523,510 0,510"/>
+  <g id="rooms">
+    <polygon id="chambre_1" points="0,826 332,826 332,887 443,887 443,510 0,510" fill="#f4f1ea" stroke="#222"/>
+    <text x="222" y="668" font-size="28" text-anchor="middle">Chambre 1<tspan x="222" dy="34">S 12,16 m2</tspan></text>
+    <rect id="wc" x="443" y="510" width="99" height="222" fill="#f4f1ea" stroke="#222"/>
+    <text x="492" y="621" font-size="28" text-anchor="middle">WC<tspan x="492" dy="34">S 1,92 m2</tspan></text>
+    <rect id="sdb" x="0" y="826" width="332" height="205" fill="#f4f1ea" stroke="#222"/>
+    <text x="166" y="928" font-size="28" text-anchor="middle">SDB<tspan x="166" dy="34">S 5,83 m2</tspan></text>
+    <polygon id="dgt" points="332,1031 424,1031 424,981 542,981 542,732 443,732 443,887 332,887" fill="#f4f1ea" stroke="#222"/>
+    <text x="492" y="810" font-size="28" text-anchor="middle">Dgt<tspan x="492" dy="34">S 3,23 m2</tspan></text>
+    <rect id="chambre_2" x="0" y="1031" width="424" height="343" fill="#f4f1ea" stroke="#222"/>
+    <text x="212" y="1202" font-size="28" text-anchor="middle">Chambre 2<tspan x="212" dy="34">S 12,12 m2</tspan></text>
+    <rect id="chambre_3" x="424" y="981" width="374" height="393" fill="#f4f1ea" stroke="#222"/>
+    <text x="611" y="1178" font-size="28" text-anchor="middle">Chambre 3<tspan x="611" dy="34">S 12,08 m2</tspan></text>
+    <polygon id="sejour" points="542,981 798,981 798,1246 1268,1246 1268,869 1580,869 1580,510 542,510" fill="#f4f1ea" stroke="#222"/>
+    <text x="905" y="925" font-size="28" text-anchor="middle">Cuisine / Salon / Séjour<tspan x="905" dy="34">S 53,64 m2</tspan></text>
+    <polygon id="garage" points="523,510 812,510 812,382 1305,382 1305,0 523,0" fill="#f4f1ea" stroke="#222"/>
+    <text x="914" y="191" font-size="28" text-anchor="middle">Garage<tspan x="914" dy="34">S 30,27 m2</tspan></text>
+    <rect id="cellier" x="812" y="382" width="295" height="128" fill="#f4f1ea" stroke="#222"/>
+    <text x="960" y="446" font-size="28" text-anchor="middle">Cellier<tspan x="960" dy="34">S 4,15 m2</tspan></text>
+    <rect id="gaine" x="1107" y="382" width="70" height="128" fill="#f4f1ea" stroke="#222"/>
+    <text x="1142" y="446" font-size="28" text-anchor="middle">Gaine technique<tspan x="1142" dy="34"></tspan></text>
+    <rect id="entree" x="1177" y="382" width="128" height="128" fill="#f4f1ea" stroke="#222"/>
+    <text x="1241" y="446" font-size="28" text-anchor="middle">Entrée<tspan x="1241" dy="34"></tspan></text>
+    <rect id="porche" x="1305" y="340" width="275" height="170" fill="#f4f1ea" stroke="#222"/>
+    <text x="1442" y="425" font-size="28" text-anchor="middle">Porche<tspan x="1442" dy="34">S 4,68 m2</tspan></text>
+    <rect id="terrasse" x="1268" y="869" width="312" height="377" fill="#f4f1ea" stroke="#222"/>
+    <text x="1424" y="1058" font-size="28" text-anchor="middle">Terrasse couverte<tspan x="1424" dy="34">S 11,24 m2</tspan></text>
+  </g>
+</svg>

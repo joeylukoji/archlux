@@ -1,0 +1,3642 @@
+[
+ {
+  "plan": "user_00",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.981,
+  "types_ok": 13,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.99,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.989,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.96,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.993,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.921,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.976,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.961,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.972,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 1.0,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Gaine technique",
+    "type": "storage",
+    "iou": 1.0,
+    "read_type": "shaft",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.66
+ },
+ {
+  "plan": "user_01",
+  "rooms": 13,
+  "found": 10,
+  "mean_iou": 0.784,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.929,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.996,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.994,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.962,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.995,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.886,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.991,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.979,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.477,
+    "read_type": "shaft",
+    "type_ok": false
+   },
+   {
+    "room": "Gaine technique",
+    "type": "storage",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   }
+  ],
+  "score": 8.27,
+  "seconds": 8.88
+ },
+ {
+  "plan": "user_02",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.977,
+  "types_ok": 12,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.994,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.99,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "wc",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.964,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.938,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.949,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.98,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.972,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.978,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Gaine technique",
+    "type": "storage",
+    "iou": 0.968,
+    "read_type": "shaft",
+    "type_ok": true
+   }
+  ],
+  "score": 9.85,
+  "seconds": 7.85
+ },
+ {
+  "plan": "user_03",
+  "rooms": 13,
+  "found": 11,
+  "mean_iou": 0.858,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.994,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.987,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.993,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.994,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.964,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.993,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.89,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.98,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.929,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.981,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.454,
+    "read_type": "shaft",
+    "type_ok": false
+   },
+   {
+    "room": "Gaine technique",
+    "type": "storage",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   }
+  ],
+  "score": 9.02,
+  "seconds": 7.07
+ },
+ {
+  "plan": "user_04",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.973,
+  "types_ok": 13,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.993,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.989,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.962,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.985,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.939,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.933,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.989,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.979,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.957,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Gaine technique",
+    "type": "storage",
+    "iou": 0.941,
+    "read_type": "shaft",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 7.25
+ },
+ {
+  "plan": "rectangle_00",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.982,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.991,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.972,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.984,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Buanderie",
+    "type": "storage",
+    "iou": 0.981,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.986,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.983,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.985,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.969,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.972,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.82,
+  "seconds": 7.39
+ },
+ {
+  "plan": "rectangle_01",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.985,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.997,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.969,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.997,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.997,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.988,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Buanderie",
+    "type": "storage",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.984,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.984,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.969,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.958,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.64,
+  "seconds": 8.24
+ },
+ {
+  "plan": "rectangle_02",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.989,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.998,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.968,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.993,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.997,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Buanderie",
+    "type": "storage",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.985,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.97,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.993,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.979,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.64,
+  "seconds": 6.5
+ },
+ {
+  "plan": "rectangle_03",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.989,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.973,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 1.0,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.986,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.986,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Buanderie",
+    "type": "storage",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.985,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.64,
+  "seconds": 6.49
+ },
+ {
+  "plan": "rectangle_04",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.941,
+  "types_ok": 10,
+  "extra": 1,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.972,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.994,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Buanderie",
+    "type": "storage",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.986,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.985,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.982,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.5,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.972,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.32,
+  "seconds": 6.97
+ },
+ {
+  "plan": "l_shape_00",
+  "rooms": 8,
+  "found": 8,
+  "mean_iou": 0.989,
+  "types_ok": 8,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.998,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.986,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.987,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.979,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.989,
+    "read_type": "entry",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.69
+ },
+ {
+  "plan": "l_shape_01",
+  "rooms": 8,
+  "found": 8,
+  "mean_iou": 0.991,
+  "types_ok": 8,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.991,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.994,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.987,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.987,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.989,
+    "read_type": "entry",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.72
+ },
+ {
+  "plan": "l_shape_02",
+  "rooms": 8,
+  "found": 8,
+  "mean_iou": 0.991,
+  "types_ok": 8,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.997,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.985,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.99,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.983,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.99,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.994,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 1.0,
+    "read_type": "entry",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.28
+ },
+ {
+  "plan": "l_shape_03",
+  "rooms": 8,
+  "found": 8,
+  "mean_iou": 0.994,
+  "types_ok": 7,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.997,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.986,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.99,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.996,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 1.0,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.996,
+    "read_type": "storage",
+    "type_ok": false
+   }
+  ],
+  "score": 9.75,
+  "seconds": 5.56
+ },
+ {
+  "plan": "l_shape_04",
+  "rooms": 8,
+  "found": 8,
+  "mean_iou": 0.993,
+  "types_ok": 8,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.993,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.988,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.995,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.994,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.994,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.989,
+    "read_type": "entry",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.84
+ },
+ {
+  "plan": "suite_00",
+  "rooms": 12,
+  "found": 12,
+  "mean_iou": 0.99,
+  "types_ok": 12,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.994,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.995,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.977,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.987,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.997,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.993,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.983,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 7.48
+ },
+ {
+  "plan": "suite_01",
+  "rooms": 12,
+  "found": 12,
+  "mean_iou": 0.987,
+  "types_ok": 12,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.99,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.99,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.977,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.986,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.982,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.991,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.989,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.989,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.41
+ },
+ {
+  "plan": "suite_02",
+  "rooms": 12,
+  "found": 12,
+  "mean_iou": 0.985,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.995,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.992,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.989,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.98,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.979,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.982,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.976,
+    "read_type": "wc",
+    "type_ok": false
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.967,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.83,
+  "seconds": 6.4
+ },
+ {
+  "plan": "suite_03",
+  "rooms": 12,
+  "found": 12,
+  "mean_iou": 0.988,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.997,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.995,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.974,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.988,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.986,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.986,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.991,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "wc",
+    "type_ok": false
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.986,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.99,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.83,
+  "seconds": 7.38
+ },
+ {
+  "plan": "suite_04",
+  "rooms": 12,
+  "found": 12,
+  "mean_iou": 0.991,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.998,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 1.0,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.977,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.996,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.989,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "wc",
+    "type_ok": false
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.985,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.984,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.83,
+  "seconds": 7.12
+ },
+ {
+  "plan": "small_00",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.98,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.956,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.985,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.996,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.989,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.988,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.9,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.992,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.992,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.23
+ },
+ {
+  "plan": "small_01",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.979,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 1.0,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.956,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.986,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 1.0,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.983,
+    "read_type": "storage",
+    "type_ok": false
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.904,
+    "read_type": "terrace",
+    "type_ok": false
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.982,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.981,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.64,
+  "seconds": 4.36
+ },
+ {
+  "plan": "small_02",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.987,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.998,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.959,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.998,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 1.0,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 1.0,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.936,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.989,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.989,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 5.53
+ },
+ {
+  "plan": "small_03",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.985,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.956,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.996,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.995,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.996,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.914,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 1.0,
+    "read_type": "wc",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 1.0,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 4.76
+ },
+ {
+  "plan": "small_04",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.977,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 1.0,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.955,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.995,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.971,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.988,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.901,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.983,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.972,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 6.85
+ },
+ {
+  "plan": "garage_front_00",
+  "rooms": 11,
+  "found": 10,
+  "mean_iou": 0.89,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.896,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.997,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.983,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.993,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.997,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.966,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.995,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.5,
+  "seconds": 10.57
+ },
+ {
+  "plan": "garage_front_01",
+  "rooms": 11,
+  "found": 10,
+  "mean_iou": 0.887,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.901,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.993,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.981,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.984,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.988,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.974,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.987,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.973,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.48,
+  "seconds": 8.91
+ },
+ {
+  "plan": "garage_front_02",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.986,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.992,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.993,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.983,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.984,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.989,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.984,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.973,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.982,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.982,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.994,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.99,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 10.5
+ },
+ {
+  "plan": "garage_front_03",
+  "rooms": 11,
+  "found": 11,
+  "mean_iou": 0.963,
+  "types_ok": 11,
+  "extra": 1,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.992,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.997,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.981,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.989,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.973,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.991,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.712,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.985,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.5,
+  "seconds": 7.35
+ },
+ {
+  "plan": "garage_front_04",
+  "rooms": 11,
+  "found": 10,
+  "mean_iou": 0.888,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.896,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Garage",
+    "type": "garage",
+    "iou": 0.992,
+    "read_type": "garage",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.984,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.993,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.993,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 3",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.972,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.981,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.986,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.0,
+    "read_type": null,
+    "type_ok": false
+   },
+   {
+    "room": "Cellier",
+    "type": "storage",
+    "iou": 0.983,
+    "read_type": "storage",
+    "type_ok": true
+   }
+  ],
+  "score": 9.49,
+  "seconds": 6.06
+ },
+ {
+  "plan": "office_00",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.981,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.993,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.988,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.999,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Bureau",
+    "type": "office",
+    "iou": 0.985,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.953,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.937,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.983,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.976,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.968,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.69,
+  "seconds": 4.91
+ },
+ {
+  "plan": "office_01",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.982,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.998,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.988,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.992,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Bureau",
+    "type": "office",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.942,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.938,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.987,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.984,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.54,
+  "seconds": 5.0
+ },
+ {
+  "plan": "office_02",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.973,
+  "types_ok": 11,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.992,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.988,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.988,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.984,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.987,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.973,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Bureau",
+    "type": "office",
+    "iou": 0.98,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.944,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.932,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.974,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.974,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.972,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.96,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.69,
+  "seconds": 4.77
+ },
+ {
+  "plan": "office_03",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.984,
+  "types_ok": 10,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.997,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.999,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Bureau",
+    "type": "office",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.95,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.944,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.989,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.982,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.981,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.54,
+  "seconds": 5.0
+ },
+ {
+  "plan": "office_04",
+  "rooms": 13,
+  "found": 13,
+  "mean_iou": 0.963,
+  "types_ok": 11,
+  "extra": 1,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.997,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Suite parentale",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.999,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Bureau",
+    "type": "office",
+    "iou": 0.985,
+    "read_type": "bedroom",
+    "type_ok": false
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.948,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.96,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "SDE",
+    "type": "bathroom",
+    "iou": 0.693,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Dressing",
+    "type": "storage",
+    "iou": 0.988,
+    "read_type": "storage",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.987,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.98,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.19,
+  "seconds": 4.84
+ },
+ {
+  "plan": "compact_00",
+  "rooms": 9,
+  "found": 9,
+  "mean_iou": 0.972,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.996,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.976,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.959,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.985,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.981,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.976,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.914,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.967,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 3.51
+ },
+ {
+  "plan": "compact_01",
+  "rooms": 9,
+  "found": 9,
+  "mean_iou": 0.975,
+  "types_ok": 7,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.993,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.984,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.961,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.996,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.981,
+    "read_type": "storage",
+    "type_ok": false
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.975,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.931,
+    "read_type": "terrace",
+    "type_ok": false
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.967,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.56,
+  "seconds": 3.49
+ },
+ {
+  "plan": "compact_02",
+  "rooms": 9,
+  "found": 9,
+  "mean_iou": 0.973,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.993,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.987,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.943,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.99,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.975,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.985,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.906,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.976,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 3.26
+ },
+ {
+  "plan": "compact_03",
+  "rooms": 9,
+  "found": 9,
+  "mean_iou": 0.983,
+  "types_ok": 9,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.995,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.999,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.957,
+    "read_type": "terrace",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 1.0,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.995,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.993,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.988,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.928,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.993,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 10.0,
+  "seconds": 3.27
+ },
+ {
+  "plan": "compact_04",
+  "rooms": 9,
+  "found": 9,
+  "mean_iou": 0.975,
+  "types_ok": 8,
+  "extra": 0,
+  "valid": true,
+  "scale_err": 0.0,
+  "detail": [
+   {
+    "room": "Cuisine / Salon / S\u00e9jour",
+    "type": "living_kitchen",
+    "iou": 0.994,
+    "read_type": "living_kitchen",
+    "type_ok": true
+   },
+   {
+    "room": "Dgt",
+    "type": "hallway",
+    "iou": 0.977,
+    "read_type": "hallway",
+    "type_ok": true
+   },
+   {
+    "room": "Terrasse couverte",
+    "type": "terrace",
+    "iou": 0.967,
+    "read_type": "porch",
+    "type_ok": false
+   },
+   {
+    "room": "Chambre 2",
+    "type": "bedroom",
+    "iou": 0.991,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Chambre 1",
+    "type": "bedroom",
+    "iou": 0.985,
+    "read_type": "bedroom",
+    "type_ok": true
+   },
+   {
+    "room": "Entr\u00e9e",
+    "type": "hallway",
+    "iou": 0.982,
+    "read_type": "entry",
+    "type_ok": true
+   },
+   {
+    "room": "SDB",
+    "type": "bathroom",
+    "iou": 0.976,
+    "read_type": "bathroom",
+    "type_ok": true
+   },
+   {
+    "room": "Porche",
+    "type": "porch",
+    "iou": 0.925,
+    "read_type": "porch",
+    "type_ok": true
+   },
+   {
+    "room": "WC",
+    "type": "wc",
+    "iou": 0.977,
+    "read_type": "wc",
+    "type_ok": true
+   }
+  ],
+  "score": 9.78,
+  "seconds": 3.25
+ }
+]

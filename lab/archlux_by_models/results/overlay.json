@@ -1,0 +1,1014 @@
+[
+ {
+  "plan": "user_00_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9985,
+  "rooms_left_alone": 11,
+  "iou_left_alone": 0.9885,
+  "worst_left_alone": 0.9717,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9985,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9932,
+  "worst_left_alone": 0.9798,
+  "rooms_changed": 2,
+  "iou_changed": 0.9211,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9963,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.9904,
+  "worst_left_alone": 0.9846,
+  "rooms_changed": 5,
+  "iou_changed": 0.9578,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_00_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.998,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9916,
+  "worst_left_alone": 0.985,
+  "rooms_changed": 5,
+  "iou_changed": 0.9453,
+  "score": 10.0
+ },
+ {
+  "plan": "small_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9968,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9889,
+  "worst_left_alone": 0.9819,
+  "rooms_changed": 4,
+  "iou_changed": 0.9445,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9968,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9891,
+  "worst_left_alone": 0.9795,
+  "rooms_changed": 2,
+  "iou_changed": 0.9378,
+  "score": 10.0
+ },
+ {
+  "plan": "office_00_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9976,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9909,
+  "worst_left_alone": 0.9836,
+  "rooms_changed": 3,
+  "iou_changed": 0.95,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_00_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9986,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9869,
+  "worst_left_alone": 0.9808,
+  "rooms_changed": 2,
+  "iou_changed": 0.9277,
+  "score": 10.0
+ },
+ {
+  "plan": "user_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9976,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9898,
+  "worst_left_alone": 0.9781,
+  "rooms_changed": 2,
+  "iou_changed": 0.9359,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_01_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9995,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9928,
+  "worst_left_alone": 0.9853,
+  "rooms_changed": 2,
+  "iou_changed": 0.9032,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_01_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9986,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.9926,
+  "worst_left_alone": 0.9881,
+  "rooms_changed": 5,
+  "iou_changed": 0.9581,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_01_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sde"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9978,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9932,
+  "worst_left_alone": 0.9844,
+  "rooms_changed": 5,
+  "iou_changed": 0.9439,
+  "score": 10.0
+ },
+ {
+  "plan": "small_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9981,
+  "rooms_left_alone": 3,
+  "iou_left_alone": 0.9852,
+  "worst_left_alone": 0.9779,
+  "rooms_changed": 6,
+  "iou_changed": 0.9312,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_01_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9969,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9917,
+  "worst_left_alone": 0.9842,
+  "rooms_changed": 2,
+  "iou_changed": 0.9499,
+  "score": 10.0
+ },
+ {
+  "plan": "office_01_bathroom+office",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9988,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9892,
+  "worst_left_alone": 0.9803,
+  "rooms_changed": 4,
+  "iou_changed": 0.9166,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_01_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.998,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9876,
+  "worst_left_alone": 0.9781,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "user_02_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9971,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9824,
+  "worst_left_alone": 0.9494,
+  "rooms_changed": 3,
+  "iou_changed": 0.9335,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_02_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9981,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9917,
+  "worst_left_alone": 0.9838,
+  "rooms_changed": 2,
+  "iou_changed": 0.9109,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9958,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.987,
+  "worst_left_alone": 0.9792,
+  "rooms_changed": 5,
+  "iou_changed": 0.9594,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_02_bedroom+bathroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ],
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9978,
+  "rooms_left_alone": 3,
+  "iou_left_alone": 0.9961,
+  "worst_left_alone": 0.9955,
+  "rooms_changed": 8,
+  "iou_changed": 0.9508,
+  "score": 10.0
+ },
+ {
+  "plan": "small_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9988,
+  "rooms_left_alone": 0,
+  "iou_left_alone": 1.0,
+  "worst_left_alone": 1.0,
+  "rooms_changed": 9,
+  "iou_changed": 0.9216,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9978,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.994,
+  "worst_left_alone": 0.9895,
+  "rooms_changed": 2,
+  "iou_changed": 0.9519,
+  "score": 10.0
+ },
+ {
+  "plan": "office_02_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.998,
+  "rooms_left_alone": 11,
+  "iou_left_alone": 0.9906,
+  "worst_left_alone": 0.9813,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_02_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9973,
+  "rooms_left_alone": 4,
+  "iou_left_alone": 0.9882,
+  "worst_left_alone": 0.9808,
+  "rooms_changed": 3,
+  "iou_changed": 0.9304,
+  "score": 10.0
+ },
+ {
+  "plan": "user_03_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9975,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9869,
+  "worst_left_alone": 0.9493,
+  "rooms_changed": 2,
+  "iou_changed": 0.897,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_03_garage",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9981,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9915,
+  "worst_left_alone": 0.9871,
+  "rooms_changed": 3,
+  "iou_changed": 0.9289,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9972,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.9888,
+  "worst_left_alone": 0.9817,
+  "rooms_changed": 5,
+  "iou_changed": 0.9612,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_03_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sde"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9979,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.995,
+  "worst_left_alone": 0.992,
+  "rooms_changed": 3,
+  "iou_changed": 0.927,
+  "score": 10.0
+ },
+ {
+  "plan": "small_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9982,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9834,
+  "worst_left_alone": 0.9652,
+  "rooms_changed": 4,
+  "iou_changed": 0.9504,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_03_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9967,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9905,
+  "worst_left_alone": 0.9839,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "office_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9974,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9926,
+  "worst_left_alone": 0.9882,
+  "rooms_changed": 2,
+  "iou_changed": 0.9352,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_03_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.998,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9944,
+  "worst_left_alone": 0.9929,
+  "rooms_changed": 2,
+  "iou_changed": 0.922,
+  "score": 10.0
+ },
+ {
+  "plan": "user_04_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9972,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9843,
+  "worst_left_alone": 0.9482,
+  "rooms_changed": 2,
+  "iou_changed": 0.8911,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_04_bedroom+garage",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ],
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9985,
+  "rooms_left_alone": 3,
+  "iou_left_alone": 0.9872,
+  "worst_left_alone": 0.9837,
+  "rooms_changed": 7,
+  "iou_changed": 0.9489,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_04_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9961,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.9916,
+  "worst_left_alone": 0.9878,
+  "rooms_changed": 5,
+  "iou_changed": 0.9499,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_04_bathroom+bedroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9983,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9916,
+  "worst_left_alone": 0.9858,
+  "rooms_changed": 4,
+  "iou_changed": 0.9524,
+  "score": 10.0
+ },
+ {
+  "plan": "small_04_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9977,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9899,
+  "worst_left_alone": 0.9814,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_04_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9965,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9913,
+  "worst_left_alone": 0.985,
+  "rooms_changed": 2,
+  "iou_changed": 0.9358,
+  "score": 10.0
+ },
+ {
+  "plan": "office_04_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.999,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9907,
+  "worst_left_alone": 0.9852,
+  "rooms_changed": 2,
+  "iou_changed": 0.9106,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_04_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9987,
+  "rooms_left_alone": 4,
+  "iou_left_alone": 0.9927,
+  "worst_left_alone": 0.9873,
+  "rooms_changed": 3,
+  "iou_changed": 0.91,
+  "score": 10.0
+ },
+ {
+  "plan": "user_05_bedroom+bathroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_3"
+   ],
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9978,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9874,
+  "worst_left_alone": 0.9788,
+  "rooms_changed": 5,
+  "iou_changed": 0.9272,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_05_garage",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9983,
+  "rooms_left_alone": 0,
+  "iou_left_alone": 1.0,
+  "worst_left_alone": 1.0,
+  "rooms_changed": 10,
+  "iou_changed": 0.9065,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_05_bathroom+bedroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9965,
+  "rooms_left_alone": 4,
+  "iou_left_alone": 0.992,
+  "worst_left_alone": 0.9871,
+  "rooms_changed": 3,
+  "iou_changed": 0.9237,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_05_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9979,
+  "rooms_left_alone": 11,
+  "iou_left_alone": 0.9924,
+  "worst_left_alone": 0.9877,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "small_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9972,
+  "rooms_left_alone": 3,
+  "iou_left_alone": 0.9904,
+  "worst_left_alone": 0.9874,
+  "rooms_changed": 6,
+  "iou_changed": 0.9415,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9968,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9892,
+  "worst_left_alone": 0.9828,
+  "rooms_changed": 3,
+  "iou_changed": 0.9499,
+  "score": 10.0
+ },
+ {
+  "plan": "office_05_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9985,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.9937,
+  "worst_left_alone": 0.9871,
+  "rooms_changed": 3,
+  "iou_changed": 0.9541,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_05_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9981,
+  "rooms_left_alone": 4,
+  "iou_left_alone": 0.9887,
+  "worst_left_alone": 0.979,
+  "rooms_changed": 3,
+  "iou_changed": 0.9016,
+  "score": 10.0
+ },
+ {
+  "plan": "user_06_wc",
+  "defects": [
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9981,
+  "rooms_left_alone": 9,
+  "iou_left_alone": 0.9809,
+  "worst_left_alone": 0.933,
+  "rooms_changed": 2,
+  "iou_changed": 0.9052,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_06_garage+wc",
+  "defects": [
+   [
+    "small_garage",
+    "garage"
+   ],
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9977,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9892,
+  "worst_left_alone": 0.9828,
+  "rooms_changed": 5,
+  "iou_changed": 0.9365,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_06_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9977,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.992,
+  "worst_left_alone": 0.9834,
+  "rooms_changed": 0,
+  "iou_changed": null,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9979,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.989,
+  "worst_left_alone": 0.9718,
+  "rooms_changed": 5,
+  "iou_changed": 0.9639,
+  "score": 10.0
+ },
+ {
+  "plan": "small_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9986,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.988,
+  "worst_left_alone": 0.972,
+  "rooms_changed": 4,
+  "iou_changed": 0.9538,
+  "score": 10.0
+ },
+ {
+  "plan": "garage_front_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9967,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.992,
+  "worst_left_alone": 0.987,
+  "rooms_changed": 3,
+  "iou_changed": 0.9543,
+  "score": 10.0
+ },
+ {
+  "plan": "office_06_office",
+  "defects": [
+   [
+    "small_office",
+    "bureau"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9983,
+  "rooms_left_alone": 8,
+  "iou_left_alone": 0.994,
+  "worst_left_alone": 0.9867,
+  "rooms_changed": 3,
+  "iou_changed": 0.9516,
+  "score": 10.0
+ },
+ {
+  "plan": "compact_06_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_1"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9983,
+  "rooms_left_alone": 5,
+  "iou_left_alone": 0.9889,
+  "worst_left_alone": 0.9792,
+  "rooms_changed": 2,
+  "iou_changed": 0.9291,
+  "score": 10.0
+ },
+ {
+  "plan": "user_07_bathroom+wc",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ],
+   [
+    "small_wc",
+    "wc"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9975,
+  "rooms_left_alone": 7,
+  "iou_left_alone": 0.9924,
+  "worst_left_alone": 0.9819,
+  "rooms_changed": 4,
+  "iou_changed": 0.9031,
+  "score": 10.0
+ },
+ {
+  "plan": "rectangle_07_clean",
+  "defects": [],
+  "certified": true,
+  "footprint_iou": 0.9977,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9933,
+  "worst_left_alone": 0.9828,
+  "rooms_changed": 4,
+  "iou_changed": 0.9109,
+  "score": 10.0
+ },
+ {
+  "plan": "l_shape_07_bedroom",
+  "defects": [
+   [
+    "small_bedroom",
+    "chambre_2"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.9978,
+  "rooms_left_alone": 2,
+  "iou_left_alone": 0.9966,
+  "worst_left_alone": 0.9944,
+  "rooms_changed": 5,
+  "iou_changed": 0.9583,
+  "score": 10.0
+ },
+ {
+  "plan": "suite_07_bathroom",
+  "defects": [
+   [
+    "small_bathroom",
+    "sdb"
+   ]
+  ],
+  "certified": true,
+  "footprint_iou": 0.998,
+  "rooms_left_alone": 6,
+  "iou_left_alone": 0.9922,
+  "worst_left_alone": 0.9881,
+  "rooms_changed": 5,
+  "iou_changed": 0.947,
+  "score": 10.0
+ }
+]
