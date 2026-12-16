@@ -1,0 +1,761 @@
+% references.bib -- bibliography of the archlux paper (OUTLINE item 8).
+%
+% Every entry was checked on 2026-12-16 against the arXiv API (export.arxiv.org) or a
+% web search of publisher, proceedings or library records; see
+% paper/related_work/PROTOCOL.md. A field that could not be checked is omitted and the
+% entry carries `note = {unverified field: ...}`. No DOI, page range or author list was
+% filled in from memory.
+
+% ---------------------------------------------------------------------------------
+% 1. Legalization, placement and compaction in circuit CAD
+% ---------------------------------------------------------------------------------
+
+@inproceedings{spindler2008abacus,
+  author    = {Spindler, Peter and Schlichtmann, Ulf and Johannes, Frank M.},
+  title     = {Abacus: Fast Legalization of Standard Cell Circuits with Minimal Movement},
+  booktitle = {Proceedings of the 2008 International Symposium on Physical Design (ISPD)},
+  pages     = {47--53},
+  year      = {2008},
+  doi       = {10.1145/1353629.1353640}
+}
+
+@misc{hill2002tetris,
+  author       = {Hill, Dwight},
+  title        = {Method and System for High Speed Detailed Placement of Cells within an Integrated Circuit Design},
+  howpublished = {US Patent 6,370,673 B1},
+  year         = {2002},
+  note         = {The ``Tetris'' legalizer. Checked through citing papers only; the patent text itself was not read. unverified field: issue date}
+}
+
+@inproceedings{hougardy2021doublerow,
+  author        = {Hougardy, Stefan and Neuwohner, Meike and Schorr, Ulrike},
+  title         = {A Fast Optimal Double Row Legalization Algorithm},
+  booktitle     = {Proceedings of the 2021 International Symposium on Physical Design (ISPD)},
+  year          = {2021},
+  eprint        = {2101.08561},
+  archivePrefix = {arXiv},
+  note          = {Venue from the arXiv comment. unverified field: pages, doi}
+}
+
+@article{murata1996sequencepair,
+  author  = {Murata, Hiroshi and Fujiyoshi, Kunihiro and Nakatake, Shigetoshi and Kajitani, Yoji},
+  title   = {{VLSI} Module Placement Based on Rectangle-Packing by the Sequence-Pair},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume  = {15},
+  number  = {12},
+  pages   = {1518--1524},
+  year    = {1996},
+  doi     = {10.1109/43.552084}
+}
+
+@article{liao1983compaction,
+  author  = {Liao, Yuh-Zen and Wong, C. K.},
+  title   = {An Algorithm to Compact a {VLSI} Symbolic Layout with Mixed Constraints},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume  = {2},
+  number  = {2},
+  pages   = {62--69},
+  year    = {1983},
+  doi     = {10.1109/TCAD.1983.1270022}
+}
+
+@book{kahng2011vlsi,
+  author    = {Kahng, Andrew B. and Lienig, Jens and Markov, Igor L. and Hu, Jin},
+  title     = {{VLSI} Physical Design: From Graph Partitioning to Timing Closure},
+  publisher = {Springer},
+  address   = {Dordrecht},
+  year      = {2011},
+  doi       = {10.1007/978-90-481-9591-6}
+}
+
+% ---------------------------------------------------------------------------------
+% 2. Floor-plan generation
+% ---------------------------------------------------------------------------------
+
+@inproceedings{nauata2020housegan,
+  author        = {Nauata, Nelson and Chang, Kai-Hung and Cheng, Chin-Yi and Mori, Greg and Furukawa, Yasutaka},
+  title         = {House-{GAN}: Relational Generative Adversarial Networks for Graph-Constrained House Layout Generation},
+  booktitle     = {European Conference on Computer Vision (ECCV)},
+  year          = {2020},
+  eprint        = {2003.06988},
+  archivePrefix = {arXiv},
+  note          = {unverified field: pages, doi}
+}
+
+@inproceedings{nauata2021housegan,
+  author        = {Nauata, Nelson and Hosseini, Sepidehsadat and Chang, Kai-Hung and Chu, Hang and Cheng, Chin-Yi and Furukawa, Yasutaka},
+  title         = {House-{GAN}++: Generative Adversarial Layout Refinement Network towards Intelligent Computational Agent for Professional Architects},
+  booktitle     = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages         = {13632--13641},
+  year          = {2021},
+  eprint        = {2103.02574},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{shabani2023housediffusion,
+  author        = {Shabani, Mohammad Amin and Hosseini, Sepidehsadat and Furukawa, Yasutaka},
+  title         = {{HouseDiffusion}: Vector Floorplan Generation via a Diffusion Model with Discrete and Continuous Denoising},
+  booktitle     = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages         = {5466--5475},
+  year          = {2023},
+  eprint        = {2211.13287},
+  archivePrefix = {arXiv}
+}
+
+@article{hu2020graph2plan,
+  author        = {Hu, Ruizhen and Huang, Zeyu and Tang, Yuhan and van Kaick, Oliver and Zhang, Hao and Huang, Hui},
+  title         = {{Graph2Plan}: Learning Floorplan Generation from Layout Graphs},
+  journal       = {ACM Transactions on Graphics},
+  year          = {2020},
+  doi           = {10.1145/3386569.3392391},
+  eprint        = {2004.13204},
+  archivePrefix = {arXiv},
+  note          = {unverified field: volume, number, pages}
+}
+
+@article{wu2019rplan,
+  author  = {Wu, Wenming and Fu, Xiao-Ming and Tang, Rui and Wang, Yuhan and Qi, Yu-Hao and Liu, Ligang},
+  title   = {Data-driven Interior Plan Generation for Residential Buildings},
+  journal = {ACM Transactions on Graphics},
+  volume  = {38},
+  number  = {6},
+  year    = {2019},
+  doi     = {10.1145/3355089.3356556},
+  note    = {Introduces the RPLAN dataset. unverified field: article number}
+}
+
+@article{wang2025diffplanner,
+  author        = {Wang, Shidong and Pajarola, Renato},
+  title         = {Eliminating Rasterization: Direct Vector Floor Plan Generation with {DiffPlanner}},
+  journal       = {IEEE Transactions on Visualization and Computer Graphics},
+  year          = {2025},
+  doi           = {10.1109/TVCG.2025.3559682},
+  eprint        = {2508.13738},
+  archivePrefix = {arXiv},
+  note          = {DOI as recorded on arXiv. unverified field: volume, pages}
+}
+
+@inproceedings{hu2025gsdiff,
+  author        = {Hu, Sizhe and Wu, Wenming and Wang, Yuntao and Xu, Benzhu and Zheng, Liping},
+  title         = {{GSDiff}: Synthesizing Vector Floorplans via Geometry-Enhanced Structural Graph Generation},
+  booktitle     = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume        = {39},
+  pages         = {17323--17332},
+  year          = {2025},
+  doi           = {10.1609/aaai.v39i16.33904},
+  eprint        = {2408.16258},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{para2021constraint,
+  author        = {Para, Wamiq and Guerrero, Paul and Kelly, Tom and Guibas, Leonidas J. and Wonka, Peter},
+  title         = {Generative Layout Modeling Using Constraint Graphs},
+  booktitle     = {IEEE/CVF International Conference on Computer Vision (ICCV)},
+  pages         = {6690--6700},
+  year          = {2021},
+  doi           = {10.1109/ICCV48922.2021.00662},
+  eprint        = {2011.13417},
+  archivePrefix = {arXiv}
+}
+
+@misc{shekhawat2020gplan,
+  author        = {Shekhawat, Krishnendra and Upasani, Nitant and Bisht, Sumit and Jain, Rahil},
+  title         = {{GPLAN}: Computer-Generated Dimensioned Floorplans for given Adjacencies},
+  year          = {2020},
+  eprint        = {2008.01803},
+  archivePrefix = {arXiv},
+  note          = {unverified field: venue}
+}
+
+@inproceedings{leng2023tell2design,
+  author        = {Leng, Sicong and Zhou, Yang and Dupty, Mohammed Haroon and Lee, Wee Sun and Joyce, Sam Conrad and Lu, Wei},
+  title         = {{Tell2Design}: A Dataset for Language-Guided Floor Plan Generation},
+  booktitle     = {Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages         = {14680--14697},
+  year          = {2023},
+  doi           = {10.18653/v1/2023.acl-long.820},
+  eprint        = {2311.15941},
+  archivePrefix = {arXiv}
+}
+
+@misc{qin2024chathousediffusion,
+  author        = {Qin, Sizhong and He, Chengyu and Chen, Qiaoyun and Yang, Sen and Liao, Wenjie and Gu, Yi and Lu, Xinzheng},
+  title         = {{ChatHouseDiffusion}: Prompt-Guided Generation and Editing of Floor Plans},
+  year          = {2024},
+  eprint        = {2410.11908},
+  archivePrefix = {arXiv}
+}
+
+@misc{zong2024housetune,
+  author        = {Zong, Ziyang and Chen, Guanying and Zhan, Zhaohuan and Yu, Fengcheng and Tan, Guang},
+  title         = {{HouseTune}: Two-Stage Floorplan Generation with {LLM} Assistance},
+  year          = {2024},
+  eprint        = {2411.12279},
+  archivePrefix = {arXiv},
+  note          = {Earlier arXiv versions are titled ``HouseLLM: LLM-Assisted Two-Phase Text-to-Floorplan Generation''.}
+}
+
+@misc{luo2024dstruct2design,
+  author        = {Luo, Zhi Hao and Lara, Luis and Luo, Ge Ya and Golemo, Florian and Beckham, Christopher and Pal, Christopher},
+  title         = {{DStruct2Design}: Data and Benchmarks for Data Structure Driven Generative Floor Plan Design},
+  year          = {2024},
+  eprint        = {2407.15723},
+  archivePrefix = {arXiv}
+}
+
+@misc{lara2026rlvr,
+  author        = {Lara, Luis and Milios, Aristides and Luo, Zhi Hao and Sharma, Aditya and Luo, Ge Ya and Beckham, Christopher and Golemo, Florian and Pal, Christopher},
+  title         = {Generative Floor Plan Design with {LLMs} via Reinforcement Learning with Verifiable Rewards},
+  year          = {2026},
+  eprint        = {2605.14117},
+  archivePrefix = {arXiv},
+  note          = {Accepted to Findings of ACL 2026 (arXiv comment). unverified field: pages}
+}
+
+@misc{yang2026housebench,
+  author        = {Yang, Yuxin and Qin, Sizhong and Zhuang, Wenjun and Cai, Qing and Liao, Wenjie and Lu, Xinzheng},
+  title         = {{HouseBench}: Would You Live in a Generated Floor Plan?},
+  year          = {2026},
+  eprint        = {2612.01873},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------------------------
+% 3. Floor-plan optimization, refinement and reviews
+% ---------------------------------------------------------------------------------
+
+@article{merrell2010layouts,
+  author  = {Merrell, Paul and Schkufza, Eric and Koltun, Vladlen},
+  title   = {Computer-Generated Residential Building Layouts},
+  journal = {ACM Transactions on Graphics},
+  volume  = {29},
+  number  = {6},
+  pages   = {181},
+  year    = {2010},
+  doi     = {10.1145/1866158.1866203}
+}
+
+@article{wu2018miqp,
+  author  = {Wu, Wenming and Fan, Lubin and Liu, Ligang and Wonka, Peter},
+  title   = {{MIQP}-based Layout Design for Building Interiors},
+  journal = {Computer Graphics Forum},
+  volume  = {37},
+  number  = {2},
+  pages   = {511--521},
+  year    = {2018},
+  doi     = {10.1111/cgf.13380}
+}
+
+@article{michalek2002layout,
+  author  = {Michalek, Jeremy J. and Choudhary, Ruchi and Papalambros, Panos Y.},
+  title   = {Architectural Layout Design Optimization},
+  journal = {Engineering Optimization},
+  volume  = {34},
+  number  = {5},
+  pages   = {461--484},
+  year    = {2002},
+  note    = {unverified field: doi (two different DOIs are given by the authors' pages)}
+}
+
+@misc{rodrigues2013orientation,
+  author        = {Rodrigues, Eug{\'e}nio and Gaspar, Ad{\'e}lio Rodrigues and Gomes, {\'A}lvaro},
+  title         = {A Gradient Descent Technique Coupled with a Dynamic Simulation to Determine the Near Optimum Orientation of Floor Plan Designs},
+  year          = {2013},
+  eprint        = {1307.6883},
+  archivePrefix = {arXiv},
+  note          = {unverified field: venue}
+}
+
+@article{weber2022review,
+  author  = {Weber, Ramon Elias and Mueller, Caitlin and Reinhart, Christoph},
+  title   = {Automated Floorplan Generation in Architectural Design: A Review of Methods and Applications},
+  journal = {Automation in Construction},
+  volume  = {140},
+  pages   = {104385},
+  year    = {2022},
+  doi     = {10.1016/j.autcon.2022.104385}
+}
+
+@misc{liu2025layoutreview,
+  author        = {Liu, Jiachen and Xue, Yuan and Ni, Haomiao and Yu, Rui and Zhou, Zihan and Huang, Sharon X.},
+  title         = {Computer-Aided Layout Generation for Building Design: A Review},
+  year          = {2025},
+  eprint        = {2504.09694},
+  archivePrefix = {arXiv},
+  note          = {Computational Visual Media 2025 according to the arXiv comment. unverified field: volume, pages, doi}
+}
+
+% ---------------------------------------------------------------------------------
+% 4. Datasets
+% ---------------------------------------------------------------------------------
+
+@inproceedings{vanengelenburg2024msd,
+  author        = {van Engelenburg, Casper and Mostafavi, Fatemeh and Kuhn, Emanuel and Jeon, Yuntae and Franzen, Michael and Standfest, Matthias and van Gemert, Jan and Khademi, Seyran},
+  title         = {{MSD}: A Benchmark Dataset for Floor Plan Generation of Building Complexes},
+  booktitle     = {European Conference on Computer Vision (ECCV)},
+  series        = {Lecture Notes in Computer Science},
+  volume        = {15116},
+  pages         = {60--75},
+  year          = {2024},
+  doi           = {10.1007/978-3-031-73636-0_4},
+  eprint        = {2407.10121},
+  archivePrefix = {arXiv}
+}
+
+@misc{swissdwellings2022,
+  title        = {Swiss Dwellings: A Large Dataset of Apartment Models Including Aggregated Geolocation-Based Simulation Results Covering Viewshed, Natural Light, Traffic Noise, Centrality and Geometric Analysis},
+  howpublished = {Zenodo dataset, data from Archilyse AG},
+  year         = {2022},
+  doi          = {10.5281/zenodo.7070952},
+  note         = {Several versions exist (record 7788422 is a later one). unverified field: author, version date}
+}
+
+@inproceedings{kalervo2019cubicasa5k,
+  author        = {Kalervo, Ahti and Ylioinas, Juha and H{\"a}iki{\"o}, Markus and Karhu, Antti and Kannala, Juho},
+  title         = {{CubiCasa5K}: A Dataset and an Improved Multi-Task Model for Floorplan Image Analysis},
+  booktitle     = {Scandinavian Conference on Image Analysis (SCIA)},
+  year          = {2019},
+  doi           = {10.1007/978-3-030-20205-7_3},
+  eprint        = {1904.01920},
+  archivePrefix = {arXiv},
+  note          = {unverified field: pages}
+}
+
+% ---------------------------------------------------------------------------------
+% 5. Daylight metrics, simulation and surrogates
+% ---------------------------------------------------------------------------------
+
+@article{reinhart2006metrics,
+  author  = {Reinhart, Christoph F. and Mardaljevic, John and Rogers, Zack},
+  title   = {Dynamic Daylight Performance Metrics for Sustainable Building Design},
+  journal = {LEUKOS},
+  volume  = {3},
+  number  = {1},
+  year    = {2006},
+  doi     = {10.1582/LEUKOS.2006.03.01.001},
+  note    = {unverified field: pages}
+}
+
+@techreport{ies2012lm83,
+  author      = {{Illuminating Engineering Society}},
+  title       = {Approved Method: {IES} Spatial Daylight Autonomy ({sDA}) and Annual Sunlight Exposure ({ASE})},
+  institution = {Illuminating Engineering Society},
+  number      = {IES LM-83-12},
+  year        = {2012}
+}
+
+@standard{cen2018en17037,
+  author       = {{European Committee for Standardization}},
+  title        = {{EN} 17037:2018 Daylight in Buildings},
+  organization = {CEN},
+  year         = {2018},
+  note         = {Amended as EN 17037:2018+A1:2021.}
+}
+
+@inproceedings{ward1994radiance,
+  author    = {Ward, Gregory J.},
+  title     = {The {RADIANCE} Lighting Simulation and Rendering System},
+  booktitle = {Proceedings of SIGGRAPH '94 (Computer Graphics)},
+  pages     = {459--472},
+  year      = {1994},
+  note      = {unverified field: doi}
+}
+
+@inproceedings{roudsari2013ladybug,
+  author    = {Sadeghipour Roudsari, Mostapha and Pak, Michelle},
+  title     = {Ladybug: A Parametric Environmental Plugin for {Grasshopper} to Help Designers Create an Environmentally-Conscious Design},
+  booktitle = {Proceedings of the 13th International Conference of the International Building Performance Simulation Association (Building Simulation 2013)},
+  year      = {2013},
+  url       = {http://www.ibpsa.org/proceedings/BS2013/p_2499.pdf},
+  note      = {The citation recommended by the Ladybug Tools project for Ladybug and Honeybee. unverified field: pages}
+}
+
+@article{hopkinson1954splitflux,
+  author  = {Hopkinson, R. G. and Longmore, J. and Petherbridge, P.},
+  title   = {An Empirical Formula for the Computation of the Indirect Component of Daylight Factor},
+  journal = {Transactions of the Illuminating Engineering Society},
+  volume  = {19},
+  number  = {7},
+  pages   = {201--219},
+  year    = {1954},
+  doi     = {10.1177/147715355401900701},
+  note    = {The split-flux method.}
+}
+
+@book{littlefair2022br209,
+  author    = {Littlefair, Paul and King, Stephanie and Howlett, Gareth and Ticleanu, Cosmin and Longfield, Adam},
+  title     = {Site Layout Planning for Daylight and Sunlight: A Guide to Good Practice},
+  publisher = {BRE},
+  series    = {BR 209},
+  edition   = {Third},
+  year      = {2022},
+  isbn      = {978-1-84806-483-6}
+}
+
+@book{cibse2014lg10,
+  author    = {{Society of Light and Lighting}},
+  title     = {{LG10}: Daylighting -- A Guide for Designers},
+  publisher = {Chartered Institution of Building Services Engineers (CIBSE)},
+  series    = {SLL Lighting Guide 10},
+  year      = {2014},
+  isbn      = {978-1-906846-48-0}
+}
+
+@article{ayoub2020review,
+  author  = {Ayoub, Mohammed},
+  title   = {A Review on Machine Learning Algorithms to Predict Daylighting inside Buildings},
+  journal = {Solar Energy},
+  volume  = {202},
+  pages   = {249--275},
+  year    = {2020},
+  doi     = {10.1016/j.solener.2020.03.104}
+}
+
+@article{he2021daylight,
+  author  = {He, Qiushi and Li, Ziwei and Gao, Wen and Chen, Hongzhong and Wu, Xiaoying and Cheng, Xiaoxi and Lin, Borong},
+  title   = {Predictive Models for Daylight Performance of General Floorplans Based on {CNN} and {GAN}: A Proof-of-Concept Study},
+  journal = {Building and Environment},
+  volume  = {206},
+  pages   = {108346},
+  year    = {2021},
+  doi     = {10.1016/j.buildenv.2021.108346}
+}
+
+@article{liu2020luminance,
+  author        = {Liu, Yue and Colburn, Alex and Inanici, Mehlika},
+  title         = {Deep Neural Network Approach for Annual Luminance Simulations},
+  journal       = {Journal of Building Performance Simulation},
+  year          = {2020},
+  doi           = {10.1080/19401493.2020.1803404},
+  eprint        = {2009.09928},
+  archivePrefix = {arXiv},
+  note          = {Journal inferred from the DOI prefix recorded on arXiv. unverified field: journal, volume, pages}
+}
+
+@article{hu2025daylightgen,
+  author  = {Hu, Xiao and Zheng, Hao and Lai, Dayi},
+  title   = {Prediction and Optimization of Daylight Performance of {AI}-Generated Residential Floor Plans},
+  journal = {Building and Environment},
+  volume  = {279},
+  year    = {2025},
+  note    = {unverified field: doi, article number}
+}
+
+% ---------------------------------------------------------------------------------
+% 6. Frank-Wolfe and linear minimization oracles
+% ---------------------------------------------------------------------------------
+
+@article{frank1956algorithm,
+  author  = {Frank, Marguerite and Wolfe, Philip},
+  title   = {An Algorithm for Quadratic Programming},
+  journal = {Naval Research Logistics Quarterly},
+  volume  = {3},
+  number  = {1--2},
+  pages   = {95--110},
+  year    = {1956},
+  doi     = {10.1002/nav.3800030109}
+}
+
+@inproceedings{jaggi2013revisiting,
+  author    = {Jaggi, Martin},
+  title     = {Revisiting {Frank-Wolfe}: Projection-Free Sparse Convex Optimization},
+  booktitle = {Proceedings of the 30th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {28},
+  number    = {1},
+  pages     = {427--435},
+  year      = {2013}
+}
+
+@inproceedings{lacostejulien2015linear,
+  author        = {Lacoste-Julien, Simon and Jaggi, Martin},
+  title         = {On the Global Linear Convergence of {Frank-Wolfe} Optimization Variants},
+  booktitle     = {Advances in Neural Information Processing Systems 28 (NIPS)},
+  pages         = {496--504},
+  year          = {2015},
+  eprint        = {1511.05932},
+  archivePrefix = {arXiv}
+}
+
+@misc{lacostejulien2016nonconvex,
+  author        = {Lacoste-Julien, Simon},
+  title         = {Convergence Rate of {Frank-Wolfe} for Non-Convex Objectives},
+  year          = {2016},
+  eprint        = {1607.00345},
+  archivePrefix = {arXiv}
+}
+
+@misc{braun2022conditional,
+  author        = {Braun, G{\'a}bor and Carderera, Alejandro and Combettes, Cyrille W. and Hassani, Hamed and Karbasi, Amin and Mokhtari, Aryan and Pokutta, Sebastian},
+  title         = {Conditional Gradient Methods},
+  year          = {2022},
+  eprint        = {2211.14103},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------------------------
+% 7. Farkas certificates and exact verification of linear programs
+% ---------------------------------------------------------------------------------
+
+@article{farkas1902theorie,
+  author  = {Farkas, Julius},
+  title   = {Theorie der einfachen {Ungleichungen}},
+  journal = {Journal f{\"u}r die reine und angewandte Mathematik},
+  volume  = {124},
+  pages   = {1--27},
+  year    = {1902},
+  doi     = {10.1515/crll.1902.124.1}
+}
+
+@book{schrijver1986theory,
+  author    = {Schrijver, Alexander},
+  title     = {Theory of Linear and Integer Programming},
+  publisher = {Wiley},
+  address   = {Chichester},
+  year      = {1986},
+  isbn      = {0-471-90854-1}
+}
+
+@article{applegate2007exact,
+  author  = {Applegate, David L. and Cook, William J. and Dash, Sanjeeb and Espinoza, Daniel G.},
+  title   = {Exact Solutions to Linear Programming Problems},
+  journal = {Operations Research Letters},
+  volume  = {35},
+  number  = {6},
+  pages   = {693--699},
+  year    = {2007},
+  doi     = {10.1016/j.orl.2006.12.010}
+}
+
+@article{neumaier2004safe,
+  author  = {Neumaier, Arnold and Shcherbina, Oleg},
+  title   = {Safe Bounds in Linear and Mixed-Integer Linear Programming},
+  journal = {Mathematical Programming},
+  volume  = {99},
+  number  = {2},
+  pages   = {283--296},
+  year    = {2004},
+  doi     = {10.1007/s10107-003-0433-3}
+}
+
+@inproceedings{cheung2017verifying,
+  author        = {Cheung, Kevin K. H. and Gleixner, Ambros and Steffy, Daniel E.},
+  title         = {Verifying Integer Programming Results},
+  booktitle     = {Integer Programming and Combinatorial Optimization (IPCO 2017)},
+  pages         = {148--160},
+  year          = {2017},
+  doi           = {10.1007/978-3-319-59250-3_13},
+  eprint        = {1611.08832},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------------------------
+% 8. Conformal prediction, and inference after selection
+% ---------------------------------------------------------------------------------
+
+@book{vovk2005algorithmic,
+  author    = {Vovk, Vladimir and Gammerman, Alex and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  publisher = {Springer},
+  year      = {2005},
+  doi       = {10.1007/b106715},
+  note      = {Second edition 2022, doi 10.1007/978-3-031-06649-8.}
+}
+
+@inproceedings{papadopoulos2002inductive,
+  author    = {Papadopoulos, Harris and Proedrou, Kostas and Vovk, Volodya and Gammerman, Alex},
+  title     = {Inductive Confidence Machines for Regression},
+  booktitle = {Machine Learning: ECML 2002},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2430},
+  pages     = {345--356},
+  year      = {2002},
+  doi       = {10.1007/3-540-36755-1_29}
+}
+
+@article{lei2018distribution,
+  author        = {Lei, Jing and G'Sell, Max and Rinaldo, Alessandro and Tibshirani, Ryan J. and Wasserman, Larry},
+  title         = {Distribution-Free Predictive Inference for Regression},
+  journal       = {Journal of the American Statistical Association},
+  volume        = {113},
+  number        = {523},
+  pages         = {1094--1111},
+  year          = {2018},
+  doi           = {10.1080/01621459.2017.1307116},
+  eprint        = {1604.04173},
+  archivePrefix = {arXiv}
+}
+
+@article{angelopoulos2023gentle,
+  author        = {Angelopoulos, Anastasios N. and Bates, Stephen},
+  title         = {Conformal Prediction: A Gentle Introduction},
+  journal       = {Foundations and Trends in Machine Learning},
+  volume        = {16},
+  number        = {4},
+  pages         = {494--591},
+  year          = {2023},
+  doi           = {10.1561/2200000101},
+  eprint        = {2107.07511},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{romano2019cqr,
+  author        = {Romano, Yaniv and Patterson, Evan and Cand{\`e}s, Emmanuel J.},
+  title         = {Conformalized Quantile Regression},
+  booktitle     = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  pages         = {3543--3553},
+  year          = {2019},
+  eprint        = {1905.03222},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{tibshirani2019covariate,
+  author        = {Tibshirani, Ryan J. and Foygel Barber, Rina and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya},
+  title         = {Conformal Prediction Under Covariate Shift},
+  booktitle     = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  pages         = {2530--2540},
+  year          = {2019},
+  eprint        = {1904.06019},
+  archivePrefix = {arXiv}
+}
+
+@article{barber2023beyond,
+  author        = {Foygel Barber, Rina and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya and Tibshirani, Ryan J.},
+  title         = {Conformal Prediction beyond Exchangeability},
+  journal       = {The Annals of Statistics},
+  volume        = {51},
+  number        = {2},
+  pages         = {816--845},
+  year          = {2023},
+  doi           = {10.1214/23-AOS2276},
+  eprint        = {2202.13415},
+  archivePrefix = {arXiv}
+}
+
+@article{fannjiang2022feedback,
+  author        = {Fannjiang, Clara and Bates, Stephen and Angelopoulos, Anastasios N. and Listgarten, Jennifer and Jordan, Michael I.},
+  title         = {Conformal Prediction under Feedback Covariate Shift for Biomolecular Design},
+  journal       = {Proceedings of the National Academy of Sciences},
+  volume        = {119},
+  number        = {43},
+  pages         = {e2204569119},
+  year          = {2022},
+  doi           = {10.1073/pnas.2204569119},
+  eprint        = {2202.03613},
+  archivePrefix = {arXiv}
+}
+
+@article{jin2023selection,
+  author        = {Jin, Ying and Cand{\`e}s, Emmanuel J.},
+  title         = {Selection by Prediction with Conformal p-values},
+  journal       = {Journal of Machine Learning Research},
+  volume        = {24},
+  number        = {244},
+  pages         = {1--41},
+  year          = {2023},
+  eprint        = {2210.01408},
+  archivePrefix = {arXiv}
+}
+
+@misc{jin2024focal,
+  author        = {Jin, Ying and Ren, Zhimei},
+  title         = {Confidence on the Focal: Conformal Prediction with Selection-Conditional Coverage},
+  year          = {2024},
+  eprint        = {2403.03868},
+  archivePrefix = {arXiv},
+  note          = {unverified field: journal}
+}
+
+@article{bao2024selective,
+  author        = {Bao, Yajie and Huo, Yuyang and Ren, Haojie and Zou, Changliang},
+  title         = {Selective Conformal Inference with False Coverage-Statement Rate Control},
+  journal       = {Biometrika},
+  year          = {2024},
+  doi           = {10.1093/biomet/asae010},
+  eprint        = {2301.00584},
+  archivePrefix = {arXiv},
+  note          = {DOI as recorded on arXiv. unverified field: year, volume, pages}
+}
+
+@article{benjamini2005fcr,
+  author  = {Benjamini, Yoav and Yekutieli, Daniel},
+  title   = {False Discovery Rate-Adjusted Multiple Confidence Intervals for Selected Parameters},
+  journal = {Journal of the American Statistical Association},
+  volume  = {100},
+  number  = {469},
+  pages   = {71--81},
+  year    = {2005},
+  doi     = {10.1198/016214504000001907}
+}
+
+% ---------------------------------------------------------------------------------
+% 9. Intervals and tests used in the experiments
+% ---------------------------------------------------------------------------------
+
+@article{wilson1927probable,
+  author  = {Wilson, Edwin B.},
+  title   = {Probable Inference, the Law of Succession, and Statistical Inference},
+  journal = {Journal of the American Statistical Association},
+  volume  = {22},
+  number  = {158},
+  pages   = {209--212},
+  year    = {1927},
+  doi     = {10.1080/01621459.1927.10502953},
+  note    = {JSTOR also registers doi 10.2307/2276774.}
+}
+
+@article{clopper1934binomial,
+  author  = {Clopper, C. J. and Pearson, E. S.},
+  title   = {The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial},
+  journal = {Biometrika},
+  volume  = {26},
+  number  = {4},
+  pages   = {404--413},
+  year    = {1934},
+  doi     = {10.1093/biomet/26.4.404}
+}
+
+@article{brown2001binomial,
+  author  = {Brown, Lawrence D. and Cai, T. Tony and DasGupta, Anirban},
+  title   = {Interval Estimation for a Binomial Proportion},
+  journal = {Statistical Science},
+  volume  = {16},
+  number  = {2},
+  pages   = {101--133},
+  year    = {2001},
+  doi     = {10.1214/ss/1009213286}
+}
+
+@article{nadeau2003inference,
+  author  = {Nadeau, Claude and Bengio, Yoshua},
+  title   = {Inference for the Generalization Error},
+  journal = {Machine Learning},
+  volume  = {52},
+  number  = {3},
+  pages   = {239--281},
+  year    = {2003},
+  doi     = {10.1023/A:1024068626366}
+}
+
+@article{mcnemar1947note,
+  author  = {McNemar, Quinn},
+  title   = {Note on the Sampling Error of the Difference between Correlated Proportions or Percentages},
+  journal = {Psychometrika},
+  volume  = {12},
+  number  = {2},
+  pages   = {153--157},
+  year    = {1947},
+  doi     = {10.1007/BF02295996}
+}
+
+@article{schuirmann1987tost,
+  author  = {Schuirmann, Donald J.},
+  title   = {A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  year    = {1987},
+  doi     = {10.1007/BF01068419}
+}
+

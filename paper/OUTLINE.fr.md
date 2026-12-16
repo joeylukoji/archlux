@@ -45,8 +45,8 @@ comme une limite mesurée (résultat négatif) et non comme un résultat (`PLAN.
    probabiliste qui dit son régime.
 2. **Travaux liés.** Légalisation en CAO de circuits ; HouseDiffusion, House-GAN++,
    DiffPlanner, GSDiff ; MSD et Swiss Dwellings ; substituts d'éclairement ; Frank-Wolfe et
-   oracles linéaires ; prédiction conforme sous sélection. Recherche bibliographique
-   systématique à faire.
+   oracles linéaires ; prédiction conforme sous sélection. Brouillon :
+   [`related_work/RELATED_WORK.md`](related_work/RELATED_WORK.md).
 3. **Légalisation géométrique.** Ordre relatif → graphe de contraintes → polytope ;
    pièces rectilignes fusionnées (découpage le plus large, largeur portée par les
    coutures) ; pavage ; certificat exact en rationnels ; Farkas.
@@ -77,7 +77,7 @@ comme une limite mesurée (résultat négatif) et non comme un résultat (`PLAN.
 | 5 | Procédure conforme valide sous sélection | Borne conforme | PLAN 6.4 |
 | 6 | Baselines de réparation (grille, MILP) et 3ᵉ générateur | Légalisation ; coût de l'ordre fixé | PLAN 6.5 |
 | 7 | Brancher le lab `archlux_by_models` sur `make paper` | Chiffres reproductibles | PLAN 9.2 |
-| 8 | Bibliographie systématique | Travaux liés | PLAN 9.2 |
+| 8 | Bibliographie systématique | Travaux liés | PLAN 9.2. **État (2026-12-16) : fait.** 70 références vérifiées dans [`references.bib`](references.bib), brouillon de la section 2 en anglais dans [`related_work/RELATED_WORK.md`](related_work/RELATED_WORK.md), protocole de recherche dans [`related_work/PROTOCOL.md`](related_work/PROTOCOL.md) ; 20 entrées gardent un champ non vérifié, signalé dans le fichier. Reste : relancer la recherche sur Scopus et Crossref (inaccessibles ici). |
 | 9 | DOI Zenodo, auteurs avec ORCID, documentation publiée | Artefact | PLAN 8 |
 | 10 | Relecture avec la grille d'un relecteur, plus une personne extérieure | Soumission | PLAN 9.2 |
 
