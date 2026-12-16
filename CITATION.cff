@@ -22,7 +22,7 @@ authors:
   - alias: "BlissFundi"
 preferred-citation:
   type: software
-  title: "archlux: geometric legalization of generated floor plans with conformally bounded daylight surrogates"
+  title: "archlux: geometric legalization of generated floor plans: differentiable daylight surrogate, projection-free optimization, conformal bound"
   version: "0.10.0.dev0"
   year: 2026
   url: "https://github.com/joeylukoji/archlux"

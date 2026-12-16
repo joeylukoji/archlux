@@ -719,11 +719,21 @@ Chaque constat de 7.1 à 7.8 suit la séquence habituelle : `tdd` → `python-ex
 
 ## Phase 9 : rédaction de l'article
 
+### 9.0 Titre retenu (2026-12-16)
+
+> **Légalisation géométrique des plans générés : substitut d'éclairement différentiable,
+> optimisation sans projection, borne conforme**
+
+C'est le titre de l'article complet. Le plan, les affirmations, leur domaine de validité
+et les preuves qui manquent sont dans [`paper/OUTLINE.fr.md`](paper/OUTLINE.fr.md). Le
+titre ne change pas la règle ci-dessous : si 6.3 ou 6.4 échouent, l'éclairement et la
+borne deviennent des résultats négatifs mesurés dans le même article, pas des promesses.
+
 ### 9.1 Choix de l'article (décidé à la fin de la phase 6)
 
 | Si… | Alors |
 |---|---|
-| 6.3 et 6.4 réussissent | Article complet « légalisation performantielle certifiée » : la thèse du README, maintenant démontrée |
+| 6.3 et 6.4 réussissent | Article complet sous le titre retenu (§9.0) : la thèse du README, maintenant démontrée |
 | 6.3 échoue, 6.5 est solide | **Article B** : « la légalisation a posteriori ne suffit pas », avec 3 générateurs, baselines et ablations, plus le résultat de granularité en section |
 | Dans tous les cas | **Article outil** JOSS après 6 mois d'historique et un usage tiers |
 
@@ -743,8 +753,9 @@ Chaque constat de 7.1 à 7.8 suit la séquence habituelle : `tdd` → `python-ex
       Zenodo des données et du code, badge « artifact available ».
 - [ ] **Relecture interne avec la grille d'un relecteur** : les 5 points de vigilance de
       l'audit §12, plus une lecture par une personne extérieure au projet.
-- [ ] Soumission ciblée (option B : atelier CVPR/ICCV, CAADRIA, eCAADe, SimAUD ; option
-      éclairement : Building and Environment, JBPS ; outil : JOSS, SoftwareX).
+- [ ] Soumission ciblée (titre retenu : Automation in Construction, Building and
+      Environment, JBPS, ou CAADRIA, eCAADe, SimAUD ; option B : atelier CVPR/ICCV ;
+      outil : JOSS, SoftwareX).
 
 ---
 
@@ -779,5 +790,5 @@ Tenir ce tableau à jour à chaque porte franchie.
 | 6 | À faire | | |
 | 7 | À faire | | |
 | 8 | À faire | | |
-| 9 | À faire | | |
+| 9 | En préparation | | Titre retenu le 2026-12-16 (§9.0) ; plan et correspondance affirmations ↔ preuves dans `paper/OUTLINE.fr.md`. La rédaction attend la phase 6. |
 | E | En cours | | Code, tests, expériences, scripts et résultats en anglais (PR #31) ; noms de modules anglais avec anciens chemins conservés comme alias dépréciés ; site de documentation bilingue anglais/français (PR #33). Restent en français, volontairement : les documents historiques (AUDIT, PLAN, revues, ADR, spécifications de jalons) et les données enregistrées (valeurs des CSV, codes de pathologie, clés JSON v1). |

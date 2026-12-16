@@ -1,0 +1,85 @@
+# Article : plan, affirmations et preuves
+
+**Titre retenu**
+
+> **Légalisation géométrique des plans générés : substitut d'éclairement différentiable,
+> optimisation sans projection, borne conforme**
+
+*English title:* Geometric legalization of generated floor plans: differentiable daylight
+surrogate, projection-free optimization, conformal bound.
+
+Ce fichier relie chaque partie du titre aux affirmations que l'article fera, au domaine
+de validité de chacune et au fichier de `results/` qui la prouve. Il applique les règles
+de `PLAN.md` §9.2 : **aucun chiffre recopié à la main** (chaque chiffre vient d'un fichier
+régénéré par `make paper`), **chaque affirmation dit son domaine de validité**, et un
+résultat négatif est publié comme tel.
+
+La règle d'or d'`ARCHITECTURE.md` structure l'article : la géométrie est **exacte**,
+l'éclairement est **probabiliste**. Les deux ne sont jamais confondus, ni dans le texte
+ni dans les tableaux.
+
+---
+
+## 1. Les trois affirmations du titre
+
+| Partie du titre | Affirmation | Domaine de validité | Preuve disponible | Ce qui manque |
+|---|---|---|---|---|
+| **Légalisation géométrique** | Un plan généré est réparé en un plan valide (pas de chevauchement ni de trou, surfaces et largeurs minimales, porteurs respectés, déplacement borné), avec un certificat vérifié exactement ; l'infaisabilité est prouvée par Farkas. | Pièces rectangulaires ou rectilignes fusionnées ; ordre relatif proposé par le générateur ; tolérance `SNAP_M`. | HouseDiffusion : 0/740 plans valides avant réparation (`docs/limitations.md`), environ 20 % certifiés et intacts après (`results/j8_generation.md`). DiffPlanner : 310/320 sorties certifiées, toutes les pièces gardées (`lab/archlux_by_models/results/diffplanner.md`). 60 plans réalistes : 67 pièces sous le minimum, 0 après, 60/60 certifiés (`lab/archlux_by_models/results/defects.md`). | 3ᵉ générateur public ; baselines de réparation (grille, MILP sur toutes les disjonctions) ; métriques d'adjacence et de programme ; résultats du lab branchés sur `make paper` (PLAN 6.5). |
+| **Substitut d'éclairement différentiable** | Le substitut donne une valeur et un gradient d'éclairement utilisables par l'optimiseur. | **Oracle figé** `SplitFluxOracle` (forme close), pas une sDA LM-83 ; un seul climat ; plans rectangulaires. | Chaîne complète exercée ; gradient comparé aux différences finies de la référence sur des plans tenus à l'écart : accord de signe 0,93, cosinus moyen 0,91 (`results/j4_reliability.csv`, `results/b3_gradient_continuous.csv`). | **Vérité terrain mesurée** (Radiance, PLAN 6.2) ; **substitut par pièce** (6.1 : 20 variantes sur 48 poussent une pièce au plancher de 0,50 m, `results/j9_review.md`) ; **battre les baselines triviales** (6.3 : l'aire seule atteint ρ = 0,572 sur Swiss Dwellings). |
+| **Optimisation sans projection** | Frank-Wolfe améliore l'éclairement **sans quitter la validité** : l'oracle linéaire est le solveur de légalisation lui-même ; chaque itéré reste valide, sans projection. | Une seule cellule de l'espace des plans (ordre relatif figé, budget de déplacement) ; point stationnaire, pas l'optimum global. | 270/270 plans valides dans toutes les variantes ; gain +1,6 % sur le substitut, +0,7 % sur la référence ; gain prédit contredit dans 7,9 % des cas (`results/ablations.md`). | Coût de l'ordre fixé, mesuré contre l'optimum global MILP (6.5) ; gain sur l'oracle mesuré (6.2) plutôt que sur la forme close. |
+| **Borne conforme** | L'éclairement du plan rendu est encadré avec une couverture ≥ 1 − α. | Régime **échangeable** seulement ; en régime **sélectionné** (plan choisi par l'optimiseur), la couverture n'est pas garantie et le certificat le dit (`PerformanceBound.regime`). | Échangeable : 88,6 % [87,6 ; 89,5] pour 90 % visés. Sélectionné : 76,0 % [71,9 ; 80,0] (`results/j5_selection.md`). | **Procédure valide sous sélection** (sélection conforme, Jin & Candès 2023, ou conforme pondéré, Fannjiang et al. 2022) qui ramène la couverture dans la bande [86 ; 94] % (PLAN 6.4). |
+
+**Lecture honnête.** La première partie du titre est démontrée. Les trois suivantes sont
+implémentées et testées, mais sur un oracle en forme close et, pour la borne, seulement en
+régime échangeable. Le titre ne tient pleinement qu'une fois les expériences 6.1 à 6.4
+faites. Si elles échouent, le titre reste valable, mais l'article présente l'éclairement
+comme une limite mesurée (résultat négatif) et non comme un résultat (`PLAN.md` §9.1).
+
+---
+
+## 2. Plan de l'article
+
+1. **Introduction.** Les générateurs produisent des plans invalides (0/740 pour
+   HouseDiffusion). Contribution : une légalisation certifiée exactement, puis une
+   amélioration de l'éclairement qui ne quitte jamais la validité, avec une borne
+   probabiliste qui dit son régime.
+2. **Travaux liés.** Légalisation en CAO de circuits ; HouseDiffusion, House-GAN++,
+   DiffPlanner, GSDiff ; MSD et Swiss Dwellings ; substituts d'éclairement ; Frank-Wolfe et
+   oracles linéaires ; prédiction conforme sous sélection. Recherche bibliographique
+   systématique à faire.
+3. **Légalisation géométrique.** Ordre relatif → graphe de contraintes → polytope ;
+   pièces rectilignes fusionnées (découpage le plus large, largeur portée par les
+   coutures) ; pavage ; certificat exact en rationnels ; Farkas.
+4. **Substitut d'éclairement différentiable.** Protocole `Surrogate` ; formes closes et
+   perceptron ; oracle de référence ; ce que mesure et ne mesure pas la cible.
+5. **Optimisation sans projection.** Le même solveur avec deux vecteurs objectifs ;
+   pas, budget, démarrage à chaud ; garantie : point stationnaire dans une cellule.
+6. **Borne conforme.** Calibration, régime échangeable contre régime sélectionné,
+   procédure valide sous sélection.
+7. **Expériences.** Générateurs (HouseDiffusion, DiffPlanner, 3ᵉ à choisir), plans
+   réalistes, baselines de réparation, ablations, couverture par régime. Intervalles à
+   95 % partout.
+8. **Limites et menaces à la validité.** Reprises de `docs/limitations.md` :
+   conditionnement synthétique, rectangles uniquement, un seul climat, oracle figé,
+   granularité de prédiction.
+9. **Conclusion et artefact.** Image Docker, DOI Zenodo, `make paper`.
+
+---
+
+## 3. Travaux à faire, dans l'ordre
+
+| # | Travail | Débloque | Référence |
+|--:|---|---|---|
+| 1 | Figer les pré-enregistrements 6.1, 6.3, 6.4 et 6.6 (taille d'échantillon par `bench.stats.power`) | Toutes les expériences | `docs/preregistration/` |
+| 2 | Pipeline Radiance / Honeybee hors CI, au moins 500 plans | Substitut et borne mesurés | PLAN 6.2 |
+| 3 | Substitut par pièce et scalarisation explicite | Substitut ; figure J9 | PLAN 6.1 |
+| 4 | Substitut contre baselines (constante, aire seule, analytique) | Substitut | PLAN 6.3 |
+| 5 | Procédure conforme valide sous sélection | Borne conforme | PLAN 6.4 |
+| 6 | Baselines de réparation (grille, MILP) et 3ᵉ générateur | Légalisation ; coût de l'ordre fixé | PLAN 6.5 |
+| 7 | Brancher le lab `archlux_by_models` sur `make paper` | Chiffres reproductibles | PLAN 9.2 |
+| 8 | Bibliographie systématique | Travaux liés | PLAN 9.2 |
+| 9 | DOI Zenodo, auteurs avec ORCID, documentation publiée | Artefact | PLAN 8 |
+| 10 | Relecture avec la grille d'un relecteur, plus une personne extérieure | Soumission | PLAN 9.2 |
+
+**Revues visées** pour ce titre : Automation in Construction, Building and Environment,
+Journal of Building Performance Simulation ; en conférence, CAADRIA, eCAADe ou SimAUD.

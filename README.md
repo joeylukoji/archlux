@@ -692,8 +692,9 @@ never import `torch`. A public function without a docstring is not finished.
 
 ```bibtex
 @software{archlux,
-  title   = {archlux: geometric legalization of generated floor plans
-             with conformally bounded daylight surrogates},
+  title   = {archlux: geometric legalization of generated floor plans:
+             differentiable daylight surrogate, projection-free optimization,
+             conformal bound},
   author  = {joeylukoji and BlissFundi},
   year    = {2026},
   url     = {https://github.com/joeylukoji/archlux},
