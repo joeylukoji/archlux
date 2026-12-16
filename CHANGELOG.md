@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — third public generator in the lab (Graph2Plan)
+
+- `lab/archlux_by_models/graph2plan_bench.py`: Graph2Plan (SIGGRAPH 2020, official weights) benchmarked on the raw boxes of its network, before its Matlab aligner, on the first 320 RPLAN test items: 0/320 valid as generated, 317/320 certified and 313/320 with every room kept (97.8 %, Wilson 95 % CI 95.6-98.9 %), median room IoU 0.82; 32.8 % [27.9, 38.1] with the milestone-8 protocol (`results/graph2plan.md`, `results/graph2plan_raw.csv`). `graph2plan_sample.py` samples the network on CPU from a clone given on the command line; Graph2Plan has no licence, so neither its code nor its weights are in the repository.
+- `lab/archlux_by_models/box_bench.py`: the box-generator protocols, shared by the DiffPlanner and Graph2Plan benches (DiffPlanner's outputs unchanged, timings aside). `REPORT.md` §2 records the search for a third generator (GitHub, Hugging Face, Zenodo) and House-GAN++ as the next reachable candidate.
+
 ### Added — readers for raster plans and generated boxes
 
 - `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).
