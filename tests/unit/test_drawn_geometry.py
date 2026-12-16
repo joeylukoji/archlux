@@ -31,9 +31,16 @@ def test_decompose_rejects_an_unknown_strategy() -> None:
 
 
 def test_seam_floor_keeps_a_short_drawn_seam() -> None:
-    l_room = Polygon([(0, 0), (3, 0), (3, 0.28), (4, 0.28), (4, 3), (0, 3)])
-    room = decompose(l_room, strategy="widest")
-    assert seam_floor(room, 0.6) <= 0.6
+    # The arm (x 3..4) meets the body along 0.28 m only: the convention cuts at x = 3.
+    l_room = Polygon([(0, 0), (4, 0), (4, 0.28), (3, 0.28), (3, 3), (0, 3)])
+    room = decompose(l_room)
+    assert seam_floor(room, 0.6) == pytest.approx(0.28)
+
+
+def test_seam_floor_is_the_regulation_when_every_seam_is_longer() -> None:
+    l_room = Polygon([(0, 0), (4, 0), (4, 0.28), (3, 0.28), (3, 3), (0, 3)])
+    assert seam_floor(decompose(l_room), 0.2) == pytest.approx(0.2)
+    assert seam_floor(decompose(Polygon([(0, 0), (2, 0), (2, 2), (0, 2)])), 0.6) == 0.6
 
 
 # --- thin strips ------------------------------------------------------------------
