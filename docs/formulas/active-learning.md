@@ -64,6 +64,18 @@ optional: the model has changed, so the previous \(\hat q\) no longer bounds any
 - Finite simulation budget; comparison **at equal budget** with `RandomStrategy`,
   same root seed.
 
+## Measured result (preregistration 6.6)
+
+At the budget of B5 (pool of 48 two-room plans, 24 simulations in batches of 4,
+`SplitFluxOracle` as the simulator), uncertainty × density does **not** narrow the final
+interval: over 959 paired campaigns, the mean of `width_random − width_active` is
++0.026 (paired bootstrap 95 % [−0.275, +0.327]) for a mean random width of 10.77, the
+active width is narrower in 464 campaigns out of 959, Wilcoxon p = 0.80, and TOST shows
+equivalence within ±0.528 (5 % of the random width), p = 0.0006. The two strategies are
+equivalent at this budget; the preregistered hypothesis is not confirmed. Source:
+`results/p66_active.md`, `experiments/p66_active.py`,
+`docs/preregistration/6.6-active-learning.md`.
+
 ## Code
 
 | Symbol | Function |
