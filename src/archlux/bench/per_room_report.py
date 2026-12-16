@@ -115,6 +115,15 @@ In permutation order, before the last kept plan: {skipped}.
 5. **Independence.** McNemar treats the 8 azimuths of a plan as independent pairs; they
    are not (the preregistered design effect is 2.84). The plan-bootstrap interval on the
    difference, preregistered as the interval, is the inference that accounts for it.
+
+## History
+
+A first run of this script (commit `3a7d28b`), written before it was aligned with the
+frozen preregistration, optimised the per-room values of the untrained
+`AnalyticSurrogate` on the 23 divers repaired plans, with the threshold taken from each
+starting plan. It found no difference for any scalarisation (`soft_min` 48.4 % against
+54.9 %, Holm p = 0.44). It is superseded by the run above; its files are in the git
+history.
 """
 
 
