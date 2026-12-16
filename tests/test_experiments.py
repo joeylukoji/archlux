@@ -185,3 +185,5 @@ def test_the_selection_and_reconciliation_experiments_run(
     assert "| policy | all |" in (tmp_path / "j5_selection.md").read_text(encoding="utf-8")
     assert json.loads((tmp_path / "j5_selection_manifest.json").read_text())["runs"]
     _run("reconcile.py", str(ROOT / "results"), monkeypatch=monkeypatch)
+    _run("paper_draft.py", str(ROOT / "results"), monkeypatch=monkeypatch)
+    assert "{{" not in (ROOT / "paper" / "draft" / "PAPER.md").read_text(encoding="utf-8")

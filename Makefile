@@ -50,8 +50,10 @@ lab:
 	$(PYTHONPATH_SRC) $(PYTHON) lab/archlux_by_models/overlay_bench.py
 	$(PYTHONPATH_SRC) $(PYTHON) lab/archlux_by_models/summary.py
 
+# The reconciliation, then the paper draft rendered from it (paper/draft/PAPER.md).
 reconcile:
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/reconcile.py results
+	$(PYTHONPATH_SRC) $(PYTHON) experiments/paper_draft.py results
 
 results:
 	$(PYTHON) scripts/results.py
