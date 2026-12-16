@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
+import numpy as np
+
 from archlux._deprecation import Alias, lazy_aliases, renamed_parameters
 from archlux.types import Indicator, indicator_sign
 
@@ -27,11 +29,21 @@ if TYPE_CHECKING:
 __all__ = [
     "Adjustable",
     "Glazing",
+    "PerRoomGradientSurrogate",
     "PerRoomSurrogate",
     "Surrogate",
     "WrapsSurrogate",
     "point_prediction",
+    "room_jacobian",
+    "separable_room_jacobian",
 ]
+
+_FIELDS_PER_ROOM = 4
+"""``(x, y, w, h)`` per room, the contract of ``geom.polytope.FIELDS`` (not imported:
+``light`` does not depend on ``geom``)."""
+
+_JACOBIAN_STEP = 1e-6
+"""Centred finite-difference step, in metres, of the default per-room Jacobian."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,6 +139,108 @@ class PerRoomSurrogate(Protocol):
           is the **sum**, checked by a test.
         """
         ...
+
+
+@runtime_checkable
+class PerRoomGradientSurrogate(PerRoomSurrogate, Protocol):
+    """A :class:`PerRoomSurrogate` that also differentiates each room's value.
+
+    Optional, like :class:`PerRoomSurrogate`: :func:`room_jacobian` gives a Jacobian to
+    any per-room surrogate, by finite differences when this method is missing, so an
+    existing implementation keeps working unchanged (PLAN.md 6.1).
+    """
+
+    def gradient_rooms(
+        self, x: FloatVector, orientation: Orientation, *, glazing: Glazing | None = None
+    ) -> FloatVector:
+        """Return the Jacobian of :meth:`PerRoomSurrogate.evaluate_rooms`.
+
+        Parameters
+        ----------
+        x
+            Decision vector of the plan.
+        orientation
+            Azimuth of the plan.
+        glazing
+            Glazing of the plan, or ``None``.
+
+        Returns
+        -------
+        numpy.ndarray
+            Shape ``(len(x) // 4, len(x))``: row ``i`` is ∂value_i/∂x. The rows sum to
+            :meth:`Surrogate.gradient` when the values sum to :meth:`Surrogate.evaluate`.
+        """
+        ...
+
+
+def separable_room_jacobian(gradient: FloatVector) -> FloatVector:
+    """Per-room Jacobian of a surrogate whose room values depend on their own fields only.
+
+    For such a surrogate (both closed forms of the repository), ∂value_i/∂x is zero
+    outside the four fields of room ``i``, and inside them it equals the plan gradient,
+    since the plan value is the sum of the room values. The Jacobian is therefore the
+    plan gradient spread on a block diagonal: exact, not approximated.
+
+    Parameters
+    ----------
+    gradient
+        Plan gradient, ``(x, y, w, h)`` per room.
+
+    Returns
+    -------
+    numpy.ndarray
+        Shape ``(len(gradient) // 4, len(gradient))``.
+    """
+    flat = np.asarray(gradient, dtype=float).ravel()
+    n_rooms = flat.size // _FIELDS_PER_ROOM
+    jacobian = np.zeros((n_rooms, flat.size), dtype=float)
+    for i in range(n_rooms):
+        block = slice(i * _FIELDS_PER_ROOM, (i + 1) * _FIELDS_PER_ROOM)
+        jacobian[i, block] = flat[block]
+    return jacobian
+
+
+def room_jacobian(
+    surrogate: PerRoomSurrogate,
+    x: FloatVector,
+    orientation: Orientation,
+    *,
+    glazing: Glazing | None = None,
+) -> FloatVector:
+    """Per-room Jacobian of any per-room surrogate: the default adapter.
+
+    Uses :meth:`PerRoomGradientSurrogate.gradient_rooms` when the surrogate has it, and
+    centred finite differences of :meth:`PerRoomSurrogate.evaluate_rooms` otherwise
+    (step ``1e-6`` m, ``2 len(x)`` evaluations).
+
+    Parameters
+    ----------
+    surrogate
+        Per-room surrogate.
+    x
+        Decision vector of the plan.
+    orientation
+        Azimuth of the plan.
+    glazing
+        Glazing of the plan, or ``None``.
+
+    Returns
+    -------
+    numpy.ndarray
+        Shape ``(n_rooms, len(x))``.
+    """
+    if isinstance(surrogate, PerRoomGradientSurrogate):
+        return np.asarray(surrogate.gradient_rooms(x, orientation, glazing=glazing), dtype=float)
+    x0 = np.asarray(x, dtype=float).ravel()
+    columns = []
+    for k in range(x0.size):
+        plus, minus = x0.copy(), x0.copy()
+        plus[k] += _JACOBIAN_STEP
+        minus[k] -= _JACOBIAN_STEP
+        high = np.asarray(surrogate.evaluate_rooms(plus, orientation, glazing=glazing))
+        low = np.asarray(surrogate.evaluate_rooms(minus, orientation, glazing=glazing))
+        columns.append((high - low) / (2.0 * _JACOBIAN_STEP))
+    return np.stack(columns, axis=1).astype(float)
 
 
 @runtime_checkable
