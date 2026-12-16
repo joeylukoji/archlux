@@ -1,6 +1,8 @@
 name: Docs
 
 # Builds the bilingual site with --strict and publishes it to GitHub Pages from main.
+# A manual run (workflow_dispatch) on another branch builds the site but never deploys it.
+# One-time setup by a maintainer: Settings > Pages > Source = "GitHub Actions".
 on:
   push: { branches: [main] }
   workflow_dispatch:
@@ -26,6 +28,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
     steps:
