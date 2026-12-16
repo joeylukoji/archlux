@@ -8,6 +8,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Fixed — stale ablation results: the bootstrap-ensemble pass is reproducible again
+
+- Cause of the "known limit" found while timing `make paper`: not nondeterminism (two runs of `experiments/ablations.py` at the same commit are byte-identical), but stale files. Commit 04061bb ("Make the DenseSurrogate gradient trustworthy") changed `DenseSurrogate.fit` on purpose (frozen translation-dependent descriptors, weight decay, cosine step) and regenerated the gradient benches, but not `results/ablations*`; the commit before it reproduces the committed files byte for byte. The change was intended, so the files are regenerated rather than the training reverted.
+- `results/ablations_ensemble_raw.csv`, `ablations.md` and `ablations_manifest.json` regenerated (`python experiments/ablations.py results 90 3`). Ensemble `q_hat` 2.028 → 7.280; `fw_ensemble`: median displacement 0.761 → 0.638 m, surrogate gain +0.7 → +0.3 %, reference gain +0.4 → +0.2 %, predicted gain contradicted 9.7 → 19.3 %, valid and confirmed 82.2 → 63.3 %; `fw_ensemble_no_penalty`: +0.9 → +1.2 %, +0.5 → +0.4 %, 16.7 → 22.2 %, 83.3 → 77.8 %. `ablations_raw.csv` and every other row (`fw_surrogate` +1.6 %, +0.7 %, 7.9 %) are unchanged; the paper cites none of the changed rows and `results/RECONCILIATION.md` does not depend on them.
+- `bench.ablation_study.calibrated_ensemble`: the second pass's ensemble and its `q_hat`, so that `tests/unit/test_bench_studies.py` checks it against `results/ablations_manifest.json` (a change to the surrogate's training without a rerun now fails the tests) and that two runs give the same `q_hat`.
+- `paper/ARTIFACT.md`: the known limit is replaced by its explanation.
+
 ### Added — phase-6 preregistrations frozen (PLAN.md 6.0, `paper/OUTLINE.fr.md` §3 #1)
 
 - `docs/preregistration/` 6.1, 6.3, 6.4 and 6.6 frozen on 2026-12-16, before any run: every template field filled, the scripts and results files each experiment will write (`experiments/p61_per_room.py`, `p63_baselines.py`, `p64_selection.py`, `p66_active.py` → `results/p6x_*.md`, `_raw.csv`, `_manifest.json`), the `SplitFluxOracle` as reference oracle until the Radiance pipeline (6.2) exists.
@@ -21,7 +28,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 - `requirements-lock.txt`: exact versions of `archlux[dev,docs]` and their dependencies (CPython 3.13, Linux x86_64). The `Dockerfile` installs it on `python:3.13-slim`, installs `make` (absent from the slim image, so `CMD ["make", "check-results"]` could not run), and documents `docker run --rm archlux make paper`.
 - `paper/ARTIFACT.md` and an "Artifact available" section in `REPRODUCING.md`: what is archived, how to rerun `make paper`, its runtime, how to obtain the restricted corpora (Swiss Dwellings, MSD, HouseDiffusion and DiffPlanner outputs).
 - `.github/workflows/docs.yml`: the deploy job runs on `main` only, so a manual run on another branch builds the site without publishing it.
-- Known limit found while timing `make paper` (439 s on four cores): a rerun at this commit reproduces `results/RECONCILIATION.md` and every synthetic raw file byte for byte, except the bootstrap-ensemble pass of the ablations (`ablations_ensemble_raw.csv`, `q_hat` and `fw_ensemble*` rows), which the paper does not cite; recorded in `paper/ARTIFACT.md`.
+- Known limit found while timing `make paper` (439 s on four cores): a rerun at this commit reproduces `results/RECONCILIATION.md` and every synthetic raw file byte for byte, except the bootstrap-ensemble pass of the ablations (`ablations_ensemble_raw.csv`, `q_hat` and `fw_ensemble*` rows), which the paper does not cite; recorded in `paper/ARTIFACT.md`. (Since explained: the files were stale, see "stale ablation results" above.)
 
 ### Added — readers for raster plans and generated boxes
 
@@ -44,7 +51,7 @@ Found by reading drawn plans (`lab/archlux_by_models`). The validator and the pr
 
 ### Changed — every synthetic experiment script under 50 lines (tech-debt D3, synthetic half)
 
-- The nine synthetic scripts over the `ARCHITECTURE.md` §11 limit move their code into `archlux.bench`, outputs byte-identical (`scripts/results.py --check`; a run before and after for `ablations.py`, `j5_rooms.py` and `j7_sd_groups.py`):
+- The nine synthetic scripts over the `ARCHITECTURE.md` §11 limit move their code into `archlux.bench`, outputs byte-identical (`scripts/results.py --check`; a run before and after for `ablations.py`, `j5_rooms.py` and `j7_sd_groups.py`). Correction: for those three scripts, "byte-identical" compared the run before the move with the run after it, not with the committed `results/` files, which were already stale since 04061bb (see "stale ablation results" above):
   - `bench.validity` (`validity_rows`, `repair_check`) for `j2_validity.py`;
   - `bench.orientation` (`quad_plan`, `orientation_sweep`, `harmonic_summary`) for `j3_orientation.py`;
   - `bench.gradient_reliability` for `j4_reliability.py`;
