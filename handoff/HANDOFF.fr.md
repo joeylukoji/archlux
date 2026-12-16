@@ -1,128 +1,76 @@
-# Reprise du travail : article archlux (session du 2026-12-16)
+# Reprise du travail : article archlux (mise à jour du 2026-12-16, 2ᵉ session)
 
-Ce document permet de reprendre, dans une nouvelle session, le chantier « tous les éléments
-de l'article présents dans le projet » (`paper/OUTLINE.fr.md` §3). Radiance (PLAN 6.2,
-travail n° 2) est **volontairement reporté**.
+La session précédente avait laissé trois branches inachevées dans un bundle
+(`handoff/wip-2026-12-16.bundle`). Elles sont **toutes fusionnées** dans la branche
+`claude/hopeful-feynman-rus3cq` ; le bundle a été retiré du dépôt (il reste dans
+l'historique, commit `847f87b`). Radiance (PLAN 6.2) reste **volontairement reporté**.
 
-- Branche de travail : `claude/brave-curie-5k6x9n` (poussée, dernier contrôle complet :
-  3979 tests verts, ruff, mypy et `make check-complexity` propres).
-- Environnement cloud : `archlux` (hôtes en plus : zenodo.org, export.arxiv.org,
-  huggingface.co). Démarrer la nouvelle session sur cet environnement.
-- Lire d'abord `AGENTS.md`, `docs/specification/ARCHITECTURE.md`, `paper/OUTLINE.fr.md`.
+Lire d'abord `AGENTS.md`, `docs/specification/ARCHITECTURE.md`, `paper/OUTLINE.fr.md`,
+puis `PLAN.md` (« État de la phase 6 »).
 
 ---
 
-## 1. Avancement : environ 60 % de la liste de l'article
+## 1. Ce qui est fait
 
-| n° (OUTLINE §3) | Travail | État | Où |
-|--:|---|---|---|
-| 1 | Pré-enregistrements 6.1, 6.3, 6.4, 6.6 figés | ✅ fusionné | `docs/preregistration/`, `experiments/prereg_power.py` (commit de gel `87f5ce7`) |
-| 2 | Radiance / Honeybee | ⏸ reporté (demande utilisateur) | — |
-| 3 | Substitut par pièce + scalarisation (6.1) | ✅ fusionné | `light/scalarisation.py`, `results/p61_per_room.md` |
-| 4 | Substitut contre baselines (6.3) | 🟡 code fait, **non exécuté**, non fusionné | bundle, branche `worktree-agent-af9500d43a853ff20` |
-| 5 | Conforme valide sous sélection (6.4) | ✅ fusionné | `uq/weighted.py`, régime `selection_adjusted`, `results/p64_selection.md` |
-| 6a | 3ᵉ générateur public (Graph2Plan) | ✅ fusionné | `lab/archlux_by_models/results/graph2plan.md` |
-| 6b | Baselines de réparation (grille, MILP), métriques, ablations | 🟡 code fait, **résultats à relancer**, non fusionné | bundle, branche `worktree-agent-aaa3068d33de89877` |
-| 7 | Lab + nouvelles expériences dans `make paper` | ⏳ à faire | — |
-| 8 | Bibliographie systématique | ✅ fusionné | `paper/references.bib` (70 entrées), `paper/related_work/` |
-| 9 | Artefact (Zenodo, CITATION, lock, Docker, docs) | ✅ fusionné (hors actions humaines) | `.zenodo.json`, `paper/ARTIFACT.md`, `requirements-lock.txt` |
-| 10 | Brouillon de l'article + relecture avec grille | ⏳ à faire | — |
-| (hors liste) | 6.6 apprentissage actif refait | ✅ fusionné | `results/p66_active.md` |
-| (correctif) | Ablations non reproductibles | 🟡 presque fini, non fusionné | bundle, branche `worktree-agent-a0892d2d10886d64a` |
-
-### Résultats mesurés (déjà fusionnés)
-
-- **6.1** (40 plans × 8 azimuts, figé) : part des variantes avec une pièce à 0,90 m :
-  plan entier 59,4 % ; `soft_min` 14,4 % (−45,0 points [−54,4 ; −35,3], Holm p ≈ 4·10⁻³²) ;
-  `share_above` 41,9 % (−17,5 [−27,8 ; −7,8]) ; `area_mean` inchangé. Critère (zéro pièce
-  dégénérée) **non atteint** ; J9 reste suspendu. Écart : plans reconstruits à ~1 mm depuis
-  les planches J8 publiées (corpus HouseDiffusion absent du dépôt).
-- **6.4** : couverture 88,9 % [86,5 ; 91,3] (échangeable), 91,2 % [88,9 ; 93,5] (sélectionné,
-  nouvelle borne) contre 72,3 % pour l'ancienne. Critère de largeur (< 1 écart-type) **non
-  atteint** : 1,60. Valide seulement si le plan est gardé par `select_randomized` (règle
-  aléatoire λ = 1 choisie par l'agent, le pré-enregistrement ne la fixait pas). Changement de
-  certificat : version majeure suivante.
-- **6.6** (959 campagnes, sans écart) : actif ≡ aléatoire. Différence +0,026
-  [−0,275 ; +0,327], Wilcoxon p = 0,80, TOST p = 0,0006 → **équivalent** (résultat négatif).
-- **Graph2Plan** (320 sorties) : 0/320 valides bruts ; 317/320 certifiés ; 313/320 avec
-  toutes les pièces ; protocole J8 : 32,8 % (HouseDiffusion ~20 %, DiffPlanner 29,4 %).
-  Ne classe pas les modèles (Graph2Plan reçoit positions et aires grossières du vrai plan).
-- **Bibliographie** : 20 entrées gardent un champ non vérifié (note `unverified field`),
-  Crossref/DBLP/Semantic Scholar bloqués. archlux n'a pas de code Clopper-Pearson générique
-  (6.4 en a ajouté un pour son rapport ; McNemar exact ajouté par 6.1).
-
----
-
-## 2. Travail non fusionné : le bundle `handoff/wip-2026-12-16.bundle`
-
-Les trois branches inachevées sont sauvegardées dans ce bundle (prérequis : commit
-`512f13e`, présent sur la branche de travail). Pour les récupérer :
-
-```bash
-git fetch handoff/wip-2026-12-16.bundle 'refs/heads/*:refs/heads/wip/*'
-```
-
-```bash
-git branch --list 'wip/*'
-```
-
-| Branche (dans le bundle) | Contenu | Reste à faire |
+| Étape (ancienne liste) | État | Où |
 |---|---|---|
-| `wip/worktree-agent-af9500d43a853ff20` (6.3) | Lecteur Swiss Dwellings par pièce sans jointure MSD (`data`), descripteurs avec baies, perceptron et ensemble bootstrap par site (`light`), étude complète et `experiments/p63_baselines.py` | Vérifier que les tests de l'étude existent et passent ; **télécharger Swiss Dwellings v3.0.0** depuis Zenodo (DOI 10.5281/zenodo.7070952) dans un dossier hors dépôt ; lancer l'expérience à la taille figée (≥ 11 919 pièces de test, ~10 200 appartements) ; commiter `results/p63_baselines.*` ; si le critère échoue, marquer le mode lumière « expérimental » (README, `docs/limitations*`) ; note « État (6.3) » dans OUTLINE |
-| `wip/worktree-agent-aaa3068d33de89877` (6.5) | Plans en guillotine 4–8 pièces avec porteur, métriques (IoU, adjacence, programme, déplacement), réparation par grille, **MILP sur toutes les disjonctions** (CP-SAT), étude d'ablations, page `docs/formulas/repair-baselines(.fr).md` ; déjà fusionnée avec la branche de travail jusqu'à `6a5ccdf` | Dernier correctif (`56e2b85`, marge d'aire du MILP) **après** l'exécution précédente : **relancer** `experiments/p65_repair_baselines.py`, commiter `results/p65_repair_baselines.*`, compléter la page de docs avec les chiffres, enregistrer la page dans `mkdocs.yml`, note dans OUTLINE, CHANGELOG |
-| `wip/worktree-agent-a0892d2d10886d64a` (ablations) | Cause trouvée : fichiers **périmés**, pas de non-déterminisme. `04061bb` a changé `DenseSurrogate.fit` sans régénérer `results/ablations*` ni `results/j7_sd_groups*`. Les deux sont régénérés (q̂ ensemble 2,028 → 7,280 ; MAE dense 0,838 → 1,890, ensemble 0,783 → 1,908) ; test de garde sur q̂ ; `ARTIFACT.md` et CHANGELOG corrigés | Lancer `make reconcile` et vérifier que tous les chiffres de l'article concordent ; mettre à jour `results/SHA256SUMS` ; fusionner |
+| 1. Correctif des ablations périmées | ✅ fusionné ; `make reconcile` inchangé ; `SHA256SUMS` ne couvre pas ces fichiers (rien à mettre à jour) | `results/ablations*`, `results/j7_sd_groups*` |
+| 2. Terminer 6.5 | ✅ relancé après le correctif MILP, résultats et page de docs (EN/FR, navigation, catalogue) | `results/p65_repair_baselines.md`, `docs/formulas/repair-baselines*.md` |
+| 3. Terminer 6.3 | ✅ Swiss Dwellings v3.0.0 téléchargé, exécuté, **critère atteint** (ρ +0,711 contre +0,526) ; rejoué à l'identique | `results/p63_baselines.md` |
+| 4. `make paper` | ✅ `reproduce` + `make lab` + 6.1, 6.5, 6.6 + `reconcile` ; `SD=`, `G2P=`, `DP=` pour les corpus ; ~30 min | `Makefile`, `paper/ARTIFACT.md` |
+| 4 bis. `reconcile` étendu | ✅ 6.1, 6.3, 6.4, 6.5, 6.6, Graph2Plan, J4, J5, ablations, lab | `bench/_reconcile_phase6.py`, `bench/_reconcile_paper.py` |
+| 5. Brouillon de l'article | 🟡 brouillon fait ; **relecture avec la grille à faire** | `paper/draft/PAPER.md` (rendu depuis `PAPER.template.md`) |
+| 6. `PLAN.md` | ✅ « État de la phase 6 », cases de §9.2 cochées quand c'est vrai | `PLAN.md` |
 
-Pour fusionner une branche : `git merge wip/<branche>`, puis la porte complète (§4).
+Corrigé en route : le fichier brut de 6.3 était écrit en CRLF (le SHA-256 du manifeste
+ne correspondait jamais au fichier commité) et à 6 chiffres significatifs (le ρ de la
+baseline analytique recalculé depuis le fichier valait 0,379 au lieu de 0,395).
 
----
+## 2. Points relevés par la réconciliation (à trancher dans l'article)
+
+- **Ablations, « gain prédit contredit »** : 7,9 % dans `results/ablations.md`, 6,8 %
+  (18/264) depuis `ablations_raw.csv`. Cause vérifiée : 6 gains prédits inférieurs à
+  1e-4 %, du bruit numérique, que les 6 décimales du CSV transforment en égalités ; 3
+  sont « contredits ». Verdict `ambiguous` ; le brouillon cite 6,8 %.
+- **J5, couverture sélectionnée** : l'OUTLINE cite 76,0 % [71,9 ; 80,0] (intervalle sur
+  les répétitions) à côté de 88,6 % [87,6 ; 89,5] (intervalle par grappes). Même
+  intervalle partout : 75,9 % [74,6 ; 77,2].
+- **DiffPlanner 310/320 et Graph2Plan 317/320** (protocole arbitré) : pas de lignes
+  brutes publiées, donc `cannot_verify` et absents du brouillon. Pour les citer, il
+  faut que `box_bench.run_arbitrated` écrive ses lignes, ce qui demande les sorties des
+  générateurs (hors dépôt).
+- **Baseline analytique de 6.3** : même MAE et R² que la constante à 3 décimales (son
+  recalage affine est presque plat). Sans effet sur le critère (comparé à l'aire).
 
 ## 3. Étapes restantes, dans l'ordre
 
-1. **Fusionner le correctif des ablations** (le plus court) après `make reconcile`.
-2. **Terminer 6.5** : relancer, commiter résultats et docs, fusionner.
-3. **Terminer 6.3** : télécharger le corpus, exécuter, commiter, fusionner. C'est le plus long.
-4. **n° 7, `make paper`** : ajouter à la cible `paper` (ou à `reproduce`) `p61`, `p64`
-   (déjà dans `reproduce`), `p65`, `p66` (~7 min), `p63` (corpus restreint, comme
-   `results-corpus`), et le lab `lab/archlux_by_models/run_lab.py` + `graph2plan_bench.py` /
-   `diffplanner_bench.py` (entrées hors dépôt : documenter les options). Étendre
-   `experiments/reconcile.py` pour qu'il vérifie les nouveaux chiffres.
-5. **n° 10, brouillon de l'article** dans `paper/` (anglais), plan de `OUTLINE.fr.md` §2 :
-   chaque chiffre **généré** depuis `results/` (tables produites par script, jamais
-   recopiées), chaque affirmation avec son domaine de validité, sections Limites et Menaces
-   à la validité reprises de `docs/limitations.md`. Puis relecture avec la grille d'un
-   relecteur (`AUDIT.md` §12, PLAN §9.2). Décider l'option de PLAN §9.1 selon 6.3 et 6.4
-   (6.4 a échoué sur la largeur, 6.1 et 6.6 sont négatifs : l'éclairement sera probablement
-   présenté comme limite mesurée).
-6. Mettre à jour `PLAN.md` (phase 6, tableau d'état) et cocher ce qui est fait en §9.2.
+1. **Décision des auteurs, PLAN §9.1** : 6.3 réussi, 6.4 réussi en couverture mais pas
+   en largeur. Le brouillon garde le titre complet et présente l'éclairement avec ses
+   limites mesurées ; l'alternative est l'article B.
+2. **Relecture du brouillon avec la grille** (`AUDIT.md` §12, PLAN §9.2), puis une
+   personne extérieure. Les chiffres ne se modifient que dans `results/` ; la prose dans
+   `paper/draft/PAPER.template.md`, puis `make reconcile`.
+3. Facultatif : rejouer 6.5 une 2ᵉ fois pour vérifier son déterminisme annoncé
+   (8 min) ; rendre publiques les lignes brutes du protocole arbitré.
 
 ### Actions humaines (impossibles pour un agent)
 
-1. Activer l'intégration Zenodo pour `joeylukoji/archlux` et publier une release
-   `vX.Y.Z` ; recopier le DOI dans `CITATION.cff` et le badge du README.
-2. Activer GitHub Pages (source « GitHub Actions »).
-3. Ajouter les noms réels et ORCID des auteurs (`CITATION.cff`, `pyproject.toml`,
-   `.zenodo.json`).
-4. Faire relire l'article par une personne extérieure au projet.
-
-Liste complète : `paper/ARTIFACT.md`.
-
----
+Inchangées : intégration Zenodo et release, GitHub Pages, noms et ORCID des auteurs,
+relecture extérieure. Liste complète : `paper/ARTIFACT.md`.
 
 ## 4. Pièges rencontrés
 
+- **Zenodo** répond 403 (« unusual traffic ») aux clients sans User-Agent : passer
+  `-A "archlux-research-client"` à `curl`. L'environnement cloud doit autoriser
+  `zenodo.org`.
+- **Corpus** : placer le zip dans `donnees/` (ignoré par git) pour que le manifeste
+  enregistre un chemin relatif : `make paper SD=donnees/swiss-dwellings-v3.0.0.zip`.
+- **Rejouer une expérience** sur un arbre propre (mettre le travail en cours de côté) :
+  le manifeste enregistre le commit et l'état « dirty ».
+- **Le lab** a besoin de Node et Playwright (pas dans l'image Docker) ; `make paper` le
+  saute avec un message s'ils manquent.
 - **Porte avant chaque commit** : `ruff check .`, `ruff format --check .`,
   `mypy src/ examples/ experiments/`,
   `python -m pytest -q -o addopts="" -W ignore -p no:cacheprovider`, `make check-complexity`.
-  Sans `-o addopts=""`, la sortie de pytest est noyée sous pytest-benchmark.
-- **Install éditable** : elle pointe sur `/home/user/archlux/src`. Dans un worktree,
-  lancer avec `PYTHONPATH=<worktree>/src`, sinon les tests testent le mauvais code.
-- **Worktrees d'agents** : ils peuvent partir d'un commit ancien (`c5a1441`). Toujours
-  commencer par fusionner la branche de travail et vérifier `git log -1`.
-- **Fusions** : pour `CHANGELOG.md`, garder les deux côtés convient. Pour
-  `paper/OUTLINE.fr.md`, **non** : un tableau finit avec des lignes en double. Garder une
-  ligne par affirmation et y ajouter les notes « État ».
-- **Données hors dépôt** : Swiss Dwellings, les sorties DiffPlanner et Graph2Plan étaient
-  dans le scratchpad de cette session et seront perdues. Leur provenance (URL, commit,
-  SHA-256, commandes) est dans `lab/archlux_by_models/results/*.md` et `paper/ARTIFACT.md`.
-- Les fichiers pré-enregistrés ne se modifient jamais ; un écart s'écrit dans la section
-  « Deviations from the preregistration » du fichier de résultats.
+- Fusions : `CHANGELOG.md`, garder les deux côtés ; `paper/OUTLINE.fr.md`, une ligne par
+  affirmation, avec ses notes « État ».
