@@ -14,11 +14,16 @@ from archlux._deprecation import renamed_parameters
 from archlux.arrays import FloatVector
 from archlux.certify.bound import (
     PolicyCalibration,
+    SelectionCalibration,
+    bound_policy_plan,
+    bound_selected_plan,
+    bound_selection_adjusted,
     check_calibration,
     policy_settings,
 )
 from archlux.errors import InvalidInput
 from archlux.light.protocol import Surrogate
+from archlux.types import PerformanceBound
 
 if TYPE_CHECKING:
     from archlux.certify.bound import Calibration
@@ -111,14 +116,14 @@ def _check_count(name: str, value: object, *, low: int) -> None:
 
 
 def _check_policy(
-    calibration: Calibration | PolicyCalibration | None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None,
     objective: Surrogate | None,
     *,
     budget: float | None,
     tiling: bool,
     optimizer: _Optimizer,
 ) -> None:
-    """Refuse a policy calibration fitted for another policy than this call's.
+    """Refuse a policy or selection calibration fitted for another policy than this call's.
 
     Parameters
     ----------
@@ -134,7 +139,7 @@ def _check_policy(
     InvalidInput
         The calibration's ``settings`` differ from :func:`policy_settings` of this call.
     """
-    if not isinstance(calibration, PolicyCalibration):
+    if not isinstance(calibration, PolicyCalibration | SelectionCalibration):
         return
     expected = _policy_of(objective, budget=budget, tiling=tiling, optimizer=optimizer)
     if calibration.settings != expected:
@@ -144,6 +149,36 @@ def _check_policy(
             f"not for this call's {dict(expected)}",
             "legalize with the settings the calibration was fitted for, or recalibrate",
         )
+
+
+def _bound_returned(
+    value: float,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration,
+    *,
+    uncertainty: float,
+) -> PerformanceBound | None:
+    """Bound the plan Frank-Wolfe returned, in the regime its calibration allows.
+
+    Parameters
+    ----------
+    value
+        Prediction ``mu`` at the returned plan.
+    calibration
+        Passive (``selected`` regime), policy (``policy_calibrated``) or selection
+        (``selection_adjusted``) calibration.
+    uncertainty
+        ``sigma`` at the returned plan.
+
+    Returns
+    -------
+    PerformanceBound or None
+        The interval, or ``None`` when it cannot be published.
+    """
+    if isinstance(calibration, SelectionCalibration):
+        return bound_selection_adjusted(value, calibration, uncertainty=uncertainty)
+    if isinstance(calibration, PolicyCalibration):
+        return bound_policy_plan(value, calibration, uncertainty=uncertainty)
+    return bound_selected_plan(value, calibration, uncertainty=uncertainty)
 
 
 def _policy_of(
@@ -204,7 +239,8 @@ def legalize_policy_settings(
 
 
 def _check_calibration(
-    objective: Surrogate | None, calibration: Calibration | PolicyCalibration | None
+    objective: Surrogate | None,
+    calibration: Calibration | PolicyCalibration | SelectionCalibration | None,
 ) -> None:
     """Refuse a calibration that cannot bound the objective.
 
