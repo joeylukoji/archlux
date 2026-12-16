@@ -81,5 +81,16 @@ comme une limite mesurée (résultat négatif) et non comme un résultat (`PLAN.
 | 9 | DOI Zenodo, auteurs avec ORCID, documentation publiée | Artefact | PLAN 8 |
 | 10 | Relecture avec la grille d'un relecteur, plus une personne extérieure | Soumission | PLAN 9.2 |
 
+**État du n° 9 (2026-12-16).** Fait dans le dépôt : `.zenodo.json` (métadonnées de
+l'archive, sans DOI ni ORCID inventés), l'article en `preferred-citation` de
+`CITATION.cff`, `requirements-lock.txt` installé par le `Dockerfile` (CPython 3.13, avec
+`make`), publication de la documentation par `.github/workflows/docs.yml`
+(`mkdocs build --strict`, déploiement depuis `main` seulement), section « Artifact
+available » de `REPRODUCING.md` et [`ARTIFACT.md`](ARTIFACT.md). Reste à faire par une
+personne, avec ses comptes : relier Zenodo au dépôt GitHub, activer GitHub Pages
+(source GitHub Actions), publier une release, recopier le DOI obtenu dans `CITATION.cff`
+et en badge dans le README, ajouter les noms et ORCID des auteurs (liste dans
+`ARTIFACT.md`).
+
 **Revues visées** pour ce titre : Automation in Construction, Building and Environment,
 Journal of Building Performance Simulation ; en conférence, CAADRIA, eCAADe ou SimAUD.
