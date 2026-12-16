@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — repair baselines and ablations, measured (PLAN.md 6.5)
+
+- `results/p65_repair_baselines.{md,_raw.csv,_manifest.json}` (`python experiments/p65_repair_baselines.py results 90 40 5`, 8 min on 4 cores), run after the MILP area-slack fix (56e2b85). Guillotine plans of 4 to 8 rooms: valid 39/40 (archlux), 27/40 (grid snapping), 40/40 (MILP); the fixed relative order costs +0.200 m of L1 displacement [0.072 ; 0.359] (+6.7 %) on the 39 shared cases, archlux within 1 mm of the MILP on 29/39. 2 x 2 plans: 90/90 for every method, archlux at the MILP optimum on all. Without tiling: 37/90 and 0/40.
+- `docs/formulas/repair-baselines(.fr).md`: "Measured (6.5)" section; the page is in the site navigation and the formula catalogue.
+- `paper/OUTLINE.fr.md`: "État (6.5)" note in the legalisation row.
+
 ### Fixed — stale ablation results: the bootstrap-ensemble pass is reproducible again
 
 - Cause of the "known limit" found while timing `make paper`: not nondeterminism (two runs of `experiments/ablations.py` at the same commit are byte-identical), but stale files. Commit 04061bb ("Make the DenseSurrogate gradient trustworthy") changed `DenseSurrogate.fit` on purpose (frozen translation-dependent descriptors, weight decay, cosine step) and regenerated the gradient benches, but not `results/ablations*`; the commit before it reproduces the committed files byte for byte. The change was intended, so the files are regenerated rather than the training reverted.

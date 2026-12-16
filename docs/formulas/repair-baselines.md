@@ -150,6 +150,33 @@ assert resemblance(solution.plan, plan).program_kept
 - **Not** a plan-quality score: resemblance to a faulty input rewards keeping its faults;
   the source columns say how much of the intent came back.
 
+## Measured (6.5)
+
+Synthetic inputs only (90 2 × 2 plans of milestone 2, 40 guillotine plans of 4 to 8
+rooms with a load-bearing wall), main configuration `tiling=True`, `repair_budget=4`,
+MILP time limit 5 (deterministic units). Every output judged by `verify_exactly` and
+`validate_plan`; Wilson 95 % intervals (one case per plan).
+
+- **2 × 2 plans**: archlux, grid snapping and the MILP all repair 90/90, and archlux
+  reaches the MILP optimum on every case (cost of the fixed order 0.000 m).
+- **Guillotine plans**: valid 39/40 [87.1 ; 99.6] for archlux, 27/40 [52.0 ; 79.9] for
+  grid snapping, 40/40 [91.2 ; 100.0] for the MILP (30 optimal, 10 stopped at the time
+  limit with a feasible plan). On the 39 cases both repair, archlux's L1 displacement is
+  3.203 m against 3.003 m: the fixed relative order costs **+0.200 m [0.072 ; 0.359]
+  (+6.7 %)**, and archlux is within 1 mm of the MILP on 29/39. The MILP repairs the one
+  case archlux refuses (another order existed).
+- **Resemblance** barely moves: mean IoU to the input 0.867 (archlux), 0.866 (MILP),
+  adjacency Jaccard 0.561 and 0.556. Every valid repair keeps the program.
+- **Ablations of archlux**: without tiling, 37/90 and 0/40 valid, so tiling carries the
+  repair; the repair budget changes little (0 → 39/40 already, 8 or 16 lower the L1 sum
+  to 3.138 m); `min_width` 0 drops to 12/40 (the LP crushes rooms), 3 m to 21/40 (the
+  floor binds); without the load-bearing wall, 38/40.
+
+Read: the fixed order is cheap but not free on plans of 4 to 8 rooms, and tiling, not the
+budget, is what makes the repair succeed. Not measured: generated plans (their grids are
+far larger), and the continuous optimum where the MILP timed out. Full tables:
+[`results/p65_repair_baselines.md`](https://github.com/joeylukoji/archlux/blob/main/results/p65_repair_baselines.md).
+
 ## Source
 
 - Meller, R. D., Chen, W., Sherali, H. D. (2007). Applying the sequence-pair

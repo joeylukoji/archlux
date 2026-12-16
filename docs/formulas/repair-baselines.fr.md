@@ -156,6 +156,34 @@ assert resemblance(solution.plan, plan).program_kept
 - **Pas** une note de qualité du plan : ressembler à une entrée fautive récompense le fait
   de garder ses défauts ; les colonnes « source » disent combien de l'intention revient.
 
+## Mesuré (6.5)
+
+Entrées synthétiques seulement (90 plans 2 × 2 du jalon 2, 40 plans en guillotine de 4 à
+8 pièces avec un mur porteur), configuration principale `tiling=True`,
+`repair_budget=4`, limite du MILP 5 (unités déterministes). Chaque sortie est jugée par
+`verify_exactly` et `validate_plan` ; intervalles de Wilson à 95 % (un cas par plan).
+
+- **Plans 2 × 2** : archlux, l'accrochage à la grille et le MILP réparent 90/90, et
+  archlux atteint l'optimum du MILP sur tous les cas (coût de l'ordre fixé : 0,000 m).
+- **Plans en guillotine** : valides 39/40 [87,1 ; 99,6] pour archlux, 27/40
+  [52,0 ; 79,9] pour la grille, 40/40 [91,2 ; 100,0] pour le MILP (30 optimaux, 10
+  arrêtés à la limite de temps avec un plan faisable). Sur les 39 cas réparés par les
+  deux, le déplacement L1 d'archlux vaut 3,203 m contre 3,003 m : l'ordre relatif fixé
+  coûte **+0,200 m [0,072 ; 0,359] (+6,7 %)**, et archlux est à moins de 1 mm du MILP
+  sur 29/39. Le MILP répare le seul cas qu'archlux refuse (un autre ordre existait).
+- **Ressemblance** quasi inchangée : IoU moyenne à l'entrée 0,867 (archlux), 0,866
+  (MILP), Jaccard d'adjacence 0,561 et 0,556. Toute réparation valide garde le
+  programme.
+- **Ablations d'archlux** : sans pavage, 37/90 et 0/40 valides, c'est donc le pavage qui
+  porte la réparation ; le budget de réparation change peu (0 donne déjà 39/40 ; 8 ou 16
+  abaissent la somme L1 à 3,138 m) ; `min_width` à 0 tombe à 12/40 (le PL écrase des
+  pièces), à 3 m à 21/40 (le plancher contraint) ; sans mur porteur, 38/40.
+
+Lecture : l'ordre fixé coûte peu, mais pas rien, sur des plans de 4 à 8 pièces, et c'est
+le pavage, pas le budget, qui fait réussir la réparation. Non mesuré : les plans générés
+(leurs grilles sont bien plus grandes) et l'optimum continu là où le MILP s'est arrêté.
+Tableaux complets : [`results/p65_repair_baselines.md`](https://github.com/joeylukoji/archlux/blob/main/results/p65_repair_baselines.md).
+
 ## Source
 
 - Meller, R. D., Chen, W., Sherali, H. D. (2007). Applying the sequence-pair

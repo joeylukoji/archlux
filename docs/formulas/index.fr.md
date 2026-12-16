@@ -30,6 +30,7 @@ Les pages `formulas/` expliquent *quelle égalité* est codée, et d'où elle vi
 | Gradient J4 | `light.validation` | [Validation du gradient](gradient-validation.md) | accord de signe |
 | Frank-Wolfe | `solve.frank_wolfe` | [Frank-Wolfe](frank-wolfe.md) | itérés exacts ; gap d'opt. |
 | Scalarisation par pièce | `light.scalarisation` | [Scalarisation](scalarisation.md) | **aucune garantie** (une direction) |
+| Baselines de réparation 6.5 | `bench.milp_repair`, `bench.grid_snap` | [Baselines de réparation](repair-baselines.md) | preuve exacte de chaque sortie ; MILP optimal sur sa grille |
 | Statistique J5 | `uq.conformal` | [Prédiction conforme](statistics.md) | probabiliste |
 
 ## Comment lire une fiche
