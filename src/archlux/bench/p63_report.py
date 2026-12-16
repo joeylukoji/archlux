@@ -128,6 +128,10 @@ def repeated_gains(
 def _write_raw(path: Path, test: RoomTable, predictions: dict[str, Prediction]) -> None:
     """One row per test room and model.
 
+    Target and prediction are written with ``repr`` (exact round trip): rounded values
+    tie, and the ranks recomputed from the file would then differ from the report's
+    (the analytic baseline's predictions span about 1e-5).
+
     Parameters
     ----------
     path
@@ -149,8 +153,8 @@ def _write_raw(path: Path, test: RoomTable, predictions: dict[str, Prediction]) 
                         test.site[i],
                         test.room[i],
                         f"{test.area[i]:.4f}",
-                        f"{test.target[i]:.6g}",
-                        f"{prediction.mean[i]:.6g}",
+                        repr(float(test.target[i])),
+                        repr(float(prediction.mean[i])),
                     ]
                 )
 
