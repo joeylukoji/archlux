@@ -8,6 +8,14 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — per-room surrogate and explicit scalarisation (PLAN.md 6.1)
+
+- `light.protocol.PerRoomGradientSurrogate` (`gradient_rooms`, the per-room Jacobian) and `room_jacobian`, its default adapter: finite differences of `evaluate_rooms` when a per-room surrogate has no `gradient_rooms`, so existing implementations keep working. `AnalyticSurrogate` and `SplitFluxOracle` return their exact block-diagonal Jacobian (`separable_room_jacobian`).
+- `light.scalarisation` (`Scalarisation`, `scalarise`, `room_intensities`) and `Daylight(..., scalarisation=...)`, also `archlux.light.Scalarisation`: Frank-Wolfe maximises an explicit scalar of the room intensities, `"area_mean"` (area-weighted mean), `"soft_min"` (log-sum-exp smooth minimum) or `"share_above"` (sigmoid-smoothed share above a threshold). `types.ScalarisationKind`, `types.SCALARISATIONS`. Formulas: `docs/formulas/scalarisation.md`.
+- `validation.validate_scalarisation`, called by `legalize`: refuses an unknown name, a non-positive temperature, `share_above` without a threshold, a surrogate without `evaluate_rooms` and a conformal margin mixed with a scalarisation (`InvalidInput`, field `scalarisation`, with the fix).
+- `bench.stats.mcnemar_exact` and `bench.stats.holm_adjusted`.
+- `experiments/p61_per_room.py` (`bench.per_room_study`, `bench.per_room_report`): results in `results/p61_per_room.md`. Negative: no scalarisation reduces the share of variants with a room on the regulatory `min_width` (0.90 m) against the plan-level surrogate (54.9 %; `soft_min` 48.4 %, Holm p = 0.44). Run on the 23 generated plans held by the repository, not the preregistered 40 (deviation stated on the page).
+
 ### Added — readers for raster plans and generated boxes
 
 - `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).
