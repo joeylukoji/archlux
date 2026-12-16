@@ -30,6 +30,9 @@ def test_one_case_runs_every_method_and_every_ablation() -> None:
     assert ("no_walls", "milp") in keys
     main = {r["method"]: r for r in rows if r["config"] == "main"}
     assert main["archlux"]["valid"] is True
+    assert main["archlux"]["validator_valid"] is True
+    # valid = exact proof AND independent validator (which also checks the minimum width).
+    assert all(r["validator_valid"] is True for r in rows if r["valid"] is True)
     assert main["milp"]["milp_status"] == "optimal"
     # On a 2 x 2 plan the fixed order is the global optimum.
     assert abs(float(str(main["archlux"]["l1_m"])) - float(str(main["milp"]["l1_m"]))) < 1e-6

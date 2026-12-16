@@ -23,11 +23,14 @@ Then the ablations, on archlux (and the grid baseline where the knob applies to 
 no tiling, repair budget 0/4/8/16, minimum width, no load-bearing wall (where the MILP is
 run again, since freeing the walls changes the global optimum too).
 
-Every output is judged by the same exact proof (:func:`archlux.certify.verify_exactly`),
-never by the method's own claim, and compared to the proposed plan
-(:func:`archlux.bench.resemblance.resemblance`), which is all a method sees, and to the
-clean source plan, the intent the fault hid (IoU and adjacency only). No timing column: the rows are
-byte-stable (CP-SAT runs on a deterministic time limit).
+Every output is judged by the same two checks, never by the method's own claim: the exact
+proof (:func:`archlux.certify.verify_exactly`) and the independent validator
+(:func:`archlux.certify.validate_plan`, which also checks the minimum width the proof
+leaves to the polytope); ``valid`` is their conjunction. Each output is then compared to
+the proposed plan (:func:`archlux.bench.resemblance.resemblance`), which is all a method
+sees, and to the clean source plan, the intent the fault hid. No timing column. The plans
+are reproducible (CP-SAT runs on a deterministic time limit); the CP-SAT lower bound may
+drift in its third digit between runs (interleaved workers).
 """
 
 from __future__ import annotations
@@ -46,6 +49,7 @@ from archlux.bench.repair_report import summarize_repair
 from archlux.bench.resemblance import resemblance
 from archlux.bench.seeds import derive
 from archlux.certify.proof import verify_exactly
+from archlux.certify.validation import validate_plan
 from archlux.data.corruption import corrupt
 from archlux.data.guillotine import guillotine_scenario, jitter
 from archlux.data.synthetic import b1_context, generate_corpus
@@ -73,7 +77,7 @@ binds, 0 lets the LP crush a room, 2 and 3 m bind."""
 
 FIELDS = (
     "set", "case", "n_rooms", "config", "method", "outcome", "valid", "overlap", "gaps",
-    "areas_ok", "structure_kept", "mean_iou", "min_iou", "adjacency_jaccard",
+    "areas_ok", "structure_kept", "validator_valid", "mean_iou", "min_iou", "adjacency_jaccard",
     "program_kept", "rooms_kept", "mean_displacement_m", "max_displacement_m", "l1_m",
     "source_iou", "source_adjacency_jaccard",
     "milp_status", "milp_objective_m", "milp_bound_m", "milp_gap",
@@ -170,6 +174,10 @@ def _judged(case: RepairCase, context: Context, config: str, method: str, out: P
     if isinstance(out, str):
         return row | {"outcome": out, "valid": False}
     proof = verify_exactly(out, context, reference=case.plan)
+    checked = validate_plan(out, context, reference=case.plan).valid
+    row |= {"outcome": "repaired", "valid": proof.valid and checked, "overlap": proof.overlap}
+    row |= {"gaps": proof.gaps, "areas_ok": proof.areas_ok, "structure_kept": proof.structure_kept}
+    row |= {"validator_valid": checked}
     looks, intent = resemblance(out, case.plan), resemblance(out, case.source)
     row |= {"outcome": "repaired", "valid": proof.valid, "overlap": proof.overlap}
     row |= {"gaps": proof.gaps, "areas_ok": proof.areas_ok, "structure_kept": proof.structure_kept}
@@ -365,8 +373,10 @@ def _header(cases: Sequence[RepairCase], *, seed: int, time_limit: float, jitter
         f"coordinate jittered by up to {jitter_m:.2f} m; one load-bearing wall spanning the "
         "building, minimum areas at 70-100 % of the smallest room of each type, minimum "
         "width 1 m. Main configuration: `tiling=True`, `repair_budget=4`. Every output is "
-        "judged by `certify.verify_exactly`; resemblance is measured against the proposed "
-        "plan (`bench.resemblance`). MILP: CP-SAT over all pairwise and room-wall "
+        "judged by `certify.verify_exactly` and `certify.validate_plan` (minimum width "
+        "included). Resemblance (`bench.resemblance`) is measured against the proposed "
+        "plan and, in the *source* columns, against the clean plan before the fault; its "
+        "means are over each method's valid repairs. MILP: CP-SAT over all pairwise and room-wall "
         f"disjunctions, {DEFAULT_STEP_M:.2f} m grid plus the input edges, deterministic "
         f"time limit {time_limit:g}, warm started from archlux's plan; optimal means optimal "
         "on that discretized domain. Formulas: `docs/formulas/repair-baselines.md`. "
