@@ -44,7 +44,7 @@ from archlux.bench.selection import (
 )
 from archlux.data.provenance import SampleId, split_by_group
 from archlux.errors import InvariantViolation
-from archlux.light.protocol import Glazing, PerRoomSurrogate, Surrogate
+from archlux.light.protocol import Glazing, PerRoomSurrogate, Surrogate, room_jacobian
 from archlux.seeds import derive
 from archlux.types import Indicator, Orientation, Plan, Room
 from archlux.uq.conformal import ConformalCalibrator
@@ -153,6 +153,27 @@ class RoomAffineSurrogate:
         """
         rooms = np.asarray(self.base.evaluate_rooms(x, orientation, glazing=glazing))
         return self.offset + self.scale * rooms
+
+    def gradient_rooms(
+        self, x: np.ndarray, orientation: Orientation, *, glazing: Glazing | None = None
+    ) -> np.ndarray:
+        """Per-room Jacobian: ``scale`` times the base's (the offsets are constants).
+
+        Parameters
+        ----------
+        x : numpy.ndarray
+            Decision vector.
+        orientation : Orientation
+            Azimuth.
+        glazing : Glazing or None, optional
+            Passed through.
+
+        Returns
+        -------
+        numpy.ndarray
+            Shape ``(n_rooms, len(x))``, via :func:`~archlux.light.protocol.room_jacobian`.
+        """
+        return self.scale * room_jacobian(self.base, x, orientation, glazing=glazing)
 
     def evaluate(
         self, x: np.ndarray, orientation: Orientation, *, glazing: Glazing | None = None

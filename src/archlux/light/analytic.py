@@ -22,7 +22,7 @@ from typing import ClassVar
 import numpy as np
 
 from archlux._deprecation import Alias, lazy_aliases, renamed_attributes
-from archlux.light.protocol import Glazing
+from archlux.light.protocol import Glazing, separable_room_jacobian
 from archlux.orient.circular import encode_orientation, sector
 from archlux.types import Indicator, Orientation, indicator_sign
 
@@ -235,6 +235,32 @@ class AnalyticSurrogate:
         """
         del glazing
         return self._parts(x, orientation) * indicator_sign(self.target_indicator)
+
+    def gradient_rooms(
+        self, x: np.ndarray, orientation: Orientation, *, glazing: Glazing | None = None
+    ) -> np.ndarray:
+        """Jacobian of :meth:`evaluate_rooms`, exact (PLAN.md 6.1).
+
+        Each room's value depends on its own four fields only, so the Jacobian is the
+        plan gradient on a block diagonal
+        (:func:`~archlux.light.protocol.separable_room_jacobian`). Same kink convention
+        as :meth:`gradient`.
+
+        Parameters
+        ----------
+        x
+            Decision vector of the plan.
+        orientation
+            Azimuth of the plan.
+        glazing
+            Ignored.
+
+        Returns
+        -------
+        numpy.ndarray
+            Shape ``(n_rooms, len(x))``.
+        """
+        return separable_room_jacobian(self.gradient(x, orientation, glazing=glazing))
 
     def _parts(self, x: np.ndarray, orientation: Orientation) -> np.ndarray:
         """Positive score of each room, without the sign of the indicator.
