@@ -62,6 +62,8 @@ def test_the_p63_experiment_writes_its_three_files(
         rows = list(csv.DictReader(handle))
     assert set(rows[0]) == {"model", "apartment", "site", "room", "area", "target", "prediction"}
     assert len({r["model"] for r in rows}) == 5
+    # LF only, as git stores it: otherwise the manifest's SHA-256 never matches the commit.
+    assert b"\r" not in (out / "p63_baselines_raw.csv").read_bytes()
     page = (out / "p63_baselines.md").read_text(encoding="utf-8")
     for needle in (
         "floor area alone",
