@@ -41,6 +41,16 @@ from scipy import ndimage as ndi
 
 from archlux.data.plan_labels import declared_area, room_type_of
 from archlux.data.plan_polygons import DrawnPlan, RawRoom, assemble_drawn_plan
+from archlux.data.raster_marks import (
+    blue_ink,
+    covered_spaces,
+    dashes,
+    door_chords,
+    door_leaves,
+    green_ink,
+    thin_strays,
+)
+from archlux.data.raster_typing import covered_names, unlabelled_names
 from archlux.errors import InvalidInput
 from archlux.types import Regulation
 
@@ -50,6 +60,7 @@ _REACH_PX = 25
 """Largest move of a label anchor onto its room, in pixels."""
 
 _SPECKLE_PX = 40
+_MIN_COVERED_M2 = 1.5
 """Barrier components smaller than this, in pixels, are text or dots, not walls."""
 
 
@@ -96,9 +107,11 @@ def _ink(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     img = rgb.astype(float)
     r, g, b = img[..., 0], img[..., 1], img[..., 2]
     high, low = img.max(axis=-1), img.min(axis=-1)
-    grey = (high - low < 25) & (high < 235)
+    chroma = high - low
+    # light pixels must be neutral: the anti-aliased rim of a blue swing is pale, not grey
+    grey = (chroma < 25) & (high < 235) & ((chroma < 12) | (high < 170))
     green = (g - r > 40) & (g - b > 25)
-    fixtures = (g - r > 40) & (b - r > 40) & (np.abs(g - b) < 60)
+    fixtures = (g - r > 25) & (b - r > 25) & (np.abs(g - b) < 25)  # pale cyan, not blue rims
     barrier = grey | green
     # Speckles (anti-aliased letters, dots) are not walls: drop tiny components.
     blobs, _ = ndi.label(barrier, structure=np.ones((3, 3), bool))
@@ -150,7 +163,9 @@ def _dilate(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     return dilated > 0
 
 
-def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndarray:
+def _extend_runs(
+    barrier: np.ndarray, runs: np.ndarray, cross: np.ndarray, door_px: int
+) -> np.ndarray:
     """Extend every horizontal wall run towards the next barrier, if it is a door away.
 
     A door is a gap between the end of a wall and the next wall, which may run along
@@ -164,6 +179,10 @@ def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndar
         Boolean barrier mask.
     runs : numpy.ndarray
         Horizontal wall runs, a subset of ``barrier``.
+    cross : numpy.ndarray
+        Vertical wall runs. A run that ends on one meets a wall there (a T or an L
+        junction), not a door: it is not extended, or every partition meeting a
+        corridor would be carried across it.
     door_px : int
         Widest gap bridged, in pixels.
 
@@ -179,12 +198,16 @@ def _extend_runs(barrier: np.ndarray, runs: np.ndarray, door_px: int) -> np.ndar
         for end in np.flatnonzero(edges == -1):  # first pixel after a run
             ahead = barrier[i, end : min(width, end + door_px)]
             hit = np.flatnonzero(ahead)
-            if hit.size and hit[0] > 0:
+            if hit.size and hit[0] > 0 and not cross[max(0, i - 3) : i + 4, end - 3 : end].any():
                 added[i, end : end + hit[0]] = True
         for start in np.flatnonzero(edges == 1):  # first pixel of a run
             behind = barrier[i, max(0, start - door_px) : start][::-1]
             hit = np.flatnonzero(behind)
-            if hit.size and hit[0] > 0:
+            if (
+                hit.size
+                and hit[0] > 0
+                and not cross[max(0, i - 3) : i + 4, start : start + 3].any()
+            ):
                 added[i, start - hit[0] : start] = True
     return added
 
@@ -210,8 +233,8 @@ def _bridge_doors(barrier: np.ndarray, door_px: int, wall_run_px: int) -> np.nda
     thick = _dilate(barrier, (3, 3))
     horizontal = _dilate(_erode(thick, (1, wall_run_px)), (1, wall_run_px)) & thick
     vertical = _dilate(_erode(thick, (wall_run_px, 1)), (wall_run_px, 1)) & thick
-    out = thick | _extend_runs(thick, horizontal, door_px)
-    bridged: np.ndarray = out | _extend_runs(thick.T, vertical.T, door_px).T
+    out = thick | _extend_runs(thick, horizontal, vertical, door_px)
+    bridged: np.ndarray = out | _extend_runs(thick.T, vertical.T, horizontal.T, door_px).T
     return bridged
 
 
@@ -425,10 +448,8 @@ def _anchor(
     return out
 
 
-def _name(
-    index: int, texts: list[str], fixtures: np.ndarray, regions: np.ndarray, scale: float
-) -> str:
-    """Name of a room: its labels, else what its fixtures say, else empty.
+def _name(index: int, texts: list[str]) -> str:
+    """Name of a room from its labels, the largest declared area first; empty if none.
 
     Parameters
     ----------
@@ -436,25 +457,13 @@ def _name(
         Room index.
     texts : list of str
         Labels anchored in the room.
-    fixtures : numpy.ndarray
-        Cyan fixture mask (toilet, basin, bathtub).
-    regions : numpy.ndarray
-        Room index per pixel, walls split.
-    scale : float
-        Pixels per metre.
 
     Returns
     -------
     str
-        The room's name; several labels are joined, the largest declared area first.
-        A room without label but with fixtures is a WC under 3 m², a bathroom above.
+        The labels joined by ``" | "``, or ``""``.
     """
-    if texts:
-        return " | ".join(sorted(texts, key=lambda t: -(declared_area(t) or 0.0)))
-    mask = regions == index
-    if np.sum(fixtures & mask) < 0.02 * scale**2:  # less ink than a basin
-        return ""
-    return "WC" if np.sum(mask) < 3.0 * scale**2 else "SdB"
+    return " | ".join(sorted(texts, key=lambda t: -(declared_area(t) or 0.0)))
 
 
 def _wall_lines(rooms_px: np.ndarray, axis: int, min_run: int, window: int) -> np.ndarray:
@@ -585,6 +594,47 @@ def _drop_small(regions: np.ndarray, anchors: dict[int, list[str]], min_px: floa
     return relabelled
 
 
+def _merge_fragments(
+    regions: np.ndarray, anchors: dict[int, list[str]], soft: np.ndarray, min_contact_px: int
+) -> np.ndarray:
+    """Give every unlabelled region cut off by a bridged gap to the labelled region beyond.
+
+    :func:`_bridge_doors` closes door gaps by extending wall runs; when a corridor is no
+    wider than a door, a run can be extended across it and cut it in two. Such a cut is
+    made of bridged pixels only: the unlabelled piece joins the smallest labelled
+    region it shares a long enough bridged boundary with, the corridor it was cut from.
+
+    Parameters
+    ----------
+    regions : numpy.ndarray
+        Region index per pixel.
+    anchors : dict of int to list of str
+        Labels per region.
+    soft : numpy.ndarray
+        Pixels added by the bridging, not drawn.
+    min_contact_px : int
+        Shortest bridged boundary that joins two regions, in pixels.
+
+    Returns
+    -------
+    numpy.ndarray
+        Region index per pixel, renumbered from 1.
+    """
+    out = regions.copy()
+    sizes = np.bincount(regions.ravel())
+    for index in sorted(set(range(1, len(sizes))) - set(anchors), key=lambda i: sizes[i]):
+        mine = out == index
+        reach = ndi.binary_dilation(mine, iterations=12, mask=mine | soft)  # across a wall run
+        touched = out[_dilate(reach & soft, (3, 3)) & ~mine]
+        counts = np.bincount(touched[np.isin(touched, list(anchors))], minlength=1)
+        joined = np.flatnonzero(counts >= min_contact_px)
+        if joined.size:  # the corridor that was cut, not the room it opens on
+            out[mine] = int(joined[np.argmin(sizes[joined])])
+    _, renumbered = np.unique(out, return_inverse=True)
+    result: np.ndarray = renumbered.reshape(out.shape)
+    return result
+
+
 def read_raster(
     rgb: np.ndarray,
     *,
@@ -633,37 +683,111 @@ def read_raster(
     if rgb.ndim != 3 or rgb.shape[2] < 3:
         raise InvalidInput("rgb", f"expected an (h, w, 3) image, got shape {rgb.shape}")
     barrier, fixtures = _ink(rgb[..., :3])
+    strays = thin_strays(barrier)
+    barrier &= ~(door_leaves(rgb, barrier, max(4, wall_px // 2)) | strays)
+    blue = blue_ink(rgb)
+    chords = door_chords(blue, barrier, door_px // 3, int(door_px * 1.4))
+    barrier |= chords
     closed = _bridge_doors(barrier, door_px, wall_run_px=2 * wall_px)
     rough, _ = _regions(closed, min_side_px=max(3, wall_px))
-    anchors = _anchor(rough, labels)
-    scale = _scale(rough, anchors, px_per_m)
-    interior, footprint = _regions(closed, min_side_px=max(3, int(min_side_m * scale)))
+    scale = _scale(rough, _anchor(rough, labels), px_per_m)
+    min_side = max(3, int(min_side_m * scale)) | 1  # odd: an even square shifts the opening
+    interior, footprint = _regions(closed, min_side_px=min_side)
     interior = _split_by_anchors(interior, labels)
     interior = _drop_small(interior, _anchor(interior, labels), min_room_m2 * scale**2)
-    anchors = _anchor(interior, labels)
+    soft = closed & ~_dilate(barrier, (3, 3))
+    interior = _merge_fragments(interior, _anchor(interior, labels), soft, int(0.5 * scale))
+    near = _dilate(footprint, (int(0.3 * scale) | 1,) * 2)
+    outline_ink = blue | dashes(rgb, max(4, int(0.08 * scale)), int(0.6 * scale)) | (strays & near)
+    covered = covered_spaces(outline_ink, closed, footprint, max(3, int(0.3 * scale)), min_side)
+    covered = _drop_small(covered, {}, _MIN_COVERED_M2 * scale**2)
     rooms_px = _split_walls(interior, footprint)
-    count = int(rooms_px.max())
-    if count == 0:
+    rooms_px = np.where(covered > 0, covered + interior.max(), rooms_px)
+    if int(rooms_px.max()) == 0:
         raise InvalidInput("rgb", "no enclosed room found")
-    cells, xs, ys = _cell_labels(rooms_px, int(0.4 * scale), max(3, int(cell_m * scale)))
-    names, raw = [], []
-    height = rgb.shape[0]
-    for index in range(1, count + 1):
-        name = _name(index, anchors.get(index, []), fixtures, rooms_px, scale)
-        names.append(name)
-        boxes = _boxes(cells, index, xs, ys)
-        if not boxes:
-            continue
-        ring = _union_ring(boxes)
-        pts = tuple((x / scale, (height - y) / scale) for x, y in ring)
-        first = name.split(" | ")[0]
-        raw.append(RawRoom(f"r{index:02d}_{first}", name, pts, declared_area(first)))
+    marks = {"fixtures": fixtures, "blue": blue, "green": green_ink(rgb), "chords": chords}
+    marks["pale_green"] = green_ink(rgb, pale=True)
+    marks["outside"] = ~footprint  # covered spaces included: a porch is outdoors
+    anchors = _anchor(np.where(covered > 0, rooms_px, interior), labels)
+    names = _room_names(anchors, interior, covered, marks, scale)
+    raw = _raw_rooms(rooms_px, names, scale, cell_m)
     drawn = assemble_drawn_plan(
         [r if room_type_of(r.label) else _untyped(r) for r in raw],
         regulation=regulation,
         snap=0.02,
     )
     return RasterReading(drawn, scale, rooms_px, tuple(names))
+
+
+def _room_names(
+    anchors: dict[int, list[str]],
+    interior: np.ndarray,
+    covered: np.ndarray,
+    marks: dict[str, np.ndarray],
+    scale: float,
+) -> list[str]:
+    """Name of every room and covered space: its labels, else what its drawing shows.
+
+    Parameters
+    ----------
+    anchors : dict of int to list of str
+        Labels per room index; covered spaces follow the interior rooms.
+    interior : numpy.ndarray
+        Interior room index per pixel, walls excluded.
+    covered : numpy.ndarray
+        Covered space index per pixel, from 1.
+    marks : dict of str to numpy.ndarray
+        Masks for :func:`~archlux.data.raster_typing.unlabelled_names`.
+    scale : float
+        Pixels per metre.
+
+    Returns
+    -------
+    list of str
+        Names, room index 1 first.
+    """
+    rooms = int(interior.max())
+    unnamed = [i for i in range(1, rooms + 1) if i not in anchors]
+    guessed = unlabelled_names(interior, unnamed, marks, scale)
+    porches = covered_names(covered, marks["chords"], marks["outside"], scale)
+    return [
+        _name(index, anchors.get(index, [])) or guessed.get(index) or porches.get(index - rooms, "")
+        for index in range(1, rooms + int(covered.max()) + 1)
+    ]
+
+
+def _raw_rooms(
+    rooms_px: np.ndarray, names: list[str], scale: float, cell_m: float
+) -> list[RawRoom]:
+    """Rectilinear outline of every room, on the wall axes, in metres (y up).
+
+    Parameters
+    ----------
+    rooms_px : numpy.ndarray
+        Room index per pixel, walls split.
+    names : list of str
+        Name of each room index, from 1.
+    scale : float
+        Pixels per metre.
+    cell_m : float
+        Two wall axes closer than this, in metres, are one.
+
+    Returns
+    -------
+    list of RawRoom
+        One per room with at least one cell.
+    """
+    cells, xs, ys = _cell_labels(rooms_px, int(0.4 * scale), max(3, int(cell_m * scale)))
+    height = rooms_px.shape[0]
+    raw = []
+    for index, name in enumerate(names, start=1):
+        boxes = _boxes(cells, index, xs, ys)
+        if not boxes:
+            continue
+        pts = tuple((x / scale, (height - y) / scale) for x, y in _union_ring(boxes))
+        first = name.split(" | ")[0]
+        raw.append(RawRoom(f"r{index:02d}_{first}", name, pts, declared_area(first)))
+    return raw
 
 
 def read_boxes(

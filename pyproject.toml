@@ -108,7 +108,7 @@ ignore = [
 "tests/*" = ["D", "ANN"]
 "experiments/*" = ["D", "ANN"]
 "scripts/*" = ["D", "ANN"]
-"lab/*" = ["D", "ANN"]
+"lab/*" = ["D", "ANN", "E501", "RUF046", "RUF059"]
 # `json_io` est la frontière avec des données non typées : `Any` y décrit exactement ce
 # qui entre, une valeur JSON quelconque. Le typage reprend ses droits dès la sortie des
 # fonctions, qui rendent toutes des types du modèle.

@@ -40,6 +40,8 @@ L-shaped living rooms, 0.3 m seams, balconies).
 | `plan_polygons.py` | Room polygons → plan. Straightens near-axis edges, keeps exterior spaces out of the tiling **unless the rooms enclose them** (a patio), cuts L/T rooms into rectangles fused by `RectilinearRoom`. |
 | `svg_plans.py` | SVG reader: `rect`, `polygon`, `polyline`, `path` (M/L/H/V/Z), transforms, `data-unit`, labels from `data-label`, `<title>` or a `<text>` inside the shape. |
 | `raster_plans.py` | Image reader in numpy/scipy only: ink masks, door bridging by ray extension of wall runs, label-seeded watershed, walls split between rooms, wall-axis grid, scale from the declared areas. Also `read_boxes`: a generator's overlapping room boxes arbitrated on pixels (smallest box wins, gaps to the nearest room) into a tiling of the outline. |
+| `raster_marks.py` | Marks of a builder's drawing: door leaves and swings (closed by a chord from the hinge), dimension lines, dashes, covered spaces (porch, terrace) outlined by dashes and posts. |
+| `raster_typing.py` | Names an unlabelled room from what is drawn in it: counter, fixtures, garage door or car, doors to the outside, windows, shape. |
 
 ### Correctness fixes in the core, found by these inputs
 
@@ -118,6 +120,8 @@ plan states net floor areas. The real reading errors:
 - the porch and the covered terrace are open on two sides, so they are read as
   outside.
 
+These were the first measurements; §7 fixes all three.
+
 ### Stress test (correction of corrupted plans)
 
 Each room edge moves by Gaussian noise of σ; 10 seeds per case and σ. *Valid* is the
@@ -182,13 +186,121 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
 |---|---|---|
 | Plans drawn by Claude (SVG) | **9.5** | 4/4 certified, 3 untouched, 1 justified correction; robust up to 10 cm noise. |
 | User's plan, vector transcription | **10** | Certified with no move; 11 rooms typed, including the L-shaped bedroom and hallway. |
-| User's plan, read from the image | **7** | Certified and fast (1.2 s), right scale, 9/10 rooms named; WC/hallway split wrong, porch and terrace missed, labels placed by hand. |
+| User's plan, read from the image | **9** | Certified; all 9 rooms, the porch and the covered terrace found, none extra; redrawn net areas 3-21 % above the declared ones (median 11 %), except the porch (3.3 m² for 4.7: a dimension line cuts it). Labels still placed by hand (§8). |
+| User's plan, read from the image without any text | **7** | Certified; garage, cellier, WC, SDB, three bedrooms, living room, porch and terrace found and named from the drawing alone; the `Dgt` is lost (its core split between its neighbours). |
+| Realistic builder plans drawn by Claude, read from the image | **9.8** | 9.97 clean, 9.89 after WebP compression (q50); 30/30 certified (§7). |
+| Realistic builder plans, read without any text | **9.5** | 9.73 clean, 9.53 after WebP; 95 % of types right on clean images; one plan in 30 not certified. |
 | Model outputs (RPLAN / DiffPlanner data) | **9** | 60/60 certified clean; 97 % at 5 cm noise, 90 % at 10 cm. |
 | Robustness to heavy noise (≥ 20 cm) | **6** | 78 % at 20 cm, 37 % at 40 cm, with honest refusals. |
 | Recent generative models (DiffPlanner, raw outputs) | **8.5** | 310/320 certified with every room kept (96.9 %, CI 94-98 %), room IoU 0.85; but one model only, the outline is snapped to 0.25 m (70.6 % on the exact outline), and the arbitration does most of the correcting. |
-| **Overall** | **8.3** | Plain mean of the six grades. |
+| Recent generative models asked for the user's kind of plan | **3** | DiffPlanner on the user's outline: 12/16 certified, but never a garage, kitchen, hallway, cellier, porch or terrace (RPLAN has no such classes); program Jaccard 0.33-0.60 (§7). |
+| **Overall** | **8.1** | Plain mean of the ten grades. |
 
-## 7. Limitations and next steps
+## 7. Realistic builder plans (like `plans/user_house.webp`)
+
+**Question.** Can a model produce plans like the user's (garage, cellier, `Dgt`, WC,
+porch, covered terrace, French labels with net areas), and can archlux read such a
+plan from its image and rebuild it?
+
+### The models cannot
+
+DiffPlanner was run on 16 copies of the user's own outline (`user_house_models.py`,
+`results/user_house_diffplanner.md`). It returns RPLAN's six classes only: never a
+garage, kitchen, hallway, cellier, porch or terrace. The program it draws matches the
+real one with a Jaccard index of 0.33-0.60; archlux certifies 12/16 after
+`read_boxes`. Figures: `results/figures/user_house_vs_diffplanner_user_*.svg`. No 2025-2026
+model with downloadable weights covers this kind of plan, so the plans were drawn by
+Claude instead.
+
+### Plans drawn by Claude
+
+`housegen.py` draws six single-storey templates after the user's house (`user`,
+`rectangle`, `l_shape`, `small`, `garage_front`, `suite`), with every width jittered by
+up to 8 % and an optional mirror: 30 plans with exact room polygons as ground truth.
+`builder_style.py` draws them in the builder's style: grey hatched walls, green
+windows and door leaves, blue door swings and dashed outlines of covered spaces with
+posts, cyan sanitary fixtures, a blue kitchen counter, red labels with
+`S xx,xx m2`, dimension lines. `realistic_bench.py` renders each plan at 67 px/m (the
+user's image is at 66.6), optionally compresses it to WebP, reads it with
+`read_raster`, certifies it, and scores it out of 10:
+
+| Criterion | Points |
+|---|---|
+| Rooms found (IoU ≥ 0.5), share of the ground truth | 3 |
+| Mean IoU, from 0.5 (0 points) to 0.9 (full) | 2 |
+| Types right, share of the ground truth | 2 |
+| Certified valid | 2 |
+| No extra region (0.5 for one) | 1 |
+
+Two label modes: **labels given** (each name placed where the plan prints it, as an
+OCR or the user would) and **no text** (archlux names the rooms from the drawing).
+Reproduce with `realistic_bench.py --labels oracle|none [--webp 50]` then
+`summary.py`; full table in `results/realistic.md`.
+
+| Mode | Score /10 | Rooms found | Mean IoU | Types right | Certified | Extra |
+|---|--:|--:|--:|--:|--:|--:|
+| labels given, clean PNG | **9.97** | 326/326 | 0.920 | 326/326 | 30/30 | 0 |
+| labels given, WebP q50 | **9.89** | 325/326 | 0.917 | 324/326 | 30/30 | 3 |
+| no text, clean PNG | **9.73** | 322/326 | 0.911 | 310/326 | 29/30 | 0 |
+| no text, WebP q50 | **9.53** | 318/326 | 0.899 | 299/326 | 29/30 | 3 |
+
+The first run, before any of the changes below, scored **6.94** with labels given.
+
+### What archlux learned to read
+
+New modules `raster_marks.py` (marks drawn on the plan) and `raster_typing.py`
+(naming a room from its drawing), used by `read_raster`:
+
+- **Doors.** A green leaf is removed from the walls (it would be bridged across the
+  hallway); the blue swing gives the hinge, and a chord from the hinge to the far
+  jamb closes the door. The chord is carried past the hinge to the wall, since the
+  hinge stands off the jamb by the leaf's thickness.
+- **Dimension and leader lines** (walls thin everywhere) are dropped.
+- **Covered spaces.** Blue or pale grey dashes, joined across their gaps, close a
+  porch or a terrace against the facade; it is kept outside the tiling and named a
+  porch when an outside door opens on it.
+- **Room names without text:** a counter makes the living-kitchen, a bathtub the
+  SDB, a single fixture the WC, a garage door or a drawn car the garage, an outside
+  door the entry, three doors and no window the hallway, no window and under 7 m²
+  the cellier; otherwise a bedroom, and the largest room is the living room.
+- **Faint ink.** Thin strokes are anti-aliased and compressed to pale blue-grey or
+  green-grey; the colour tests accept them without taking the pale rim of a blue
+  swing for a grey wall or a cyan fixture.
+- **Corridor fragments.** A hallway narrower than a door can be cut by the door
+  bridging; the piece cut off joins the smallest labelled region beyond the cut.
+- `reconstruct.py` redraws the certified plan in the builder's style (walls, net
+  areas, covered spaces with their posts) next to the image.
+
+### The user's own plan
+
+`figures.py` reads `plans/user_house.webp` and draws
+`results/figures/user_house_reconstruction.svg` (labels given) and
+`user_house_reconstruction_no_text.svg` (no text). Both readings are certified valid.
+
+| Room | Declared net | Redrawn net, labels given |
+|---|--:|--:|
+| Garage | 30.27 | 32.54 |
+| Cellier | 4.15 | 5.01 |
+| Cuisine / Salon / Séjour | 53.64 | 58.19 |
+| WC | 1.92 | 2.27 |
+| Dgt | 3.23 | 3.34 |
+| Chambre 1 / 2 / 3 | 12.16 / 12.12 / 12.08 | 13.33 / 13.93 / 13.51 |
+| SDB | 5.83 | 6.54 |
+| Porche | 4.68 | 3.32 |
+| Terrasse couverte | 11.24 | 10.27 |
+
+The redrawn areas run 3-21 % above the declared ones (median 11 %): walls are redrawn
+from the reading at standard thicknesses, not traced. The porch is short because a dimension
+line crosses it.
+
+Without any text, the garage (found by the car drawn in it), cellier, WC, SDB, the
+three bedrooms, the living room, the porch and the terrace are found and named
+correctly. The `Dgt` is not: its core lies between four door swings, the door
+bridging cuts it into pieces too small to keep, and its strip by the WC is read as a
+cellier. Before this work the same reading found 6 regions and called the garage a
+living room.
+
+## 8. Limitations and next steps
 
 - **DiffPlanner**: 320 of the 12,002 test outlines, one sample each. Next: a
   comparison with DiffPlanner's own `post_processing.py`, and the exact outline
@@ -196,10 +308,12 @@ after the three sampling commands of DiffPlanner's README (`--num_samples 320
   weights, which are on Google Drive.
 - **OCR**: Tesseract (French) read none of the 7 px labels of the image; the label
   anchors were placed by reading the picture. A raster plan needs either a larger
-  scan or a vision model for the labels.
-- **Raster reader**: rooms that are open on two sides (porch, terrace) are lost, and a
-  door-less WC can merge with the hallway. Doors drawn as arcs are ignored, not used
-  as evidence.
+  scan or a vision model for the labels; without them, names come from the drawing
+  (§7), which cannot tell a laundry from a bedroom when neither is furnished.
+- **Raster reader**: a hallway narrower than a door and ringed by swings (the user's
+  `Dgt`) is lost without its label; a porch crossed by a dimension line is read
+  short. The realistic plans are drawn by Claude in one builder's style; other
+  styles (black swings, hatched fills, scans) are untested.
 - **Net and axis areas**: the declared-area criterion compares net areas with
   wall-axis areas; a wall-thickness correction would remove the systematic 25 %.
 - `min_width` is global; a per-type width (hallway 0.90 m, WC 0.80 m) would fit the
