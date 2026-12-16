@@ -1,0 +1,93 @@
+{
+ "git": {
+  "commit": "8eaa24383ef5f65b5f3844dccb974cba5c7f3d0c",
+  "dirty": false
+ },
+ "manifest": {
+  "version": "0.10.0.dev0",
+  "timestamp": "2026-12-16T15:27:15.816273+00:00",
+  "seed": 17,
+  "data_fingerprint": null,
+  "split": null,
+  "environment": [
+   [
+    "networkx",
+    "3.7"
+   ],
+   [
+    "numpy",
+    "2.5.3"
+   ],
+   [
+    "ortools",
+    "9.15.6755"
+   ],
+   [
+    "python",
+    "3.13.18"
+   ],
+   [
+    "scipy",
+    "1.18.1"
+   ],
+   [
+    "shapely",
+    "2.2.0"
+   ]
+  ],
+  "parameters": [],
+  "model": null
+ },
+ "platform": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "seed": 17,
+ "command": "python experiments/p61_per_room.py",
+ "parameters": {
+  "min_width_m": 0.9,
+  "budget_m": 3.0,
+  "repair_budget": 16,
+  "azimuths": [
+   0,
+   45,
+   90,
+   135,
+   180,
+   225,
+   270,
+   315
+  ],
+  "degenerate_tol_m": 0.001,
+  "surrogate": "AnalyticSurrogate(target_indicator='sDA')",
+  "arms": [
+   "plan",
+   "area_mean",
+   "soft_min",
+   "share_above"
+  ],
+  "n_plans": 23,
+  "required_pairs": 18,
+  "test": "exact McNemar, two-sided, Holm over 3 scalarisations, alpha 0.05"
+ },
+ "files": [
+  {
+   "path": "results/j9_inputs.json",
+   "sha256": "db165be4040d54813a45b4ba3b1adbe2b8215729580c22702e708a17d60f7495",
+   "role": "input",
+   "redistributable": true
+  },
+  {
+   "path": "results/p61_per_room_raw.csv",
+   "sha256": "f9137b3611e916809601e110672c1fca91c1ce7f49d4b36a355ee34701621d07",
+   "role": "output",
+   "redistributable": true
+  },
+  {
+   "path": "results/p61_per_room.md",
+   "sha256": "40de78c71fa34d12da3b67bc93460cfbe62a0dbd11a0eea89f763d8da1687898",
+   "role": "output",
+   "redistributable": true
+  }
+ ]
+}
