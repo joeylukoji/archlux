@@ -9,7 +9,7 @@ import csv
 import io
 import zipfile
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, TypeVar
 
 import numpy as np
 
@@ -20,6 +20,24 @@ from archlux.errors import InvariantViolation
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
+
+
+class _Sited(Protocol):
+    """Anything with a ``site_id``: an MSD or a Swiss Dwellings apartment."""
+
+    @property
+    def site_id(self) -> str:
+        """Splitting unit.
+
+        Returns
+        -------
+        str
+            The site identifier.
+        """
+        ...
+
+
+_S = TypeVar("_S", bound=_Sited)
 
 
 def _flux_simulations(path: Path) -> Iterator[dict[str, str]]:
@@ -156,11 +174,11 @@ def label(
 
 @renamed_parameters({"appartements": "apartments"})
 def split_by_site(
-    apartments: Sequence[MSDApartment],
+    apartments: Sequence[_S],
     *,
     seed: int,
     parts: tuple[float, float, float] = (0.6, 0.2, 0.2),
-) -> tuple[list[MSDApartment], list[MSDApartment], list[MSDApartment]]:
+) -> tuple[list[_S], list[_S], list[_S]]:
     """Split into train / calibration / test **by site**, never by plan.
 
     Two apartments on the same site share urban mask, climate and orientation.
@@ -172,10 +190,10 @@ def split_by_site(
 
     Parameters
     ----------
-    apartments : sequence of MSDApartment
-        Corpus to split. Those without ``site_id`` are rejected rather than
-        placed in a shared dummy site, which would be the very leak this
-        avoids.
+    apartments : sequence of MSDApartment or SDApartment
+        Corpus to split (any object with a ``site_id``). Those without ``site_id``
+        are rejected rather than placed in a shared dummy site, which would be the
+        very leak this avoids.
     seed : int
         Seed, **mandatory and with no default** (`ARCHITECTURE.md` §7).
     parts : tuple of float, optional
@@ -198,7 +216,7 @@ def split_by_site(
     if len(sites) < 3:
         raise InvariantViolation((f"{len(sites)} site(s): three-way split impossible",))
     attribution = _assign_sites(sites, parts, seed)
-    batches: tuple[list[MSDApartment], list[MSDApartment], list[MSDApartment]] = (
+    batches: tuple[list[_S], list[_S], list[_S]] = (
         [],
         [],
         [],
@@ -208,9 +226,7 @@ def split_by_site(
     return batches
 
 
-def _check_split_inputs(
-    apartments: Sequence[MSDApartment], parts: tuple[float, float, float]
-) -> None:
+def _check_split_inputs(apartments: Sequence[_Sited], parts: tuple[float, float, float]) -> None:
     """Refuse an empty corpus, a missing site, or parts that are not a partition of 1.
 
     Parameters
