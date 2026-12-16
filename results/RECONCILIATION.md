@@ -45,6 +45,16 @@ Cluster-bootstrap intervals resample the statistical unit (plan, dwelling), seed
 | B9 | timing: 160 runs (20 plans x 8 azimuths), 160/160 valid | 3.8 / 5.6 / 9.9 ms medians | no raw file | **cannot_verify** | run = plan x azimuth, 20 plans (a different plan set from the 6 above) | `(none)` |
 | synthesis | variants certified valid | 208 (48 variants + 160 timed runs) | 48 variants verifiable; 160 runs not published | **article_wrong** | mixes two plan sets (6 and 20 plans) and two units (variant, run) | `orientation/hd*.md` |
 | synthesis | synthetic plans corrected with tiling | 270 plans | 270 cases of 90 plans | **article_wrong** | case, 90 independent plans | `j2_validity_raw.csv` |
+| 6.1 | variants with a room at min_width, area_mean | 59.4 % -> 59.4 %, b = 0, c = 0 | 190/320 (59.4 %) -> 190/320 (59.4 %), b = 0, c = 0 | **consistent** | variant = plan x azimuth; 40 independent plans | `p61_per_room_raw.csv` |
+| 6.1 | variants with a room at min_width, soft_min | 59.4 % -> 14.4 %, b = 157, c = 13, Holm p = 4.34e-32 | 190/320 (59.4 %) -> 46/320 (14.4 %), b = 157, c = 13, Holm p = 4.34e-32 | **consistent** | variant = plan x azimuth; 40 independent plans | `p61_per_room_raw.csv` |
+| 6.1 | variants with a room at min_width, share_above | 59.4 % -> 41.9 %, b = 99, c = 43, Holm p = 5.92e-06 | 190/320 (59.4 %) -> 134/320 (41.9 %), b = 99, c = 43, Holm p = 5.92e-06 | **consistent** | variant = plan x azimuth; 40 independent plans | `p61_per_room_raw.csv` |
+| 6.4 | coverage, exchangeable (passive) | 88.9 % [86.5 ; 91.3] | 88.9 % [86.5 ; 91.3] over 24 draws; width / sd 1.30 | **consistent** | draw (calibration split): 24 draws of 400 plans x 4 azimuths | `p64_selection_raw.csv` |
+| 6.4 | coverage, descriptive (passive_on_selected) | 72.3 % | 72.3 % [67.1 ; 77.5] over 24 draws; width / sd 1.33 | **consistent** | draw (calibration split): 24 draws of 400 plans x 4 azimuths | `p64_selection_raw.csv` |
+| 6.4 | coverage, selected (selection_adjusted) | 91.2 % [88.9 ; 93.5]; width / sd 1.60 | 91.2 % [88.9 ; 93.5] over 24 draws; width / sd 1.60 | **consistent** | draw (calibration split): 24 draws of 400 plans x 4 azimuths | `p64_selection_raw.csv` |
+| 6.6 | mean width difference, random - active | +0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006 | +0.026; active narrower 464/959; Wilcoxon p = 0.80; TOST p = 0.0006 | **consistent** | campaign (seed), 959 paired campaigns | `p66_active_raw.csv` |
+| Graph2Plan | valid before correction | 0/320 | 0/320 (0.0 %) | **consistent** | generated plan, 320 (first RPLAN test items of Graph2Plan's split) | `lab/archlux_by_models/results/graph2plan_raw.csv` |
+| Graph2Plan | repaired at B=16 (tiling) | 32.8 % [27.9 ; 38.1] | 105/320 (32.8 %) Wilson [27.9 ; 38.1] | **consistent** | generated plan, 320 (first RPLAN test items of Graph2Plan's split) | `lab/archlux_by_models/results/graph2plan_raw.csv` |
+| Graph2Plan | certified / every room kept (arbitrated grid) | 317/320 ; 313/320 | no raw row (graph2plan.md summary only) | **cannot_verify** | generated plan, 320 (first RPLAN test items of Graph2Plan's split) | `graph2plan.md` |
 
 ## Notes
 
@@ -70,3 +80,12 @@ Cluster-bootstrap intervals resample the statistical unit (plan, dwelling), seed
 - **B9, timing: 160 runs (20 plans x 8 azimuths), 160/160 valid** (cannot_verify; formula: -). no timing rows are published in results/; the 20 plans are not the 6 of the variant table. Publish the raw timing CSV or drop the table.
 - **synthesis, variants certified valid** (article_wrong; formula: 48 + 160). do not add the two counts: report '48/48 variants of 6 plans' and, if the timing rows are published, '160/160 runs of 20 plans' separately
 - **synthesis, synthetic plans corrected with tiling** (article_wrong; formula: pavage=True rows). 270 cases, not 270 plans
+- **6.1, variants with a room at min_width, area_mean** (consistent; formula: saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm). closed-form surrogates on both sides: not a daylight measurement
+- **6.1, variants with a room at min_width, soft_min** (consistent; formula: saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm). closed-form surrogates on both sides: not a daylight measurement
+- **6.1, variants with a room at min_width, share_above** (consistent; formula: saturated per (plan, azimuth), plan arm vs this arm; exact McNemar, Holm). closed-form surrogates on both sides: not a daylight measurement
+- **6.4, coverage, exchangeable (passive)** (consistent; formula: share covered per draw; Student interval over draws). oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule
+- **6.4, coverage, descriptive (passive_on_selected)** (consistent; formula: share covered per draw; Student interval over draws). oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule
+- **6.4, coverage, selected (selection_adjusted)** (consistent; formula: share covered per draw; Student interval over draws). oracle SplitFluxOracle, not a measured daylight; the selected regime holds only for plans kept by the randomized rule
+- **6.6, mean width difference, random - active** (consistent; formula: paired differences; scipy Wilcoxon; TOST margin 0.528). the bootstrap interval [-0.275 ; +0.327] needs its 9999 resamples and is not recomputed here
+- **Graph2Plan, repaired at B=16 (tiling)** (consistent; formula: valid_after over mode=pavage, budget 16, min_width 0.50). Graph2Plan's input carries coarse positions and areas of the real plan
+- **Graph2Plan, certified / every room kept (arbitrated grid)** (cannot_verify; formula: run_arbitrated in lab/archlux_by_models/box_bench.py). Graph2Plan's input carries coarse positions and areas of the real plan

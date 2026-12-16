@@ -1,4 +1,4 @@
-"""Reconcile the paper's numbers (B1-B9) with the raw rows of results/.
+"""Reconcile the paper's numbers (B1-B9 and phase 6) with the raw rows of results/
 
 Usage: python experiments/reconcile.py [RESULTS_DIR]. Writes RECONCILIATION.md and
 reconciliation.json next to the raw files. See archlux.bench.reconcile.
