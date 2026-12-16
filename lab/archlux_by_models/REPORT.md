@@ -19,7 +19,7 @@ model's output, a plan drawn by an LLM, or a French builder's brochure plan like
 
 | Model | Venue | Code | Weights | Status here |
 |---|---|---|---|---|
-| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU (`.cuda()` → device), not yet run (see §7). |
+| **DiffPlanner** (Wang & Pajarola) | IEEE TVCG 2025 | [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) | GitHub release | Code, weights and RPLAN test set downloaded; 60 RPLAN test plans imported and benchmarked. Sampling patched for CPU. Stage 1 of 3 (NodeDiff: room types, sizes, centres) run: 16 bubble diagrams in 40 s on CPU. Stages 2-3 (adjacency, partitioning) not yet run (see §7). |
 | **GSDiff** (Hu et al.) | AAAI 2025 | [SizheHu/GSDiff](https://github.com/SizheHu/GSDiff) | Google Drive | Code only: the session's network refuses Google Drive. |
 | **FloorPlan-Diffusion** | open-source, updated 2026 | [youssefzuaiter/FloorPlan-Diffusion](https://github.com/youssefzuaiter/FloorPlan-Diffusion) | Google Drive | Code only, same reason. |
 | HouseDiffusion (reference) | CVPR 2023 | [aminshabani/house_diffusion](https://github.com/aminshabani/house_diffusion) | Google Drive | Already measured in `results/j8_generation.md`: about 20 % of plans certified *and* intact. |
@@ -152,8 +152,11 @@ and refusing is the correct answer.
 
 ## 7. Limitations and next steps
 
-- **DiffPlanner sampling** (16 samples on CPU) is ready but was not run in this
-  session. Once its outputs exist, `rplan_cases` reads the same JSON format.
+- **DiffPlanner**: stage 1 (NodeDiff) ran on CPU and produced 16 room-node sets
+  (type, size, centre) inside RPLAN outlines. Those are bubble diagrams, not room
+  shapes: archlux needs stages 2 (AdjacencyDiff) and 3 (PartitioningDiff) and the
+  repository's `post_processing.py` before it can correct them. Their weights are
+  downloaded and patched for CPU.
 - **OCR**: Tesseract (French) read none of the 7 px labels of the image; the label
   anchors were placed by reading the picture. A raster plan needs either a larger
   scan or a vision model for the labels.
