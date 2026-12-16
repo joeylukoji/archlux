@@ -106,7 +106,7 @@ class Daylight:
         mu = (
             float(self.surrogate.evaluate(x, orientation, glazing=glazing))
             if self.scalarisation is None
-            else self._scalarised(x, orientation, glazing)[0]
+            else self._scalarised(x, orientation, glazing, with_gradient=False)[0]
         )
         if not self.pessimistic:
             return mu
@@ -186,7 +186,12 @@ class Daylight:
         )
 
     def _scalarised(
-        self, x: np.ndarray, orientation: Orientation, glazing: Glazing | None
+        self,
+        x: np.ndarray,
+        orientation: Orientation,
+        glazing: Glazing | None,
+        *,
+        with_gradient: bool = True,
     ) -> tuple[float, np.ndarray]:
         """Scalarised per-room value and gradient; the door has checked the surrogate.
 
@@ -198,6 +203,8 @@ class Daylight:
             Azimuth of the plan.
         glazing
             Glazing of the plan, or ``None``.
+        with_gradient
+            ``False`` computes the value alone.
 
         Returns
         -------
@@ -206,7 +213,14 @@ class Daylight:
         """
         if self.scalarisation is None or not isinstance(self.surrogate, PerRoomSurrogate):
             raise InvariantViolation(("scalarisation needs a PerRoomSurrogate",))
-        return scalarise(self.scalarisation, self.surrogate, x, orientation, glazing=glazing)
+        return scalarise(
+            self.scalarisation,
+            self.surrogate,
+            x,
+            orientation,
+            glazing=glazing,
+            with_gradient=with_gradient,
+        )
 
     def _uncertainty_gradient(
         self, x: np.ndarray, orientation: Orientation, glazing: Glazing | None
