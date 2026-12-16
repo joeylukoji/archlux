@@ -673,6 +673,23 @@ Chaque expérience suit le même protocole :
 - Graines corrigées, 30 répétitions, test apparié, taille calculée par `bench.puissance`.
 - Conclure dans un sens ou dans l'autre, et le publier.
 
+**État de la phase 6 (2026-12-16).** Chaque hypothèse pré-enregistrée a sa réponse,
+avec IC, dans `results/` ; `make paper` les régénère toutes, et `make reconcile` vérifie
+leurs chiffres contre les lignes brutes.
+
+| Lot | Résultat | Critère | Fichier |
+|---|---|---|---|
+| 6.1 | Variantes saturées : 59,4 % → 14,4 % (`soft_min`), 41,9 % (`share_above`) | **non atteint** (jamais nul) | `results/p61_per_room.md` |
+| 6.2 | Radiance / Honeybee | **reporté** (choix de l'utilisateur) | — |
+| 6.3 | ρ par pièce +0,711 [+0,645 ; +0,766] contre +0,526 pour l'aire seule, 12 024 pièces, 48 sites | **atteint** | `results/p63_baselines.md` |
+| 6.4 | Couverture sélectionnée 91,2 % [88,9 ; 93,5] ; largeur 1,60 écart-type | couverture atteinte, **largeur non atteinte** | `results/p64_selection.md` |
+| 6.5 | Graph2Plan (3ᵉ générateur) ; grille et MILP ; ablations : ordre fixé +0,200 m L1 (+6,7 %) | fait (pas de critère pré-enregistré) | `results/p65_repair_baselines.md` |
+| 6.6 | Actif ≡ aléatoire (TOST p = 0,0006) | réponse : **équivalent** | `results/p66_active.md` |
+
+Restent hors de la porte : 6.2 (reporté), une méthode publiée de raffinement de plans et
+l'injection du pavage dans le générateur (6.5), et le choix de §9.1 (6.3 réussi, 6.4 à
+moitié), laissé aux auteurs ; le brouillon `paper/draft/PAPER.md` garde le titre complet.
+
 **Porte de sortie de la phase 6** : chaque hypothèse pré-enregistrée a une réponse
 (confirmée ou réfutée) avec IC ; `make paper` régénère toutes les tables et figures
 depuis les données brutes en une commande.
@@ -739,18 +756,22 @@ borne deviennent des résultats négatifs mesurés dans le même article, pas de
 
 ### 9.2 Exigences de qualité
 
-- [ ] Chaque chiffre du texte provient d'un fichier de `resultats/` régénéré par
+- [x] Chaque chiffre du texte provient d'un fichier de `resultats/` régénéré par
       `make paper` ; aucun chiffre recopié à la main.
-- [ ] Chaque affirmation a son **domaine de validité** : ordre relatif fixé, tolérance ε,
+      *(2026-12-16 : `paper/draft/PAPER.md` est rendu depuis les lignes brutes par
+      `make reconcile` ; un chiffre tapé à la main fait échouer `tests/unit/test_paper_draft.py`.)*
+- [x] Chaque affirmation a son **domaine de validité** : ordre relatif fixé, tolérance ε,
       régime conforme, oracle utilisé.
-- [ ] Section **Limites** reprise de `docs/limites.md` : c'est la force du projet.
-- [ ] Section « menaces à la validité » : conditionnement synthétique, rectangles
+- [x] Section **Limites** reprise de `docs/limites.md` : c'est la force du projet.
+- [x] Section « menaces à la validité » : conditionnement synthétique, rectangles
       uniquement, un seul climat.
-- [ ] Comparaison à l'état de l'art avec une recherche bibliographique systématique
+- [x] Comparaison à l'état de l'art avec une recherche bibliographique systématique
       (légalisation en CAO de circuits, HouseDiffusion, House-GAN++, MSD, substituts
       d'éclairement, prédiction conforme sous sélection).
 - [ ] Artefact de reproductibilité : image Docker ou environnement verrouillé, DOI
       Zenodo des données et du code, badge « artifact available ».
+      *(2026-12-16 : Docker, `requirements-lock.txt` et `paper/ARTIFACT.md` faits ; DOI et
+      badge attendent les actions humaines de `paper/ARTIFACT.md`.)*
 - [ ] **Relecture interne avec la grille d'un relecteur** : les 5 points de vigilance de
       l'audit §12, plus une lecture par une personne extérieure au projet.
 - [ ] Soumission ciblée (titre retenu : Automation in Construction, Building and
