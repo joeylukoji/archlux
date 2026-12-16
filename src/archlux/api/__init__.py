@@ -57,7 +57,7 @@ from archlux.lmo.cuts import (
 from archlux.lmo.solver import LPSolution
 from archlux.solve.frank_wolfe import frank_wolfe
 from archlux.types import Certificate, Context, GeometricProof, OptimizationStatus, Plan
-from archlux.validation import resolve_outline, validate_inputs
+from archlux.validation import resolve_outline, validate_inputs, validate_scalarisation
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -529,6 +529,7 @@ def _plan_polytope(
     """
     if objective is not None and not isinstance(objective, Surrogate):
         raise TypeError(_not_a_surrogate(objective))
+    validate_scalarisation(objective)
     validate_inputs(plan, ctx, budget=budget, repair_budget=repair_budget, stacklevel=stacklevel)
     ctx = resolve_outline(plan, ctx)
     _check_calibration(objective, calibration)
