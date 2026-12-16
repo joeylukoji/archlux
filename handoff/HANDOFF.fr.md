@@ -44,9 +44,8 @@ baseline analytique recalculé depuis le fichier valait 0,379 au lieu de 0,395).
 
 ## 3. Étapes restantes, dans l'ordre
 
-1. **Décision des auteurs, PLAN §9.1** : 6.3 réussi, 6.4 réussi en couverture mais pas
-   en largeur. Le brouillon garde le titre complet et présente l'éclairement avec ses
-   limites mesurées ; l'alternative est l'article B.
+1. ~~Décision PLAN §9.1~~ : **faite**, article complet sous le titre retenu
+   (`PLAN.md` §9.1, « Décision »).
 2. **Relecture du brouillon avec la grille** (`AUDIT.md` §12, PLAN §9.2), puis une
    personne extérieure. Les chiffres ne se modifient que dans `results/` ; la prose dans
    `paper/draft/PAPER.template.md`, puis `make reconcile`.

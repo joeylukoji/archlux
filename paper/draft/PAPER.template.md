@@ -4,9 +4,8 @@
 > `paper/draft/PAPER.template.md`: every number below is recomputed from the raw rows of
 > `results/` (or the lab's results) by `archlux.bench.reconcile`, never typed by hand
 > (`PLAN.md` §9.2). Numbers in backticks are parameters, not results. Section plan:
-> `paper/OUTLINE.fr.md` §2. Still to do: the reviewer-grid pass (`PLAN.md` §9.2), the
-> choice between the full article and article B (`PLAN.md` §9.1, see §8), an outside
-> reader, and the human-only artifact steps of `paper/ARTIFACT.md`.
+> `paper/OUTLINE.fr.md` §2. Still to do: the reviewer-grid pass (`PLAN.md` §9.2), an
+> outside reader, and the human-only artifact steps of `paper/ARTIFACT.md`.
 
 ## Abstract
 
@@ -290,8 +289,9 @@ This section follows `docs/limitations.md`, which is the binding list.
   random choice (`6.6`).
 - **Choice of article.** `PLAN.md` §9.1 plans the full article when `6.3` and `6.4` succeed
   and article B ("a-posteriori legalization is not enough") otherwise. `6.3` succeeded and
-  `6.4` met its coverage but not its width criterion: this draft keeps the full title and
-  presents daylight with its measured limits. The authors must confirm this choice.
+  `6.4` met its coverage but not its width criterion. The authors chose the full article:
+  daylight is presented with its measured limits, and the width failure of `6.4` as one
+  of them.
 - **Reconciliation flags.** `results/RECONCILIATION.md` lists the printed numbers the
   raw rows contradict or cannot check; this draft quotes only recomputed values.
 

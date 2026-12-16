@@ -687,8 +687,7 @@ leurs chiffres contre les lignes brutes.
 | 6.6 | Actif ≡ aléatoire (TOST p = 0,0006) | réponse : **équivalent** | `results/p66_active.md` |
 
 Restent hors de la porte : 6.2 (reporté), une méthode publiée de raffinement de plans et
-l'injection du pavage dans le générateur (6.5), et le choix de §9.1 (6.3 réussi, 6.4 à
-moitié), laissé aux auteurs ; le brouillon `paper/draft/PAPER.md` garde le titre complet.
+l'injection du pavage dans le générateur (6.5). Choix de §9.1 fait (ci-dessous).
 
 **Porte de sortie de la phase 6** : chaque hypothèse pré-enregistrée a une réponse
 (confirmée ou réfutée) avec IC ; `make paper` régénère toutes les tables et figures
@@ -753,6 +752,12 @@ borne deviennent des résultats négatifs mesurés dans le même article, pas de
 | 6.3 et 6.4 réussissent | Article complet sous le titre retenu (§9.0) : la thèse du README, maintenant démontrée |
 | 6.3 échoue, 6.5 est solide | **Article B** : « la légalisation a posteriori ne suffit pas », avec 3 générateurs, baselines et ablations, plus le résultat de granularité en section |
 | Dans tous les cas | **Article outil** JOSS après 6 mois d'historique et un usage tiers |
+
+**Décision (2026-12-16) : article complet, titre retenu.** 6.3 a réussi ; 6.4 a réussi
+en couverture mais pas en largeur (1,60 écart-type de la cible). Les auteurs gardent le
+titre complet : l'éclairement est présenté avec ses limites mesurées (largeur de la
+borne en 6.4, saturation en 6.1, équivalence en 6.6, aucune mesure Radiance), pas comme
+une promesse. Brouillon : `paper/draft/PAPER.md`.
 
 ### 9.2 Exigences de qualité
 
