@@ -152,10 +152,9 @@ def _section_performance(
     bound: PerformanceBound | None, optimization: OptimizationStatus | None = None
 ) -> str:
     if bound is None:
-        body = (
-            "  NOT EVALUABLE: no calibration, drift (exchangeability broken), no positive "
-            "sigma,\n  or selection weights too heavy for a finite quantile"
-        )
+        # Unchanged text (golden IFC export); also covers a selection-adjusted bound
+        # refused for an infinite weighted quantile or a non-positive sigma.
+        body = "  NOT EVALUABLE: no calibration, or drift (exchangeability broken)"
         banner = "[PREDICTION: not evaluable]"
     else:
         pct = f"{bound.coverage * 100.0:.0f}"
