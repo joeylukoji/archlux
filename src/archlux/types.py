@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 __all__ = [
     "FIELDS_VECTOR",
     "INDICATOR_SENSE",
+    "SCALARISATIONS",
     "Certificate",
     "Context",
     "Fingerprintable",
@@ -46,6 +47,7 @@ __all__ = [
     "Point",
     "Regulation",
     "Room",
+    "ScalarisationKind",
     "Structure",
     "ValidationSummary",
     "Wall",
@@ -59,6 +61,14 @@ Indicator = Literal["sDA", "ASE", "UDI", "vue"]
 """Daylight indicator modelled by a surrogate and bounded by a certificate. Written once:
 ``PerformanceBound``, the ``Surrogate`` protocol, the surrogates and the calibration all
 share it."""
+
+ScalarisationKind = Literal["area_mean", "soft_min", "share_above"]
+"""How Frank-Wolfe turns per-room daylight values into one scalar (PLAN.md 6.1).
+Formulas: ``docs/formulas/scalarisation.md``. Written once: the light objective and the
+door checks of :mod:`archlux.validation` share it."""
+
+SCALARISATIONS: Final[tuple[ScalarisationKind, ...]] = ("area_mean", "soft_min", "share_above")
+"""Every :data:`ScalarisationKind`, in documentation order."""
 
 INDICATOR_SENSE: Final[MappingProxyType[Indicator, Literal["<=", ">="]]] = MappingProxyType(
     {"sDA": ">=", "ASE": "<=", "UDI": ">=", "vue": ">="}
