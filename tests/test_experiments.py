@@ -54,6 +54,15 @@ def test_a_synthetic_experiment_runs(
         assert (tmp_path / name).stat().st_size > 0, name
 
 
+def test_the_preregistered_active_study_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preregistration 6.6 on 3 campaigns instead of 959: same code path, same files."""
+    _run("p66_active.py", str(tmp_path), "3", monkeypatch=monkeypatch)
+    for name in ("p66_active.md", "p66_active_raw.csv", "p66_active_manifest.json"):
+        assert (tmp_path / name).stat().st_size > 0, name
+
+
 def _mini_msd(path: Path) -> None:
     rows = []
     for k in range(3):  # three two-room apartments, rotated as in MSD
@@ -153,6 +162,19 @@ def test_the_closed_form_b7_breakdown_runs(tmp_path: Path, monkeypatch: pytest.M
     assert "| room_type | kitchen |" in summary
     assert "not against simulations" in summary
     assert (tmp_path / "j7_sd_groups_rooms_raw.csv").stat().st_size > 0
+
+
+def test_the_preregistered_selection_experiment_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preregistration 6.4: the published files and columns, on a small population."""
+    _run("p64_selection.py", str(tmp_path), "80", "2", monkeypatch=monkeypatch)
+    text = (tmp_path / "p64_selection.md").read_text(encoding="utf-8")
+    assert "| selection_adjusted | selected |" in text and "Deviations" in text
+    header = (tmp_path / "p64_selection_raw.csv").read_text(encoding="utf-8").splitlines()[0]
+    published = (ROOT / "results" / "j5_selection_raw.csv").open(encoding="utf-8").readline()
+    assert header == published.strip()
+    assert len(json.loads((tmp_path / "p64_selection_manifest.json").read_text())["runs"]) == 2
 
 
 def test_the_selection_and_reconciliation_experiments_run(

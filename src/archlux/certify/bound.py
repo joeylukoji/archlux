@@ -15,17 +15,27 @@ import numpy as np
 
 from archlux._deprecation import Alias, lazy_aliases, renamed_parameters
 from archlux.errors import InvariantViolation
-from archlux.types import PerformanceBound, Regime
+from archlux.types import INDICATOR_SENSE, Indicator, PerformanceBound, Regime
 from archlux.uq.conformal import Calibration, ConformalCalibrator, bound, conformal_quantile
 from archlux.uq.drift import DriftDiagnostic
+from archlux.uq.weighted import (
+    SoftSelection,
+    WeightedCalibration,
+    bound_weighted,
+    fit_weighted,
+    weighted_conformal_quantile,
+)
 
 __all__ = [
     "Calibration",
     "PolicyCalibration",
+    "SelectionCalibration",
     "bound_policy_plan",
     "bound_selected_plan",
+    "bound_selection_adjusted",
     "build_bound",
     "calibrate_policy",
+    "calibrate_selection",
     "check_calibration",
     "policy_settings",
 ]
@@ -247,6 +257,8 @@ def check_calibration(calibration: object) -> None:
         Not a :class:`Calibration`, non-finite scores, ``alpha`` outside ``]0, 1[`` or a
         set too small for ``alpha``: the conformal quantile is computed once here.
     """
+    if isinstance(calibration, SelectionCalibration):
+        return  # validated when built (WeightedCalibration.__post_init__)
     if isinstance(calibration, PolicyCalibration):
         calibration = calibration.calibration
     if not isinstance(calibration, Calibration):
@@ -265,8 +277,9 @@ def bound_selected_plan(
     ``regime="selected"``: the plan maximizes the prediction, so it is not exchangeable
     with the calibration set and its nominal coverage is not guaranteed (winner's
     curse). No drift test is run: it would need the true value of the
-    chosen plan, which only the oracle can give. The report says so; a procedure valid
-    under selection is PLAN.md phase 6.4.
+    chosen plan, which only the oracle can give. The report says so; the procedures
+    valid under selection are :func:`bound_policy_plan` and, for plans kept by a
+    randomized rule, :func:`bound_selection_adjusted` (PLAN.md 6.4).
 
     Parameters
     ----------
@@ -287,6 +300,143 @@ def bound_selected_plan(
     if not (isfinite(uncertainty) and uncertainty > 0.0):
         return None
     return bound(value, calibration, uncertainty=uncertainty, regime="selected")
+
+
+@dataclass(frozen=True, slots=True)
+class SelectionCalibration:
+    """Weighted scores of one frozen policy, for plans kept by one randomized rule.
+
+    The ``selection_adjusted`` regime (PLAN.md 6.4, :mod:`archlux.uq.weighted`): the
+    scores are those of a :class:`PolicyCalibration` (computed at the plans the frozen
+    policy returned), each weighted by its keep probability under ``rule``. The coverage
+    holds for a plan returned by that policy **and kept** by
+    :func:`archlux.solve.selection.select_randomized` with ``rule.probability``; it does
+    not hold for a plan kept any other way, which nothing in a single call can check.
+
+    Attributes
+    ----------
+    calibration : WeightedCalibration
+        Scores and weights.
+    rule : SoftSelection
+        The keep rule, frozen before the calibration was read.
+    settings : tuple of (str, str)
+        The frozen policy (:func:`policy_settings`); :func:`archlux.legalize` refuses
+        this calibration under other settings.
+    """
+
+    calibration: WeightedCalibration
+    rule: SoftSelection
+    settings: tuple[tuple[str, str], ...]
+
+    @property
+    def indicator(self) -> str:
+        """Indicator of the scores.
+
+        Returns
+        -------
+        str
+            The calibration's indicator.
+        """
+        return self.calibration.indicator
+
+
+def calibrate_selection(
+    predictions: np.ndarray,
+    truths: np.ndarray,
+    uncertainties: np.ndarray,
+    *,
+    rule: SoftSelection,
+    indicator: str,
+    settings: Mapping[str, object] | tuple[tuple[str, str], ...],
+    alpha: float = 0.10,
+) -> SelectionCalibration:
+    """Fit a selection-adjusted calibration on what the frozen policy returned.
+
+    Parameters
+    ----------
+    predictions, truths, uncertainties : numpy.ndarray
+        As in :func:`calibrate_policy`: one value per calibration start plan, at the plan
+        the policy **returned**. Every row is kept, whatever the rule says: the weights,
+        not a filter, carry the selection.
+    rule : SoftSelection
+        Keep rule, fixed on data disjoint from these rows.
+    indicator : str
+        Indicator of the surrogate.
+    settings : mapping or tuple of (str, str)
+        :func:`policy_settings` of the policy that was run.
+    alpha : float, optional
+        Target miscoverage (default 0.10).
+
+    Returns
+    -------
+    SelectionCalibration
+        Ready for ``legalize(..., calibration=...)`` under the same settings.
+    """
+    weighted = fit_weighted(
+        predictions,
+        truths,
+        uncertainties,
+        rule.probability(np.asarray(predictions, dtype=float)),
+        alpha=alpha,
+        indicator=_known_indicator(indicator),
+    )
+    pairs = tuple(settings.items()) if isinstance(settings, Mapping) else settings
+    return SelectionCalibration(weighted, rule, tuple(sorted((str(k), str(v)) for k, v in pairs)))
+
+
+def _known_indicator(indicator: str) -> Indicator:
+    """Type ``indicator`` after checking it is known.
+
+    Parameters
+    ----------
+    indicator : str
+        Indicator name.
+
+    Returns
+    -------
+    Indicator
+        The same name, typed.
+
+    Raises
+    ------
+    InvariantViolation
+        Unknown indicator.
+    """
+    for known in INDICATOR_SENSE:
+        if indicator == known:
+            return known
+    raise InvariantViolation((f"unknown indicator: {indicator!r}",))
+
+
+def bound_selection_adjusted(
+    value: float, calibration: SelectionCalibration, *, uncertainty: float
+) -> PerformanceBound | None:
+    """Weighted conformal interval of a plan the randomized rule kept.
+
+    Parameters
+    ----------
+    value : float
+        Prediction of the surrogate at the returned plan; its keep probability under
+        ``calibration.rule`` is the test weight.
+    calibration : SelectionCalibration
+        Weighted scores of the same frozen policy and rule.
+    uncertainty : float
+        ``sigma`` at the returned plan.
+
+    Returns
+    -------
+    PerformanceBound or None
+        With ``regime="selection_adjusted"``; ``None`` (``NOT EVALUABLE``) without a
+        positive finite ``sigma``, or when the weights leave no finite quantile.
+    """
+    if not (isfinite(uncertainty) and uncertainty > 0.0):
+        return None
+    weighted = calibration.calibration
+    weight = float(calibration.rule.probability(np.array([value]))[0])
+    q = weighted_conformal_quantile(weighted.scores, weighted.weights, weight, weighted.alpha)
+    if not isfinite(q):
+        return None
+    return bound_weighted(value, weighted, uncertainty=uncertainty, weight=weight)
 
 
 __getattr__ = lazy_aliases(

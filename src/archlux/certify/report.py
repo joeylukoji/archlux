@@ -100,47 +100,69 @@ def _optimization_line(optimization: OptimizationStatus | None) -> str:
     )
 
 
+_REGIME_BANNERS = {
+    "exchangeable": "[PREDICTION: coverage {pct} %]",
+    "policy_calibrated": "[PREDICTION: policy-calibrated, coverage {pct} %]",
+    "selection_adjusted": "[PREDICTION: selection-adjusted, coverage {pct} %]",
+    # Batch 1.6: the optimizer chose this plan, the coverage is not guaranteed.
+    "selected": "[PREDICTION: selected plan, coverage NOT guaranteed]",
+}
+"""Banner of each regime; only the guaranteed ones print a coverage."""
+
+_REGIME_NOTES = {
+    "exchangeable": "",
+    "policy_calibrated": (
+        "\n  policy-calibrated regime: scores computed on the outputs of this frozen "
+        "policy; coverage {pct} % marginally over inputs exchangeable"
+        "\n  with the calibration inputs, not for this plan individually"
+    ),
+    "selection_adjusted": (
+        "\n  selection-adjusted regime: scores of this frozen policy's outputs, weighted "
+        "by their keep probability; coverage {pct} %"
+        "\n  marginally over inputs exchangeable with the calibration inputs whose output "
+        "was kept by the randomized selection"
+        "\n  rule; not for a plan kept any other way (threshold, best of a batch, by "
+        "hand), nor for this plan individually"
+    ),
+    "selected": (
+        "\n  selected regime: the plan was chosen by the optimizer; the nominal "
+        "coverage of {pct} % assumes a plan exchangeable with the calibration"
+        "\n  (winner's curse). Re-evaluate this plan with the oracle before "
+        "publishing a coverage."
+    ),
+}
+"""What each regime's coverage is about, printed under the bound."""
+
+
+def _bound_line(bound: PerformanceBound) -> str:
+    if INDICATOR_SENSE[bound.indicator] == "<=":
+        return (
+            f"  {bound.indicator}   <= {_fmt(bound.upper)}   "
+            f"(predicted {_fmt(bound.value)}, "
+            f"margin {_fmt(bound.upper - bound.value)})"
+        )
+    return (
+        f"  {bound.indicator}   >= {_fmt(bound.lower)}   "
+        f"(predicted {_fmt(bound.value)}, "
+        f"margin {_fmt(bound.value - bound.lower)})"
+    )
+
+
 def _section_performance(
     bound: PerformanceBound | None, optimization: OptimizationStatus | None = None
 ) -> str:
     if bound is None:
+        # Unchanged text (golden IFC export); also covers a selection-adjusted bound
+        # refused for an infinite weighted quantile or a non-positive sigma.
         body = "  NOT EVALUABLE: no calibration, or drift (exchangeability broken)"
         banner = "[PREDICTION: not evaluable]"
     else:
         pct = f"{bound.coverage * 100.0:.0f}"
-        if bound.regime == "policy_calibrated":
-            banner = f"[PREDICTION: policy-calibrated, coverage {pct} %]"
-        elif bound.coverage_guaranteed:
-            banner = f"[PREDICTION: coverage {pct} %]"
-        else:
-            # Batch 1.6: the optimizer chose this plan, the coverage is not guaranteed.
-            banner = "[PREDICTION: selected plan, coverage NOT guaranteed]"
-        if INDICATOR_SENSE[bound.indicator] == "<=":
-            line = (
-                f"  {bound.indicator}   <= {_fmt(bound.upper)}   "
-                f"(predicted {_fmt(bound.value)}, "
-                f"margin {_fmt(bound.upper - bound.value)})"
-            )
-        else:
-            line = (
-                f"  {bound.indicator}   >= {_fmt(bound.lower)}   "
-                f"(predicted {_fmt(bound.value)}, "
-                f"margin {_fmt(bound.value - bound.lower)})"
-            )
-        body = f"{line}\n  calibration: {bound.n_calibration} evaluations of the frozen oracle"
-        if bound.regime == "policy_calibrated":
-            body += (
-                "\n  policy-calibrated regime: scores computed on the outputs of this frozen "
-                f"policy; coverage {pct} % marginally over inputs exchangeable"
-                "\n  with the calibration inputs, not for this plan individually"
-            )
-        if not bound.coverage_guaranteed:
-            body += (
-                "\n  selected regime: the plan was chosen by the optimizer; the nominal "
-                f"coverage of {pct} % assumes a plan exchangeable with the calibration"
-                "\n  (winner's curse). Re-evaluate this plan with the oracle before "
-                "publishing a coverage."
-            )
+        banner = _REGIME_BANNERS[bound.regime].format(pct=pct)
+        body = (
+            f"{_bound_line(bound)}\n  calibration: {bound.n_calibration} evaluations of "
+            f"the frozen oracle{_REGIME_NOTES[bound.regime].format(pct=pct)}"
+        )
     return f"PERFORMANCE                        {banner}\n{body}{_optimization_line(optimization)}"
 
 

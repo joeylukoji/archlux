@@ -29,6 +29,7 @@ Les pages `formulas/` expliquent *quelle égalité* est codée, et d'où elle vi
 | Substitut appris J4 | `light.base` | — (perceptron `numpy`) | **sans garantie** ; cible = résidu analytique |
 | Gradient J4 | `light.validation` | [Validation du gradient](gradient-validation.md) | accord de signe |
 | Frank-Wolfe | `solve.frank_wolfe` | [Frank-Wolfe](frank-wolfe.md) | itérés exacts ; gap d'opt. |
+| Scalarisation par pièce | `light.scalarisation` | [Scalarisation](scalarisation.md) | **aucune garantie** (une direction) |
 | Statistique J5 | `uq.conformal` | [Prédiction conforme](statistics.md) | probabiliste |
 
 ## Comment lire une fiche

@@ -15,6 +15,29 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 - `bench.ablation_study.calibrated_ensemble`: the second pass's ensemble and its `q_hat`, so that `tests/unit/test_bench_studies.py` checks it against `results/ablations_manifest.json` (a change to the surrogate's training without a rerun now fails the tests) and that two runs give the same `q_hat`.
 - `paper/ARTIFACT.md`: the known limit is replaced by its explanation.
 - Same cause, same fix for `results/j7_sd_groups*` (B7 breakdown against the closed form, `python experiments/j7_sd_groups.py results 400`), also stale since 04061bb (the commit before it reproduces the committed files byte for byte): plan-level MAE of `dense` 0.838 → 1.890, of `ensemble` 0.783 → 1.908 (score units, all 800 test cases); `analytic_affine` and the room-level rows are unchanged. No document cites these numbers.
+- Not yet checked: `results/j5_rooms*` also trains a bootstrap ensemble of `DenseSurrogate` and was last written before 04061bb, so its ensemble part (section 2, and the figures quoted from it in `docs/concepts/conformal-prediction.md`) is probably stale too; its per-room raw rows (`j5_rooms_raw.csv`) reproduce byte for byte. A full rerun (`python experiments/j5_rooms.py results 400 5`) takes over 30 minutes and was not completed here.
+
+### Added — preregistration 6.6 run: active and random acquisition are equivalent
+
+- `experiments/p66_active.py` and `archlux.bench.active_study`: the 959 paired campaigns of `docs/preregistration/6.6-active-learning.md`, campaign k on `derive(17, "6.6/<k>")` for both strategies (fresh seeds, not B5's `campaign/<k>`), paired bootstrap, Wilcoxon, TOST at ±0.528, verdict from the success criterion; `results/p66_active.md`, `_raw.csv`, `_manifest.json`.
+- Result: mean `width_random − width_active` +0.026, 95 % [−0.275, +0.327], active narrower in 464/959, Wilcoxon p = 0.80, TOST p = 0.0006: **equivalent**, the hypothesis is not confirmed. No deviation from the protocol. Reported in `docs/formulas/active-learning.md` (+ `.fr.md`) and `paper/OUTLINE.fr.md` §3.
+
+### Added — conformal coverage under selection (PLAN.md 6.4, `paper/OUTLINE.fr.md` §3 #5; certificate change: next major version)
+
+- `uq.weighted`: weighted split conformal (Tibshirani et al. 2019) for plans kept by a randomized rule, the split-conformal case of feedback covariate shift (Fannjiang et al. 2022): `weighted_conformal_quantile`, `SoftSelection` (keep probability `min(1, exp(sharpness (y_hat - t) / s))`, all `> 0`), `WeightedCalibration` / `fit_weighted` (validated at construction, fingerprint covers the weights), `bound_weighted`, `effective_sample_size`. The covariate is the start plan and the score is taken at the frozen policy's output; the module docstring states when the coverage holds and when it does not.
+- `solve.selection.select_randomized`: the seeded coins of the keep, through the `Surrogate` protocol only; the probability function is injected (`solve` imports no `uq`).
+- New regime `"selection_adjusted"` on `PerformanceBound` (`coverage_guaranteed` true), in `REGIMES`, the JSON schema v2 and the report (banner and the assumptions). Only `bound_weighted` issues it: `uq.conformal.bound` and `ConformalCalibrator.bound` refuse it. The three earlier regimes are unchanged.
+- `certify.bound.SelectionCalibration`, `calibrate_selection`, `bound_selection_adjusted` (`None`, i.e. `NOT EVALUABLE`, for an infinite weighted quantile or a bad sigma); `legalize(..., calibration=SelectionCalibration)` with the same policy-settings check as `PolicyCalibration`.
+- `bench.selection_adjusted` and `experiments/p64_selection.py` (preregistration 6.4, `make reproduce`): 24 draws × 400 plans × 4 azimuths, `SplitFluxOracle` (Radiance 6.2 postponed). Exchangeable 88.9 % [86.5 ; 91.3] (TOST p = 0.011), selected 91.2 % [88.9 ; 93.5] (TOST p = 0.009), naive calibration on the same kept plans 72.3 %; width 1.60 target sd: the success criterion (< 1) is **not met** (`results/p64_selection.md`, deviations listed there).
+- `docs/concepts/conformal-prediction.md` (and `.fr.md`): the four regimes and the selection-adjusted procedure.
+
+### Added — per-room surrogate and explicit scalarisation (PLAN.md 6.1)
+
+- `light.protocol.PerRoomGradientSurrogate` (`gradient_rooms`, the per-room Jacobian) and `room_jacobian`, its default adapter: finite differences of `evaluate_rooms` when a per-room surrogate has no `gradient_rooms`, so existing implementations keep working. `AnalyticSurrogate` and `SplitFluxOracle` return their exact block-diagonal Jacobian (`separable_room_jacobian`).
+- `light.scalarisation` (`Scalarisation`, `scalarise`, `room_intensities`) and `Daylight(..., scalarisation=...)`, also `archlux.light.Scalarisation`: Frank-Wolfe maximises an explicit scalar of the room intensities, `"area_mean"` (area-weighted mean), `"soft_min"` (log-sum-exp smooth minimum) or `"share_above"` (sigmoid-smoothed share above a threshold). `types.ScalarisationKind`, `types.SCALARISATIONS`. Formulas: `docs/formulas/scalarisation.md`.
+- `validation.validate_scalarisation`, called by `legalize`: refuses an unknown name, a non-positive temperature, `share_above` without a threshold, a surrogate without `evaluate_rooms` and a conformal margin mixed with a scalarisation (`InvalidInput`, field `scalarisation`, with the fix).
+- `bench.stats.mcnemar_exact` and `bench.stats.holm_adjusted`.
+- `experiments/p61_inputs.py` (the 148 published J8 HouseDiffusion sheets rebuilt into `results/p61_inputs.json`) and `experiments/p61_per_room.py` (`bench.per_room_study`, `bench.per_room_report`), following the frozen preregistration (40 plans x 8 azimuths): `results/p61_per_room.md`. Saturated variants (a room on `min_width` 0.90 m): plan-level 59.4 %, `area_mean` 59.4 %, `soft_min` 14.4 % (Holm p = 4e-32), `share_above` 41.9 % (Holm p = 6e-6); none reaches zero, so the success criterion is not met. `RoomAffineSurrogate.gradient_rooms`.
 
 ### Added — phase-6 preregistrations frozen (PLAN.md 6.0, `paper/OUTLINE.fr.md` §3 #1)
 
@@ -30,6 +53,18 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 - `paper/ARTIFACT.md` and an "Artifact available" section in `REPRODUCING.md`: what is archived, how to rerun `make paper`, its runtime, how to obtain the restricted corpora (Swiss Dwellings, MSD, HouseDiffusion and DiffPlanner outputs).
 - `.github/workflows/docs.yml`: the deploy job runs on `main` only, so a manual run on another branch builds the site without publishing it.
 - Known limit found while timing `make paper` (439 s on four cores): a rerun at this commit reproduces `results/RECONCILIATION.md` and every synthetic raw file byte for byte, except the bootstrap-ensemble pass of the ablations (`ablations_ensemble_raw.csv`, `q_hat` and `fw_ensemble*` rows), which the paper does not cite; recorded in `paper/ARTIFACT.md`. (Since explained: the files were stale, see "stale ablation results" above.)
+
+### Added — systematic bibliography of the paper (OUTLINE item 8)
+
+- `paper/references.bib`: 70 entries (circuit legalization, floor-plan generators and datasets, layout optimization, daylight metrics and surrogates, Frank-Wolfe, Farkas and exact LP, conformal prediction under selection, intervals and tests), each checked against the arXiv API or a publisher or catalogue record; fields that could not be checked are omitted and flagged `unverified field: ...`.
+- `paper/related_work/RELATED_WORK.md`: English draft of section 2, one paragraph per topic and a comparison table (exact certificate, daylight, validity under selection).
+- `paper/related_work/PROTOCOL.md`: sources, queries with hit counts, inclusion and exclusion criteria, flow counts and the list of unverified fields.
+- `tests/test_bibliography.py`: every `[@key]` of the draft resolves in the bibliography, every entry is cited, keys are unique.
+
+### Added — third public generator in the lab (Graph2Plan)
+
+- `lab/archlux_by_models/graph2plan_bench.py`: Graph2Plan (SIGGRAPH 2020, official weights) benchmarked on the raw boxes of its network, before its Matlab aligner, on the first 320 RPLAN test items: 0/320 valid as generated, 317/320 certified and 313/320 with every room kept (97.8 %, Wilson 95 % CI 95.6-98.9 %), median room IoU 0.82; 32.8 % [27.9, 38.1] with the milestone-8 protocol (`results/graph2plan.md`, `results/graph2plan_raw.csv`). `graph2plan_sample.py` samples the network on CPU from a clone given on the command line; Graph2Plan has no licence, so neither its code nor its weights are in the repository.
+- `lab/archlux_by_models/box_bench.py`: the box-generator protocols, shared by the DiffPlanner and Graph2Plan benches (DiffPlanner's outputs unchanged, timings aside). `REPORT.md` §2 records the search for a third generator (GitHub, Hugging Face, Zenodo) and House-GAN++ as the next reachable candidate.
 
 ### Added — readers for raster plans and generated boxes
 

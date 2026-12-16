@@ -5,7 +5,14 @@ from __future__ import annotations
 
 import pytest
 
-from archlux.bench.stats import holm, paired_bootstrap, power, tost
+from archlux.bench.stats import (
+    holm,
+    holm_adjusted,
+    mcnemar_exact,
+    paired_bootstrap,
+    power,
+    tost,
+)
 from archlux.errors import InvariantViolation
 
 
@@ -54,3 +61,25 @@ def test_power_refuses_too_few_observations_or_bad_inputs() -> None:
         power(0.5, 0.0, n=10)
     with pytest.raises(InvariantViolation):
         power(0.5, 1.0, n=10, alpha=0.0)
+
+
+def test_holm_adjusted_agrees_with_holm_at_every_level() -> None:
+    p_values = [0.001, 0.04, 0.6, 0.012, 0.03]
+    adjusted = holm_adjusted(p_values)
+    for alpha in (0.01, 0.05, 0.1, 0.5):
+        assert holm(p_values, alpha=alpha) == tuple(a <= alpha for a in adjusted)
+    assert all(a >= p for a, p in zip(adjusted, p_values, strict=True))
+
+
+def test_holm_adjusted_refuses_an_empty_family() -> None:
+    with pytest.raises(InvariantViolation):
+        holm_adjusted([])
+
+
+def test_exact_mcnemar_is_a_two_sided_binomial_test() -> None:
+    assert mcnemar_exact(0, 0) == 1.0
+    assert mcnemar_exact(8, 1) == pytest.approx(2 * 10 / 2**9)
+    assert mcnemar_exact(3, 3) == 1.0
+    assert mcnemar_exact(5, 0) == mcnemar_exact(0, 5) == pytest.approx(2 / 2**5)
+    with pytest.raises(InvariantViolation):
+        mcnemar_exact(-1, 2)
