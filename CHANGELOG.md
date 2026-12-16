@@ -8,6 +8,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — `make paper` covers phase 6 and the lab (outline item 7)
+
+- `make paper` now runs, after `make reproduce`: `make lab` (new target: the lab's defect and overlay benches on the 60 plans drawn in the repository, then its summary; needs Node and Playwright, skipped with a message otherwise, as in the Docker image), 6.1, 6.5, 6.6, and `make reconcile` again. Optional `SD=`, `G2P=`, `DP=` add 6.3 and the Graph2Plan and DiffPlanner benches. About 30 min on 4 cores (sum of measured steps). 6.1, 6.6 and the lab reproduce their committed files byte for byte.
+- `bench.reconcile` also recomputes the phase-6 figures from their raw rows (`bench._reconcile_phase6`): 6.1, 6.4, 6.5, 6.6 and Graph2Plan's validity and repair rate, all consistent; Graph2Plan's arbitrated 317/320 has no raw row and stays `cannot_verify`.
+- `paper/ARTIFACT.md`, `REPRODUCING.md`: the new `make paper`, its inputs and runtime.
+
 ### Added — repair baselines and ablations, measured (PLAN.md 6.5)
 
 - `results/p65_repair_baselines.{md,_raw.csv,_manifest.json}` (`python experiments/p65_repair_baselines.py results 90 40 5`, 8 min on 4 cores), run after the MILP area-slack fix (56e2b85). Guillotine plans of 4 to 8 rooms: valid 39/40 (archlux), 27/40 (grid snapping), 40/40 (MILP); the fixed relative order costs +0.200 m of L1 displacement [0.072 ; 0.359] (+6.7 %) on the 39 shared cases, archlux within 1 mm of the MILP on 29/39. 2 x 2 plans: 90/90 for every method, archlux at the MILP optimum on all. Without tiling: 37/90 and 0/40.

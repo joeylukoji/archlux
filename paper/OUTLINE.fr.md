@@ -76,7 +76,7 @@ comme une limite mesurée (résultat négatif) et non comme un résultat (`PLAN.
 | 4 | Substitut contre baselines (constante, aire seule, analytique) | Substitut | PLAN 6.3 |
 | 5 | Procédure conforme valide sous sélection | Borne conforme | PLAN 6.4 |
 | 6 | Baselines de réparation (grille, MILP) et 3ᵉ générateur | Légalisation ; coût de l'ordre fixé | PLAN 6.5 |
-| 7 | Brancher le lab `archlux_by_models` sur `make paper` | Chiffres reproductibles | PLAN 9.2 |
+| 7 | Brancher le lab `archlux_by_models` sur `make paper` | Chiffres reproductibles | PLAN 9.2 **État (2026-12-16) : fait.** `make paper` = `reproduce` + `make lab` (60 plans dessinés, besoin de Node et Playwright, sauté avec un message sinon) + 6.1, 6.5, 6.6 + `reconcile` ; 6.3 et les bancs Graph2Plan / DiffPlanner avec `SD=`, `G2P=`, `DP=`. `reconcile` vérifie aussi les chiffres de 6.1, 6.4, 6.5, 6.6 et Graph2Plan (tous cohérents ; le décompte arbitré de Graph2Plan reste invérifiable, sans ligne brute). 6.1, 6.6 et le lab rejoués à l'identique octet pour octet ; environ 30 min sur 4 cœurs. |
 | 8 | Bibliographie systématique | Travaux liés | PLAN 9.2. **État (2026-12-16) : fait.** 70 références vérifiées dans [`references.bib`](references.bib), brouillon de la section 2 en anglais dans [`related_work/RELATED_WORK.md`](related_work/RELATED_WORK.md), protocole de recherche dans [`related_work/PROTOCOL.md`](related_work/PROTOCOL.md) ; 20 entrées gardent un champ non vérifié, signalé dans le fichier. Reste : relancer la recherche sur Scopus et Crossref (inaccessibles ici). |
 | 9 | DOI Zenodo, auteurs avec ORCID, documentation publiée | Artefact | PLAN 8 |
 | 10 | Relecture avec la grille d'un relecteur, plus une personne extérieure | Soumission | PLAN 9.2 |

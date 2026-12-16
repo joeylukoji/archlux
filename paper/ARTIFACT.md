@@ -38,18 +38,27 @@ Without Docker, in a clean CPython 3.13 environment:
 ```bash
 pip install -r requirements-lock.txt
 pip install --no-deps -e .
-make paper            # = make results, the selection protocol, ablations, coverage, reconcile
+make paper            # = make reproduce, the lab, 6.1, 6.5, 6.6, then reconcile
 make check-results    # optional: compare with results/SHA256SUMS
 ```
 
-`make paper` writes the tables to `results/*.md` and reconciles every number of the
-paper with the raw files in `results/RECONCILIATION.md`. On Windows, run
-`python scripts/results.py` and the commands of the `reproduce` target in the
-`Makefile` directly.
+`make paper` writes the tables to `results/*.md` and `lab/archlux_by_models/results/*.md`
+and reconciles every number of the paper (B1-B9 and phase 6) with the raw files in
+`results/RECONCILIATION.md`. The lab step rasterises its plans with headless Chromium, so
+it needs Node and Playwright; without them (the Docker image) it is skipped with a
+message, and `make lab` runs it alone. Optional inputs outside the repository add the
+corpus studies: `make paper SD=<swiss-dwellings-v3.0.0.zip>` (6.3),
+`G2P=<graph2plan_320.json>`, `DP=<DiffPlanner b.json>` (lab, milestone 8). On Windows,
+run `python scripts/results.py` and the commands of the `reproduce` and `paper` targets
+in the `Makefile` directly.
 
-**Expected runtime.** About 7 minutes for `make paper` (439 s measured) on four CPU cores of
-a Linux x86_64 machine (measured 2026-12-16, CPython 3.13, no GPU needed); `make
-check-results` alone is the first part of it. Timings of the benches themselves are
+**Expected runtime.** About 30 minutes for `make paper` on four CPU cores of a Linux
+x86_64 machine (CPython 3.13, no GPU needed), the sum of its steps measured on
+2026-12-16: `make reproduce` 439 s, `make lab` about 660 s, 6.1 19 s, 6.5 475 s, 6.6
+242 s. `make check-results` alone is the first part of it. The 6.1 and 6.6 files and the
+lab's files were checked byte-identical on a rerun. The 6.5 MILP runs on a deterministic
+time limit (CP-SAT work units, interleaved workers), so its rows are meant not to depend
+on the machine's speed; a second run of 6.5 has not been compared yet. Timings of the benches themselves are
 orders of magnitude, not benchmarks (`REPRODUCING.md`, "Known limits").
 
 **What a rerun reproduces exactly.** A rerun of `make paper` leaves `results/RECONCILIATION.md`,
@@ -80,8 +89,9 @@ does not redistribute.
 | HouseDiffusion outputs | B8, B9 (generated plans) | the model is GPL; its outputs are not mirrored | official code and weights of HouseDiffusion (Shabani et al., CVPR 2023), sampled to a `plans.jsonl` file | `make results-corpus HD=plans.jsonl LABEL=etoile` (also `plausible`, `divers`); `experiments/j8_generation.py` |
 | DiffPlanner outputs and RPLAN test set | lab results (310/320 certified) | per the DiffPlanner release and RPLAN terms | GitHub release of [shidong-wang/DiffPlanner](https://github.com/shidong-wang/DiffPlanner) (code, weights, RPLAN test set) | `python lab/archlux_by_models/diffplanner_bench.py <DiffPlanner>/output/output_json/b.json` ([`lab/archlux_by_models/REPORT.md`](../lab/archlux_by_models/REPORT.md)) |
 
-The lab results (`lab/archlux_by_models/results/`) are not yet produced by `make paper`
-(outline item 7); until they are, their commands are the ones above.
+`make paper` reruns the lab benches on the 60 plans drawn in the repository
+(`make lab`) and, given `G2P=` or `DP=`, the Graph2Plan and DiffPlanner benches; the run
+on RPLAN apartments stays `python lab/archlux_by_models/run_lab.py --rplan <data_test.json>`.
 
 ## What a maintainer must do (needs an account, not a commit)
 
