@@ -93,6 +93,7 @@ MIGRATED: tuple[str, ...] = (
     "src/archlux/geom/rectilinear_seams.py",
     "src/archlux/data/plan_polygons.py",
     "src/archlux/data/svg_plans.py",
+    "src/archlux/data/raster_plans.py",
     "src/archlux/geom/diagnostic.py",
     "src/archlux/lmo/solveur.py",
     "src/archlux/lmo/solver.py",
