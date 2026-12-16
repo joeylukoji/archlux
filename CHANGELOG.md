@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — readers for raster plans and generated boxes
+
+- `data.raster_plans.read_raster`: a builder's plan read from an image with `numpy`/`scipy` only (walls, doors, label-seeded rooms, wall-axis grid, scale from the declared areas), with `raster_marks` (door leaves and swings, dimension lines, dashed porches), `raster_typing` (an unlabelled room named from what it holds), `raster_shafts` (a box crossed by an X is a technical duct) and `raster_openings` (doors and windows read, then set again on the corrected walls by `place_opening`).
+- `data.generated_boxes.read_boxes`: a generator's overlapping room boxes (HouseDiffusion, DiffPlanner) arbitrated on pixels into a tiling of the outline. Both pixel readers snap onto the grid of `data.raster_grid`.
+
 ### Added — readers for drawn plans: French labels, room polygons, SVG
 
 - `data.plan_labels`: French and English room names to archlux types (`Cuisine / Salon / Séjour`, `Dgt`, `Cellier`, `Terrasse couverte`…), declared areas (`S 12,16 m2`), `french_house_regulation()`.
