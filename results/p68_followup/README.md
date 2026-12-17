@@ -6,7 +6,7 @@
 | Decision scenarios, **simulated** designers (B15) | `lab/p68_followup/scenarios.py` | `scenarios.md`, `scenarios.json` | Done: read from the measured B8 rows; no human subject |
 | Failure classes of the 740 HouseDiffusion plans (B8c) | none (read from `results/b8_failures.md`) | article table 6 | Done |
 | Recent generators with box reading (B14) | `lab/archlux_by_models/` | `lab/archlux_by_models/REPORT.md` section 6 | Existing lab results, reported in the article |
-| archlux against DiffPlanner's published aligner | — | — | Pending: running third-party code needs approval |
+| archlux against DiffPlanner's published aligner (B10b) | `lab/p68_followup/published_baseline.py` | `published_baseline.md`, `published_baseline_raw.csv` | Done: 90 + 40 cases of p65, DiffPlanner commit f5ea916 (not vendored, no licence file) |
 | User-test protocol and questionnaire | — | `paper/evaluation/questionnaire_concepteurs.docx` | Ready; the test has not been run |
 
 B4c model: the reference is `FacadeFluxOracle` on four fixed windows of the 12 m x
@@ -19,3 +19,15 @@ model: its affine fit to this reference has a negative slope.
 | passive, exchangeable | 89.6 % [87.7 ; 91.5] | 0.0003 | 2.97 |
 | passive on selected | 79.4 % [71.5 ; 87.3] | 0.95 | 2.39 |
 | selection-adjusted | 90.4 % [89.0 ; 91.8] | < 0.0001 | 2.52 |
+
+B10b (valid under all rules; geometry only = no overlap, no gap, every room kept):
+
+| set | method | valid [Wilson 95 %] | geometry only |
+|---|---|:--:|--:|
+| two_by_two | archlux | 90/90 [95.9 ; 100.0] | 90/90 |
+| two_by_two | DiffPlanner aligner | 7/90 [3.8 ; 15.2] | 71/90 |
+| guillotine | archlux | 39/40 [87.1 ; 99.6] | 39/40 |
+| guillotine | DiffPlanner aligner | 0/40 [0.0 ; 8.8] | 14/40 |
+
+DiffPlanner's aligner is not designed to meet minimum areas, widths or load-bearing
+walls; the geometry-only column is the fair reading of what it was built for.
