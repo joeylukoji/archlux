@@ -5,7 +5,7 @@ within-plan Spearman correlation between each predictor and the annual sDA simul
 Radiance, leave-one-template-out, for each of the four climates.
 (b) ``results/p67_annual/optimisation/runs.csv``: change of annual sDA, after minus
 before Frank-Wolfe, of the lit rooms (area-weighted) and of the worst-lit room, per
-objective; mean over 384 runs and percentile bootstrap 95 % interval (4000 resamples,
+objective, in sDA points; mean over 384 runs and percentile bootstrap 95 % interval (4000 resamples,
 seed 0).
 """
 
@@ -102,7 +102,9 @@ def _effects(ax: Axes) -> None:
             (0.13, "lit_area_sda", fs.DARK),
             (-0.13, "worst_lit", fs.WHITE),
         ):
-            d = np.array([float(r[field + "_after"]) - float(r[field + "_before"]) for r in sub])
+            d = 100.0 * np.array(
+                [float(r[field + "_after"]) - float(r[field + "_before"]) for r in sub]
+            )
             low, high = fs.bootstrap_ci(lambda i, v=d: float(v[i].mean()), d.size)
             ax.plot([low, high], [yi + offset] * 2, color=fs.BLACK, lw=0.7)
             ax.plot(d.mean(), yi + offset, "o", ms=3.0, mfc=face, mec=fs.BLACK, mew=0.6)
@@ -111,10 +113,10 @@ def _effects(ax: Axes) -> None:
     ax.set_yticks(y, [label for _, label in OBJECTIVES])
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
-    ax.set_xlim(-0.25, 0.08)
-    ax.set_xticks([-0.2, -0.1, 0.0])
-    ax.xaxis.set_major_formatter(fs.fr_formatter(1))
-    ax.set_xlabel("variation du sDA annuel (après \u2212 avant)")
+    ax.set_xlim(-25.0, 8.0)
+    ax.set_xticks([-20, -10, 0])
+    ax.xaxis.set_major_formatter(fs.fr_formatter(0))
+    ax.set_xlabel("variation du sDA annuel (points, après \u2212 avant)")
     ax.legend(
         loc="lower left", bbox_to_anchor=(-0.02, -0.55), ncol=2, frameon=False, handletextpad=0.2
     )
