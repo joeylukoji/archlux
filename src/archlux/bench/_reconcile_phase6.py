@@ -3,13 +3,11 @@
 Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
 claim is the one of the frozen result summary (``results/p6*.md``, the lab's
 ``graph2plan.md``) and of ``paper/OUTLINE.fr.md``; it is recomputed here from the raw
-rows only. A claim is ``consistent`` when the numbers of the printed text appear, in the
-same order, among those of the recomputed text, ``article_wrong`` otherwise.
+rows only. The verdict compares the two texts (:func:`archlux.bench._reconcile_base._agree`).
 """
 
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
@@ -17,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats as scipy_stats
 
-from archlux.bench._reconcile_base import Claim, Verdict, _pct, _rows, _true, _wilson
+from archlux.bench._reconcile_base import Claim, _claim, _pct, _rows, _true, _where, _wilson
 from archlux.bench.stats import tost
 
 P61 = "p61_per_room_raw.csv"
@@ -27,60 +25,6 @@ P65 = "p65_repair_baselines_raw.csv"
 P66 = "p66_active_raw.csv"
 G2P = Path("lab") / "archlux_by_models" / "results" / "graph2plan_raw.csv"
 """Graph2Plan's raw rows, relative to the repository root (``results/``'s parent)."""
-
-_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
-
-
-def _agree(article: str, recomputed: str) -> Verdict:
-    """``consistent`` when the numbers of ``article`` appear, in order, in ``recomputed``.
-
-    The order matters: two values swapped between the printed and the recomputed text
-    (a model's rho given to another) are ``article_wrong``.
-
-    Parameters
-    ----------
-    article : str
-        Printed value.
-    recomputed : str
-        Value recomputed from the raw rows.
-
-    Returns
-    -------
-    Verdict
-        ``consistent`` or ``article_wrong``.
-    """
-    found = iter(_NUMBER.findall(recomputed))
-    ok = all(number in found for number in _NUMBER.findall(article))
-    return "consistent" if ok else "article_wrong"
-
-
-def _claim(bench: str, quantity: str, article: str, recomputed: str, **rest: str) -> Claim:
-    """Build a claim whose verdict compares ``article`` with ``recomputed``.
-
-    Parameters
-    ----------
-    bench, quantity, article, recomputed : str
-        See :class:`Claim`.
-    **rest : str
-        ``source``, ``formula``, ``unit`` and optionally ``note``.
-
-    Returns
-    -------
-    Claim
-        Verdict from :func:`_agree`.
-    """
-    verdict = _agree(article, recomputed)
-    return Claim(
-        bench,
-        quantity,
-        article,
-        recomputed,
-        rest["source"],
-        rest["formula"],
-        rest["unit"],
-        verdict,
-        rest.get("note", ""),
-    )
 
 
 def _mcnemar(plan: Sequence[bool], arm: Sequence[bool]) -> tuple[int, int, float]:
@@ -343,7 +287,7 @@ def _valid(rows: Sequence[dict[str, str]], **equal: str) -> str:
     str
         ``valid/total``.
     """
-    kept = [r for r in rows if all(r[k] == v for k, v in equal.items())]
+    kept = _where(rows, **equal)
     return f"{sum(_true(r['valid']) for r in kept)}/{len(kept)}"
 
 
@@ -400,10 +344,7 @@ def _p65(root: Path) -> list[Claim]:
         _valid(rows, set=s, config="no_tiling", method="archlux")
         for s in ("two_by_two", "guillotine")
     )
-    common = {
-        "source": P65,
-        "unit": "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans",
-    }
+    unit = "case = synthetic plan; 90 2 x 2 plans, 40 guillotine plans"
     return [
         _claim(
             "6.5",
@@ -411,7 +352,8 @@ def _p65(root: Path) -> list[Claim]:
             "39/40 ; 27/40 ; 40/40",
             guillotine,
             formula="valid (exact proof and validator) over config=main",
-            **common,
+            source=P65,
+            unit=unit,
         ),
         _claim(
             "6.5",
@@ -421,7 +363,8 @@ def _p65(root: Path) -> list[Claim]:
             formula="paired l1_m archlux - milp on cases both repair",
             note="the MILP is optimal on its 0.10 m grid only, and 10/40 runs hit the "
             "time limit: the cost is a lower bound on the price of the fixed order",
-            **common,
+            source=P65,
+            unit=unit,
         ),
         _claim(
             "6.5",
@@ -429,7 +372,8 @@ def _p65(root: Path) -> list[Claim]:
             "37/90 ; 0/40",
             tiling,
             formula="valid over config=no_tiling, method=archlux",
-            **common,
+            source=P65,
+            unit=unit,
         ),
     ]
 
@@ -474,16 +418,16 @@ def _graph2plan(root: Path) -> list[Claim]:
             unit=unit,
             note=note,
         ),
-        Claim(
+        _claim(
             "Graph2Plan",
             "certified / every room kept (arbitrated grid)",
             "317/320 ; 313/320",
             "no raw row (graph2plan.md summary only)",
-            "graph2plan.md",
-            "run_arbitrated in lab/archlux_by_models/box_bench.py",
-            unit,
-            "cannot_verify",
-            note,
+            source="graph2plan.md",
+            formula="run_arbitrated in lab/archlux_by_models/box_bench.py",
+            unit=unit,
+            note=note,
+            verdict="cannot_verify",
         ),
     ]
 

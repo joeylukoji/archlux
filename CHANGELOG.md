@@ -13,6 +13,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 - `bench._reconcile_phase6._agree` now requires the printed numbers in the order of the recomputed text: two values swapped (a model's rho given to another) were marked `consistent`. The 6.5 printed cost is reworded to that order (`within 1 mm on 29/39`); every other verdict is unchanged.
 - `bench._reconcile_paper._ablations` no longer divides by zero when no predicted gain is positive.
 - `bench.paper_draft.hand_typed_numbers` also refuses counts typed by hand (`39/40`); the template has none.
+- `bench.repro.record` writes file paths with `/` on every platform: a manifest written on Windows had `\` paths (`tests/unit/test_bench_active_study.py` failed there).
+- The lab's generators (`defect_bench`, `overlay_bench`, `realistic_bench`, `reconstruct`, `run_lab`) end their JSON and SVG files with a newline, and the committed files are fixed, so the `end-of-file-fixer` hook of the CI's quality job passes; `paper/references.bib` loses its trailing blank line.
+
+### Changed — refactor of the reconciliation
+
+- `_agree` and `_claim` move to `bench._reconcile_base`, so the paper claims no longer import from the phase-6 module. `_claim` takes typed keywords and an explicit `verdict` for `ambiguous` and `cannot_verify` claims, which were built positionally; `_valid` uses `_where`. No claim, verdict or rendered number changes.
 
 ### Added — paper draft rendered from the raw rows (outline item 10)
 

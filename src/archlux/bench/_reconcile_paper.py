@@ -3,7 +3,7 @@
 Split from :mod:`archlux.bench.reconcile`; import from there. These numbers appear in
 ``paper/OUTLINE.fr.md`` §1 (the evidence of each part of the title) and in the draft.
 Each is recomputed from its raw rows; the verdict compares the printed numbers with the
-recomputed ones (:func:`archlux.bench._reconcile_phase6._agree`), except where the
+recomputed ones (:func:`archlux.bench._reconcile_base._agree`), except where the
 printed text mixes interval types (``ambiguous``).
 """
 
@@ -15,8 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from archlux.bench._reconcile_base import Claim, _cluster, _pct, _rows, _true
-from archlux.bench._reconcile_phase6 import _claim
+from archlux.bench._reconcile_base import Claim, _claim, _cluster, _pct, _rows, _true
 
 J4 = "j4_reliability.csv"
 J5 = "j5_selection_raw.csv"
@@ -140,16 +139,16 @@ def _ablations(root: Path) -> list[Claim]:
         f"{np.nanmedian(rg):+.1f} %; predicted gain contradicted {share}"
     )
     return [
-        Claim(
+        _claim(
             "ablations",
             "fw_surrogate: valid, surrogate / reference gain",
             "270/270; +1.6 % / +0.7 %; contradicted 7.9 %",
             text,
-            ABLATIONS,
-            "config=fw_surrogate paired with config=repair by (source, init)",
-            "case = plan x initialisation; 90 independent plans",
-            "ambiguous",
-            "validity and median gains match; the contradicted share does not: 7.9 % "
+            source=ABLATIONS,
+            formula="config=fw_surrogate paired with config=repair by (source, init)",
+            unit="case = plan x initialisation; 90 independent plans",
+            verdict="ambiguous",
+            note="validity and median gains match; the contradicted share does not: 7.9 % "
             "(21/267) counts, in memory, 6 predicted gains below 1e-4 %, numerical noise "
             "that the CSV's six decimals turn into ties, 3 of them 'contradicted'. Quote "
             "the share recomputed from the raw rows. The reference is the frozen "
@@ -203,16 +202,16 @@ def _j5(root: Path) -> list[Claim]:
         formula="covered over procedure=passive; cluster bootstrap",
         unit=unit,
     )
-    selected = Claim(
+    selected = _claim(
         "J5",
         "coverage, selected (passive_on_selected)",
         "76.0 % [71.9 ; 80.0]",
         _coverage(rows, "passive_on_selected"),
-        J5,
-        "covered over procedure=passive_on_selected; cluster bootstrap",
-        unit,
-        "ambiguous",
-        "the printed interval is the one over the 10 repetitions (mean 76.0 %), while the "
+        source=J5,
+        formula="covered over procedure=passive_on_selected; cluster bootstrap",
+        unit=unit,
+        verdict="ambiguous",
+        note="the printed interval is the one over the 10 repetitions (mean 76.0 %), while the "
         "exchangeable one is the cluster interval: quote both with the same interval",
     )
     return [exchangeable, selected]
