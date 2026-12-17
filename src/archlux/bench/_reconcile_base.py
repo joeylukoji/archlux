@@ -6,6 +6,7 @@ Split from :mod:`archlux.bench.reconcile` (tech-debt D1); import from there.
 from __future__ import annotations
 
 import csv
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +25,8 @@ another one. ``ambiguous``: the number is right but its wording or denominator m
 
 SEED = 17
 """Seed of every cluster bootstrap below."""
+
+_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?")
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,3 +227,57 @@ def _where(rows: Sequence[dict[str, str]], **equal: str) -> list[dict[str, str]]
         The matching rows, in order.
     """
     return [r for r in rows if all(r[k] == v for k, v in equal.items())]
+
+
+def _agree(article: str, recomputed: str) -> Verdict:
+    """``consistent`` when the numbers of ``article`` appear, in order, in ``recomputed``.
+
+    The order matters: two values swapped between the printed and the recomputed text
+    (a model's rho given to another) are ``article_wrong``.
+
+    Parameters
+    ----------
+    article : str
+        Printed value.
+    recomputed : str
+        Value recomputed from the raw rows.
+
+    Returns
+    -------
+    Verdict
+        ``consistent`` or ``article_wrong``.
+    """
+    found = iter(_NUMBER.findall(recomputed))
+    ok = all(number in found for number in _NUMBER.findall(article))
+    return "consistent" if ok else "article_wrong"
+
+
+def _claim(
+    bench: str,
+    quantity: str,
+    article: str,
+    recomputed: str,
+    *,
+    source: str,
+    formula: str,
+    unit: str,
+    note: str = "",
+    verdict: Verdict | None = None,
+) -> Claim:
+    """Build a claim, its verdict from :func:`_agree` unless one is given.
+
+    Parameters
+    ----------
+    bench, quantity, article, recomputed, source, formula, unit, note : str
+        See :class:`Claim`.
+    verdict : Verdict or None, optional
+        ``ambiguous`` or ``cannot_verify``, which no comparison of numbers can decide;
+        ``None`` (default) compares ``article`` with ``recomputed``.
+
+    Returns
+    -------
+    Claim
+        The claim.
+    """
+    decided = _agree(article, recomputed) if verdict is None else verdict
+    return Claim(bench, quantity, article, recomputed, source, formula, unit, decided, note)
