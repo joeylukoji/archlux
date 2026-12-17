@@ -35,3 +35,5 @@ session_memory.json
 .cursor/
 .agents/
 graphify-out/
+results/p67_annual/**/*.pkl
+results/p67_annual/*.pkl
