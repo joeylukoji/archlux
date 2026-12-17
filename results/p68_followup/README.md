@@ -31,3 +31,22 @@ B10b (valid under all rules; geometry only = no overlap, no gap, every room kept
 
 DiffPlanner's aligner is not designed to meet minimum areas, widths or load-bearing
 walls; the geometry-only column is the fair reading of what it was built for.
+
+B14b (`diffplanner_compare.py`): DiffPlanner's three stages re-sampled on CPU with its
+official weights (seed 17, `support_boundary`, first 320 RPLAN test outlines). Each raw
+output goes to DiffPlanner's own `post_processing.main` (outline given, threshold 18 px)
+and to archlux (arbitrated reading, `legalize(tiling=True)`). Same polygon checks on the
+interior rooms; paired exact McNemar test. The raw DiffPlanner outputs are not stored here
+(no licence file in its repository); `diffplanner_compare_raw.csv` holds every check.
+
+| check (320 plans) | archlux | DiffPlanner post-processing | McNemar p |
+|---|:--:|:--:|--:|
+| plan returned | 310 certified, 10 refused | 320, no guarantee | — |
+| every interior room kept | 309 (96.6 %) | 296 (92.5 %) | 0.035 |
+| one-piece tiling | 307 (95.9 %) | 292 (91.2 %) | 0.017 |
+| width ≥ 0.50 m everywhere (opening) | 156 (48.8 %) | 194 (60.6 %) | 0.002 |
+| tiling and width | 155 (48.4 %) | 177 (55.3 %) | 0.071 |
+| median deviation from the true outline | 1.71 % | 2.05 % | — |
+
+archlux checks the width of every rectangle and every seam of a fused room, not its
+notches: an L-shaped room can keep a 0.35 m jog, which the morphological opening flags.

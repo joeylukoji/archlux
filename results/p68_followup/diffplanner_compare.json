@@ -1,0 +1,146 @@
+{
+ "plans": 320,
+ "scale_m_per_px": 0.06831920312116013,
+ "archlux": {
+  "returned": 310,
+  "every_room": [
+   309,
+   96.6,
+   [
+    94.0,
+    98.1
+   ]
+  ],
+  "no_overlap": [
+   310,
+   96.9,
+   [
+    94.3,
+    98.3
+   ]
+  ],
+  "no_hole": [
+   308,
+   96.2,
+   [
+    93.6,
+    97.8
+   ]
+  ],
+  "widths": [
+   156,
+   48.8,
+   [
+    43.3,
+    54.2
+   ]
+  ],
+  "tiling": [
+   307,
+   95.9,
+   [
+    93.2,
+    97.6
+   ]
+  ],
+  "valid": [
+   155,
+   48.4,
+   [
+    43.0,
+    53.9
+   ]
+  ],
+  "valid_dev1": [
+   44,
+   13.8,
+   [
+    10.4,
+    18.0
+   ]
+  ],
+  "deviation_median_pct": 1.71
+ },
+ "diffplanner_post_processing": {
+  "returned": 320,
+  "every_room": [
+   296,
+   92.5,
+   [
+    89.1,
+    94.9
+   ]
+  ],
+  "no_overlap": [
+   319,
+   99.7,
+   [
+    98.3,
+    99.9
+   ]
+  ],
+  "no_hole": [
+   320,
+   100.0,
+   [
+    98.8,
+    100.0
+   ]
+  ],
+  "widths": [
+   194,
+   60.6,
+   [
+    55.2,
+    65.8
+   ]
+  ],
+  "tiling": [
+   292,
+   91.2,
+   [
+    87.6,
+    93.9
+   ]
+  ],
+  "valid": [
+   177,
+   55.3,
+   [
+    49.8,
+    60.7
+   ]
+  ],
+  "valid_dev1": [
+   66,
+   20.6,
+   [
+    16.6,
+    25.4
+   ]
+  ],
+  "deviation_median_pct": 2.05
+ },
+ "paired": {
+  "every_room": {
+   "only_archlux": 23,
+   "only_diffplanner": 10,
+   "p_exact": 0.0351
+  },
+  "tiling": {
+   "only_archlux": 25,
+   "only_diffplanner": 10,
+   "p_exact": 0.0167
+  },
+  "widths": {
+   "only_archlux": 50,
+   "only_diffplanner": 88,
+   "p_exact": 0.0015
+  },
+  "valid": {
+   "only_archlux": 57,
+   "only_diffplanner": 79,
+   "p_exact": 0.0714
+  }
+ }
+}
