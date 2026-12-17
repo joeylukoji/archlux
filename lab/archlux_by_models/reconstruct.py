@@ -195,5 +195,5 @@ def figure(rgb, reading, plan, path, caption="", lines=()):
         f'<g transform="translate({w + 20},0)">{drawing}</g>'
         f"{captions}</svg>"
     )
-    path.write_text(svg, encoding="utf-8")
+    path.write_text(svg + "\n", encoding="utf-8")
     return {r.label if r.exterior else r.id: r.net_area for r in house.rooms}

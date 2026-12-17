@@ -220,7 +220,7 @@ def main():
         )
     print(f"MEAN {statistics.mean(r['score'] for r in results):.2f} / 10 over {len(results)} plans")
     (HERE / "results" / f"{args.out}.json").write_text(
-        json.dumps(results, indent=1, ensure_ascii=False)
+        json.dumps(results, indent=1, ensure_ascii=False) + "\n"
     )
 
 

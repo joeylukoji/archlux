@@ -126,7 +126,7 @@ def record(
     """
     files = [
         {
-            "path": str(p),
+            "path": p.as_posix(),
             "sha256": file_sha256(p),
             "role": role,
             "redistributable": p not in restricted,
