@@ -112,7 +112,8 @@ used for their gradient, and their predictions carry no coverage guarantee. arch
 current oracle is a frozen closed form (analytic plus split-flux), neither a simulation
 nor a measured sDA (`docs/limitations.md`); its gradient drives the optimizer and is
 checked against finite differences of the reference (`results/j4_reliability.csv`). A
-Radiance pipeline is planned (`PLAN.md` 6.2).
+Radiance check is in `results/p62_radiance/` (`PLAN.md` 6.2: point in time; annual
+sDA/ASE still planned).
 
 ## 2.6 Frank-Wolfe and linear minimization oracles
 

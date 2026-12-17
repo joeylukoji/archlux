@@ -1,4 +1,4 @@
-"""Reconciliation of the phase-6 numbers (PLAN.md 6.1, 6.3, 6.4, 6.5, 6.6, Graph2Plan).
+"""Reconciliation of the phase-6 numbers (PLAN.md 6.1 to 6.6, Graph2Plan).
 
 Split from :mod:`archlux.bench.reconcile`; import from there. The printed value of each
 claim is the one of the frozen result summary (``results/p6*.md``, the lab's
@@ -23,6 +23,10 @@ P63 = "p63_baselines_raw.csv"
 P64 = "p64_selection_raw.csv"
 P65 = "p65_repair_baselines_raw.csv"
 P66 = "p66_active_raw.csv"
+P62 = Path("p62_radiance")
+"""6.2's Radiance tables, relative to ``results/``: ``v3/optimisation.csv``, ``v4/readings.csv``."""
+P62_SKIES = ("overcast", "mar21_10h", "mar21_14h", "jun21_12h", "dec21_12h")
+"""v4's skies, in the order the paper prints them."""
 G2P = Path("lab") / "archlux_by_models" / "results" / "graph2plan_raw.csv"
 """Graph2Plan's raw rows, relative to the repository root (``results/``'s parent)."""
 
@@ -272,6 +276,154 @@ def _p66(root: Path) -> list[Claim]:
     ]
 
 
+def _within_family_rho(rows: Sequence[dict[str, str]], col: str, target: str) -> float:
+    """Spearman rho of ``col`` with ``target`` inside each geometry family, averaged.
+
+    Parameters
+    ----------
+    rows : sequence of dict
+        Rows of ``v4/readings.csv`` (or aggregates with the same columns).
+    col, target : str
+        Columns to rank.
+
+    Returns
+    -------
+    float
+        Mean of the per-family rho.
+    """
+    families: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in rows:
+        families[row["geometry"]].append(row)
+    rhos = [
+        scipy_stats.spearmanr([float(r[col]) for r in g], [float(r[target]) for r in g]).statistic
+        for g in families.values()
+    ]
+    return float(np.mean(rhos))
+
+
+def _p62_optimisation(root: Path) -> list[Claim]:
+    """6.2: Frank-Wolfe gain measured by Radiance, ``p62_radiance/v3/optimisation.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        The gain per objective, and the paired differences.
+    """
+    source = P62 / "v3" / "optimisation.csv"
+    gains: dict[str, dict[tuple[str, str], float]] = defaultdict(dict)
+    for row in _rows(root / source):
+        gains[row["model"]][(row["seed"], row["k"])] = float(row["gain_total"])
+    order = ("oracle", "old", "analytic", "new")
+    means = " / ".join(f"{np.mean(list(gains[m].values())):+.2f}" for m in order)
+    worst = max(float(scipy_stats.wilcoxon(list(gains[m].values())).pvalue) for m in order)
+
+    def paired(a: str, b: str) -> np.ndarray:
+        return np.array([gains[a][key] - gains[b][key] for key in gains[a]])
+
+    diffs = " / ".join(f"{paired('oracle', m).mean():+.2f}" for m in ("old", "new", "analytic"))
+    old_new = paired("old", "new")
+    paired_text = (
+        f"{diffs}; dense before - after {old_new.mean():+.2f}, "
+        f"p = {float(scipy_stats.wilcoxon(old_new).pvalue):.2f}"
+    )
+    rest = dict(source=source.as_posix(), unit=f"plan, {len(gains['oracle'])} plans x 4 objectives")
+    return [
+        _claim(
+            "6.2",
+            "Radiance gain of Frank-Wolfe, % (oracle / dense before / analytic / dense after)",
+            "+2.93 / +2.05 / +2.02 / +1.89; largest Wilcoxon p = 9e-07",
+            f"{means}; largest Wilcoxon p = {worst:.1g}",
+            formula="mean of the total-flux gain per objective; scipy Wilcoxon against 0",
+            **rest,
+        ),
+        _claim(
+            "6.2",
+            "paired Radiance gain, oracle - dense before / dense after / analytic",
+            "+0.88 / +1.04 / +0.91; dense before - after +0.16, p = 0.94",
+            paired_text,
+            formula="paired differences on the same plan; scipy Wilcoxon",
+            **rest,
+        ),
+    ]
+
+
+def _p62_ranking(root: Path) -> list[Claim]:
+    """6.2: ranking under five skies and reference convergence, ``v4/readings.csv``.
+
+    Parameters
+    ----------
+    root : Path
+        The ``results/`` directory.
+
+    Returns
+    -------
+    list of Claim
+        Rho per sky, the seasonal lit-fraction rho, and the fine-settings check.
+    """
+    source = P62 / "v4" / "readings.csv"
+    rows = _rows(root / source)
+    oracle = "pred_oracle_split_flux"
+    per_sky = " / ".join(
+        f"{_within_family_rho([r for r in rows if r['sky'] == sky], oracle, 'mean'):+.2f}"
+        for sky in P62_SKIES
+    )
+    clear: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in rows:
+        if row["sky"] in P62_SKIES[1:]:
+            clear[row["base"]].append(row)
+    seasonal = [
+        {**g[0], "lit_fraction": str(np.mean([float(r["lit_fraction"]) for r in g]))}
+        for g in clear.values()
+        if len(g) == len(P62_SKIES) - 1
+    ]
+    fine = {r["base"]: r for r in rows if r["sky"] == "overcast_fine"}
+    default = {r["base"]: r for r in rows if r["sky"] == "overcast" and r["base"] in fine}
+    a = [float(default[b]["mean"]) for b in fine]
+    b = [float(fine[b]["mean"]) for b in fine]
+    gap = float(np.median(np.abs(np.subtract(a, b)) / np.abs(b)))
+    convergence = (
+        f"{len(fine)}; {float(scipy_stats.spearmanr(a, b).statistic):.2f}; {100 * gap:.0f} %"
+    )
+    unit = "plan, 15 per family, ranked within its family"
+    return [
+        _claim(
+            "6.2",
+            "Spearman rho, oracle vs Radiance mean lux (overcast / Mar 10:00 / Mar 14:00 / "
+            "Jun 12:00 / Dec 12:00)",
+            "+0.18 / -0.13 / -0.52 / -0.40 / -0.40",
+            per_sky,
+            source=source.as_posix(),
+            formula="scipy Spearman within each geometry family, averaged over families",
+            unit=unit,
+        ),
+        _claim(
+            "6.2",
+            "Spearman rho, oracle vs lit fraction averaged over the four clear skies",
+            "-0.36",
+            f"{_within_family_rho(seasonal, oracle, 'lit_fraction'):+.2f}",
+            source=source.as_posix(),
+            formula="area share >= 300 lux per trace, averaged per plan over the four sun skies",
+            unit=unit,
+        ),
+        _claim(
+            "6.2",
+            "reference convergence, fine vs default settings (plans; Spearman; median gap)",
+            "15; 0.41; 43 %",
+            convergence,
+            source=source.as_posix(),
+            formula="mean lux of the same plan, overcast, default vs finer -aa/-ad/-as/-ar/snap",
+            unit="plan, 15 plans of three families",
+            note="the finer run also snaps the geometry at 0.05 m: the gap mixes sampling "
+            "and geometry",
+        ),
+    ]
+
+
 def _valid(rows: Sequence[dict[str, str]], **equal: str) -> str:
     """``k/n`` of valid rows among those matching ``equal``.
 
@@ -443,6 +595,15 @@ def phase6_claims(root: Path) -> list[Claim]:
     Returns
     -------
     list of Claim
-        6.1, 6.3, 6.4, 6.5, 6.6 and Graph2Plan.
+        6.1 to 6.6 and Graph2Plan.
     """
-    return [*_p61(root), *_p63(root), *_p64(root), *_p65(root), *_p66(root), *_graph2plan(root)]
+    return [
+        *_p61(root),
+        *_p62_optimisation(root),
+        *_p62_ranking(root),
+        *_p63(root),
+        *_p64(root),
+        *_p65(root),
+        *_p66(root),
+        *_graph2plan(root),
+    ]
