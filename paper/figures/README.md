@@ -42,6 +42,7 @@ the other figures with an explicit list.
 | 11 | `fig11_predicted_gains.py` | B9 gains predicted by the surrogate and given by the closed-form reference | `results/b9_three_states.csv` |
 | 12 | `fig12_radiance.py` | Radiance check: gain of the optimized plans, and ranking agreement per sky | `results/p62_radiance/v3/optimisation.csv`, `v4/ranking_by_sky.csv` |
 | 13 | `fig13_realistic_plans.py` | Two realistic houses with rooms under their legal minimum, before and after | `lab/archlux_by_models` pipeline, run end to end |
+| 14 | `fig14_annual.py` | Annual Radiance study (B13): room ranking of each predictor per climate, and sDA change per objective | `results/p67_annual/validation/summary.json`, `lit_only.json`, `optimisation/runs.csv` |
 
 Two values are read from summaries because the corpus behind them is not redistributed:
 the MSD idempotence check of Fig. 9 (400/400, `results/j7_msd_idempotence.md`) and the

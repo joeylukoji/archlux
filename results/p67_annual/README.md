@@ -57,7 +57,7 @@ Scripts are in `lab/p67_annual/`; the new oracle is `archlux.light.facade_flux`.
 - **The old oracle ranks the rooms backwards** (−0.23). Among lit rooms it ranks them at random (≈ 0.03).
   - The facade-aware oracle reaches 0.95–0.96 on all rooms and 0.74–0.81 on lit rooms only.
   - Part of the overall score comes from separating rooms with and without windows: 48 % of rectangles have a window.
-- **Calibrated facing weights**: south 1, north ≈ 0.25–0.5. The second harmonic is negligible.
+- **Calibrated facing weights**: south 1, north ≈ 0.16–0.30. The second harmonic is negligible.
   - Calibration does not improve the ranking (0.95 against 0.96).
 - **The learned per-room ensemble** predicts annual sDA with a 0.04 MAE.
   - Its ranking (0.90) is below the closed form's.
