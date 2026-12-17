@@ -152,7 +152,7 @@ the data, is the limiting factor.
 |---|---|
 | WKT → `Plan` loader (Swiss Dwellings / MSD) | `data/loaders.py` (does not exist) |
 | Projection of a WKT opening → `(wall_id, s, relative_width)` | same |
-| Radiance runs on a glazed corpus | `light/radiance.py` exists (a `Reference`, not a `Surrogate`); no run has been made: the binaries are not installed in CI |
+| Radiance runs on a glazed corpus | point-in-time runs on synthetic plans are in `results/p62_radiance/` (6.2, outside CI); none on MSD or Swiss Dwellings plans, no annual sDA/ASE |
 | Transformer on tokens | `light/learned.py` — today `_charger_torch` always raises |
 | Coverage results on a real corpus | `results/` |
 

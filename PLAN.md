@@ -680,13 +680,14 @@ leurs chiffres contre les lignes brutes.
 | Lot | Résultat | Critère | Fichier |
 |---|---|---|---|
 | 6.1 | Variantes saturées : 59,4 % → 14,4 % (`soft_min`), 41,9 % (`share_above`) | **non atteint** (jamais nul) | `results/p61_per_room.md` |
-| 6.2 | Radiance / Honeybee | **reporté** (choix de l'utilisateur) | — |
+| 6.2 | Radiance 6.1a, hors CI, 755 tracés : gain Frank-Wolfe mesuré +1,9 à +2,9 % (p < 1e-6, 48 plans, ciel couvert) ; classement ρ ≈ 0 couvert, **négatif** sous soleil (−0,36 [−0,56 ; −0,08] sur la fraction éclairée saisonnière) | gain **réel** ; prédiction entre plans **non atteinte** ; pas de sDA/ASE annuels ni Honeybee | `results/p62_radiance/README.md` |
 | 6.3 | ρ par pièce +0,711 [+0,645 ; +0,766] contre +0,526 pour l'aire seule, 12 024 pièces, 48 sites | **atteint** | `results/p63_baselines.md` |
 | 6.4 | Couverture sélectionnée 91,2 % [88,9 ; 93,5] ; largeur 1,60 écart-type | couverture atteinte, **largeur non atteinte** | `results/p64_selection.md` |
 | 6.5 | Graph2Plan (3ᵉ générateur) ; grille et MILP ; ablations : ordre fixé +0,200 m L1 (+6,7 %) | fait (pas de critère pré-enregistré) | `results/p65_repair_baselines.md` |
 | 6.6 | Actif ≡ aléatoire (TOST p = 0,0006) | réponse : **équivalent** | `results/p66_active.md` |
 
-Restent hors de la porte : 6.2 (reporté), une méthode publiée de raffinement de plans et
+Restent hors de la porte : 6.2 en annuel (sDA/ASE, Honeybee, ≥ 500 plans ; la mesure
+ponctuelle est faite, 2026-12-17), une méthode publiée de raffinement de plans et
 l'injection du pavage dans le générateur (6.5). Choix de §9.1 fait (ci-dessous).
 
 **Porte de sortie de la phase 6** : chaque hypothèse pré-enregistrée a une réponse
@@ -756,7 +757,8 @@ borne deviennent des résultats négatifs mesurés dans le même article, pas de
 **Décision (2026-12-16) : article complet, titre retenu.** 6.3 a réussi ; 6.4 a réussi
 en couverture mais pas en largeur (1,60 écart-type de la cible). Les auteurs gardent le
 titre complet : l'éclairement est présenté avec ses limites mesurées (largeur de la
-borne en 6.4, saturation en 6.1, équivalence en 6.6, aucune mesure Radiance), pas comme
+borne en 6.4, saturation en 6.1, équivalence en 6.6, et en 6.2 un gain réel mais un classement entre plans que Radiance
+contredit sous soleil), pas comme
 une promesse. Brouillon : `paper/draft/PAPER.md`.
 
 ### 9.2 Exigences de qualité

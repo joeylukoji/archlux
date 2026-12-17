@@ -10,8 +10,9 @@ The indicators produced are **early-design estimates**. They do not replace a
 regulatory thermal or daylight study. The bound of milestone 5 covers
 the frozen oracle (`SplitFluxOracle` split-flux / analytic), **not** an LM-83 sDA
 (Radiance). `sim` extra: empty on purpose; `archlux.light.radiance.RadianceReference`
-calls the Radiance binaries when they are installed, but no physical measurement has
-been published yet.
+calls the Radiance binaries when they are installed. Point-in-time measurements are
+published in [`results/p62_radiance/`](../results/p62_radiance/README.md) (755 traces,
+one site); annual sDA and ASE are not.
 
 ## On a generator output, the closest valid plan is not close
 
@@ -170,9 +171,22 @@ lowers the coverage from 90.1 % [89.7 ; 90.5] to 87.8 % [87.3 ; 88.4]; the paire
 difference, 2.2 points, is significant (Wilcoxon p = 5.6e-13), while 20 draws could not
 detect it (`results/j5_coverage_200.md`).
 
-## The daylight gain is a gain of the model
+## The daylight gain is real but small; the ranking is not
 
-No physical simulation has measured an optimized plan yet. In three states (generated,
+Radiance (6.2, [`results/p62_radiance/`](../results/p62_radiance/README.md)) measured 48
+two-room plans before and after Frank-Wolfe under a CIE overcast sky: the gain is real,
++1.9 % to +2.9 % depending on the objective (Wilcoxon p < 1e-6 for each), with 4 to 11
+plans of 48 degraded. The oracle as objective beats every surrogate by about one point;
+the surrogates do not differ from each other. But no model ranks **different** plans as
+Radiance does: Spearman rho ~ 0 under the overcast sky, and negative under sun
+(-0.13 to -0.52 depending on the date and hour), because the oracle's orientation
+preference (south sector best) peaks 85-180° away from the azimuth Radiance favours.
+Use the surrogate as a local direction of improvement, not as a predictor of which plan
+is brighter. The reference itself is not converged: finer settings move absolute values
+by a median 43 %; the before/after gains compare a plan with itself under identical
+settings.
+
+Earlier, without physics, in three states (generated,
 classic legalization, archlux optimization) and against the frozen closed form, the
 surrogate announces a median gain of 17.2 % on the B9 plans where the closed form sees
 9.8 %, and the closed form contradicts the sign of the gain on 2 of 48 variants

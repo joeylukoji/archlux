@@ -8,6 +8,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — physical validation against Radiance (PLAN.md 6.2, point in time)
+
+- `experiments/p62_radiance/` (research scripts, outside CI) and `results/p62_radiance/` (raw traces, tables, `summary.md`, own `SHA256SUMS`): 755 Radiance 6.1a traces through `RadianceReference`. `prepare` and every table are regenerated bit for bit from the branch's code; only `measure` needs the binaries. `tests/test_experiments_p62.py` checks the checksums and rebuilds every table from the raw runs.
+- Frank-Wolfe gain measured by Radiance on 48 plans (CIE overcast): +2.93 % with the oracle as objective, +1.89 % to +2.05 % with the surrogates, p < 1e-6 for each; the oracle beats each surrogate on paired plans, the surrogates do not differ (the `04061bb` gradient fix brings no physical gain).
+- Ranking of different plans: rho ~ 0 under the overcast sky, negative under sun (seasonal lit-fraction proxy -0.36 [-0.56, -0.08]); traced to the oracle's orientation sectors peaking 85-180° away from Radiance's preferred azimuth. Reference convergence: median 43 % gap against finer settings.
+- The finite-difference gradient runs v1 and v2 are summarised (their raw files were lost). `PLAN.md` 6.2, `docs/limitations*.md`, `docs/data/ground-truth.md` updated; annual sDA/ASE and Honeybee remain to do.
+
 ### Fixed — review of the phase-6 reconciliation and of the draft
 
 - `bench._reconcile_phase6._agree` now requires the printed numbers in the order of the recomputed text: two values swapped (a model's rho given to another) were marked `consistent`. The 6.5 printed cost is reworded to that order (`within 1 mm on 29/39`); every other verdict is unchanged.

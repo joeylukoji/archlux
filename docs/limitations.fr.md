@@ -10,8 +10,9 @@ Les indicateurs produits sont des **estimations de phase amont**. Ils ne se subs
 pas à une étude thermique ou d'éclairement réglementaire. La borne du jalon 5 couvre
 l'oracle gelé (`SplitFluxOracle` split-flux / analytique), **pas** un sDA LM-83
 (Radiance). Extra `sim` : vide volontairement ; `archlux.light.radiance.RadianceReference`
-appelle les binaires Radiance quand ils sont installés, mais aucune mesure physique n'a
-encore été publiée.
+appelle les binaires Radiance quand ils sont installés. Des mesures ponctuelles sont
+publiées dans [`results/p62_radiance/`](../results/p62_radiance/README.md) (755 tracés,
+un site) ; ni sDA ni ASE annuels.
 
 ## Sur une sortie de générateur, le plan valide le plus proche n'est pas proche
 
@@ -172,9 +173,22 @@ sélection fait passer la couverture de 90,1 % [89,7 ; 90,5] à 87,8 % [87,3 ; 8
 l'écart apparié, 2,2 points, est significatif (Wilcoxon p = 5,6e-13), alors que 20
 tirages ne pouvaient pas le détecter (`results/j5_coverage_200.md`).
 
-## Le gain d'éclairement est un gain du modèle
+## Le gain d'éclairement est réel mais faible ; le classement ne l'est pas
 
-Aucune simulation physique n'a encore mesuré un plan optimisé. En trois états (plan
+Radiance (6.2, [`results/p62_radiance/`](../results/p62_radiance/README.md)) a mesuré 48
+plans de deux pièces avant et après Frank-Wolfe sous ciel couvert CIE : le gain est réel,
+de +1,9 % à +2,9 % selon l'objectif (Wilcoxon p < 1e-6 pour chacun), avec 4 à 11 plans
+sur 48 dégradés. L'oracle comme objectif bat chaque substitut d'environ un point ; les
+substituts ne diffèrent pas entre eux. Mais aucun modèle ne classe des plans
+**différents** comme Radiance : ρ de Spearman ≈ 0 sous ciel couvert, et négatif sous
+soleil (−0,13 à −0,52 selon la date et l'heure), parce que la préférence d'orientation de
+l'oracle (secteur sud le meilleur) culmine à 85-180° de l'azimut que Radiance favorise.
+Le substitut est une direction locale d'amélioration, pas un prédicteur du plan le plus
+lumineux. La référence elle-même n'est pas convergée : des réglages plus fins déplacent
+les valeurs absolues d'un écart médian de 43 % ; les gains avant/après comparent un plan
+à lui-même sous des réglages identiques.
+
+Auparavant, sans physique, en trois états (plan
 généré, légalisation classique, optimisation archlux) et face à la forme close gelée, le
 substitut annonce un gain médian de 17,2 % sur les plans de B9 là où la forme close voit
 9,8 %, et la forme close contredit le signe du gain sur 2 variantes sur 48
