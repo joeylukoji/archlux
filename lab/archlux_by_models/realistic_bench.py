@@ -219,7 +219,9 @@ def main():
     mean = statistics.mean(r["score"] for r in results)
     print(f"MEAN SCORE {mean:.2f} / 10 over {len(results)} plans")
     if args.out:
-        (HERE / "results" / f"realistic_{args.out}.json").write_text(json.dumps(results, indent=1))
+        (HERE / "results" / f"realistic_{args.out}.json").write_text(
+            json.dumps(results, indent=1) + "\n"
+        )
 
 
 if __name__ == "__main__":

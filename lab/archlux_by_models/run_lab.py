@@ -325,7 +325,7 @@ def main():
             f"score={m['score']} {m['error']}",
             flush=True,
         )
-    (OUT / "cases.json").write_text(json.dumps(results, indent=1, default=str))
+    (OUT / "cases.json").write_text(json.dumps(results, indent=1, default=str) + "\n")
 
     sigmas = (0.05, 0.10, 0.20, 0.40)
     seeds = 3 if args.quick else 10

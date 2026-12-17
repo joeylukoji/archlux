@@ -86,7 +86,7 @@ def svg(rgb, reading, truth, after, changed, path):
     path.write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
         f'<image href="data:image/webp;base64,{image}" width="{w}" height="{h}" opacity="0.35"/>'
-        f"{''.join(shapes)}{''.join(drawn)}</svg>",
+        f"{''.join(shapes)}{''.join(drawn)}</svg>\n",
         encoding="utf-8",
     )
 
@@ -147,7 +147,7 @@ def main():
             f"iou={r['iou_changed']} cert={r['certified']}"
         )
     print(f"MEAN {statistics.mean(r['score'] for r in results):.2f} / 10 over {len(results)} plans")
-    (HERE / "results" / "overlay.json").write_text(json.dumps(results, indent=1))
+    (HERE / "results" / "overlay.json").write_text(json.dumps(results, indent=1) + "\n")
     (HERE / "results" / "overlay.md").write_text(table(results), encoding="utf-8")
 
 
