@@ -1,0 +1,21 @@
+# P68: follow-up to the reviewer's requests
+
+| Item | Script | Output | Status |
+|---|---|---|---|
+| Coverage under selection with the facade-aware oracle (B4c) | `lab/p68_followup/selection_facade.py` | `selection_facade.md`, `selection_facade_raw.csv`, `selection_facade_manifest.json` | Done: 400 sources x 4 azimuths, 24 draws |
+| Decision scenarios, **simulated** designers (B15) | `lab/p68_followup/scenarios.py` | `scenarios.md`, `scenarios.json` | Done: read from the measured B8 rows; no human subject |
+| Failure classes of the 740 HouseDiffusion plans (B8c) | none (read from `results/b8_failures.md`) | article table 6 | Done |
+| Recent generators with box reading (B14) | `lab/archlux_by_models/` | `lab/archlux_by_models/REPORT.md` section 6 | Existing lab results, reported in the article |
+| archlux against DiffPlanner's published aligner | — | — | Pending: running third-party code needs approval |
+| User-test protocol and questionnaire | — | `paper/evaluation/questionnaire_concepteurs.docx` | Ready; the test has not been run |
+
+B4c model: the reference is `FacadeFluxOracle` on four fixed windows of the 12 m x
+4.5 m two-room outline (two south, two north); the model is the same oracle with
+misspecified facing weights `(1.0, 0.15, 0.10)`. The analytic surrogate cannot be the
+model: its affine fit to this reference has a negative slope.
+
+| procedure | coverage [95 % CI] | TOST p | width / sd |
+|---|:--:|--:|--:|
+| passive, exchangeable | 89.6 % [87.7 ; 91.5] | 0.0003 | 2.97 |
+| passive on selected | 79.4 % [71.5 ; 87.3] | 0.95 | 2.39 |
+| selection-adjusted | 90.4 % [89.0 ; 91.8] | < 0.0001 | 2.52 |

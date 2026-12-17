@@ -1,0 +1,120 @@
+{
+ "rows": [
+  {
+   "tolerance": null,
+   "budget": 1,
+   "success": 0.19696296296296295,
+   "requests": 1.0,
+   "solver_ms": 3.405357018518511
+  },
+  {
+   "tolerance": null,
+   "budget": 3,
+   "success": 0.47190740740740744,
+   "requests": 2.4505,
+   "solver_ms": 8.61643820370371
+  },
+  {
+   "tolerance": null,
+   "budget": 5,
+   "success": 0.5945555555555556,
+   "requests": 3.1103333333333336,
+   "solver_ms": 11.12193961111109
+  },
+  {
+   "tolerance": null,
+   "budget": 10,
+   "success": 0.6584259259259261,
+   "requests": 3.495092592592593,
+   "solver_ms": 12.627297444444425
+  },
+  {
+   "tolerance": 0.3,
+   "budget": 1,
+   "success": 0.06437037037037037,
+   "requests": 1.0,
+   "solver_ms": 3.415119166666661
+  },
+  {
+   "tolerance": 0.3,
+   "budget": 3,
+   "success": 0.1908333333333333,
+   "requests": 2.8069629629629635,
+   "solver_ms": 9.68458540740742
+  },
+  {
+   "tolerance": 0.3,
+   "budget": 5,
+   "success": 0.26835185185185184,
+   "requests": 3.8402962962962968,
+   "solver_ms": 13.38529466666665
+  },
+  {
+   "tolerance": 0.3,
+   "budget": 10,
+   "success": 0.3256296296296297,
+   "requests": 4.790925925925927,
+   "solver_ms": 16.79901422222221
+  },
+  {
+   "tolerance": 0.2,
+   "budget": 1,
+   "success": 0.04150000000000001,
+   "requests": 1.0,
+   "solver_ms": 3.412019851851846
+  },
+  {
+   "tolerance": 0.2,
+   "budget": 3,
+   "success": 0.11581481481481483,
+   "requests": 2.881166666666666,
+   "solver_ms": 9.89456633333335
+  },
+  {
+   "tolerance": 0.2,
+   "budget": 5,
+   "success": 0.1607962962962963,
+   "requests": 4.025240740740741,
+   "solver_ms": 13.931618833333337
+  },
+  {
+   "tolerance": 0.2,
+   "budget": 10,
+   "success": 0.20455555555555555,
+   "requests": 5.163222222222221,
+   "solver_ms": 18.07757809259259
+  },
+  {
+   "tolerance": 0.1,
+   "budget": 1,
+   "success": 0.021925925925925925,
+   "requests": 1.0,
+   "solver_ms": 3.4154199629629556
+  },
+  {
+   "tolerance": 0.1,
+   "budget": 3,
+   "success": 0.06355555555555556,
+   "requests": 2.935037037037037,
+   "solver_ms": 10.089276648148163
+  },
+  {
+   "tolerance": 0.1,
+   "budget": 5,
+   "success": 0.08724074074074074,
+   "requests": 4.158388888888889,
+   "solver_ms": 14.371374222222213
+  },
+  {
+   "tolerance": 0.1,
+   "budget": 10,
+   "success": 0.09898148148148149,
+   "requests": 5.553555555555556,
+   "solver_ms": 19.459454277777766
+  }
+ ],
+ "refused": {
+  "infaisable": 329,
+  "trame": 266
+ }
+}
