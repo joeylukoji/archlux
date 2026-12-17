@@ -36,6 +36,8 @@ bim = ["ifcopenshell>=0.7"]
 # DXF reading (PLAN.md 5.1): Plan.from_dxf, Structure.from_dxf.
 cad = ["ezdxf>=1.3"]
 stats = []  # scipy déjà dans le noyau ; extra réservé aux outils optionnels du banc
+# Figures of the manuscript (paper/figures): plotting only, never imported by the core.
+paper = ["matplotlib>=3.8"]
 dev = [
     "pytest>=8.0",
     "pytest-benchmark>=4.0",
