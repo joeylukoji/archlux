@@ -8,6 +8,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — physical validation in the paper draft (§7.8)
+
+- `paper/draft/PAPER.template.md`: §7.8 "Physical validation", abstract, contributions, §8 and §9 updated with the 6.2 Radiance results; `PAPER.md` re-rendered. Five 6.2 claims in `bench._reconcile_phase6` (`_p62_optimisation`, `_p62_ranking`), recomputed from `results/p62_radiance/`, all `consistent`.
+- `paper/OUTLINE.fr.md` and `paper/related_work/RELATED_WORK.md` no longer say the Radiance pipeline is postponed.
+
 ### Added — physical validation against Radiance (PLAN.md 6.2, point in time)
 
 - `experiments/p62_radiance/` (research scripts, outside CI) and `results/p62_radiance/` (raw traces, tables, `summary.md`, own `SHA256SUMS`): 755 Radiance 6.1a traces through `RadianceReference`. `prepare` and every table are regenerated bit for bit from the branch's code; only `measure` needs the binaries. `tests/test_experiments_p62.py` checks the checksums and rebuilds every table from the raw runs.

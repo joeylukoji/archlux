@@ -440,6 +440,61 @@
   "note": "closed-form surrogates on both sides: not a daylight measurement"
  },
  {
+  "bench": "6.2",
+  "quantity": "Radiance gain of Frank-Wolfe, % (oracle / dense before / analytic / dense after)",
+  "article": "+2.93 / +2.05 / +2.02 / +1.89; largest Wilcoxon p = 9e-07",
+  "recomputed": "+2.93 / +2.05 / +2.02 / +1.89; largest Wilcoxon p = 9e-07",
+  "source": "p62_radiance/v3/optimisation.csv",
+  "formula": "mean of the total-flux gain per objective; scipy Wilcoxon against 0",
+  "unit": "plan, 48 plans x 4 objectives",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "6.2",
+  "quantity": "paired Radiance gain, oracle - dense before / dense after / analytic",
+  "article": "+0.88 / +1.04 / +0.91; dense before - after +0.16, p = 0.94",
+  "recomputed": "+0.88 / +1.04 / +0.91; dense before - after +0.16, p = 0.94",
+  "source": "p62_radiance/v3/optimisation.csv",
+  "formula": "paired differences on the same plan; scipy Wilcoxon",
+  "unit": "plan, 48 plans x 4 objectives",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "6.2",
+  "quantity": "Spearman rho, oracle vs Radiance mean lux (overcast / Mar 10:00 / Mar 14:00 / Jun 12:00 / Dec 12:00)",
+  "article": "+0.18 / -0.13 / -0.52 / -0.40 / -0.40",
+  "recomputed": "+0.18 / -0.13 / -0.52 / -0.40 / -0.40",
+  "source": "p62_radiance/v4/readings.csv",
+  "formula": "scipy Spearman within each geometry family, averaged over families",
+  "unit": "plan, 15 per family, ranked within its family",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "6.2",
+  "quantity": "Spearman rho, oracle vs lit fraction averaged over the four clear skies",
+  "article": "-0.36",
+  "recomputed": "-0.36",
+  "source": "p62_radiance/v4/readings.csv",
+  "formula": "area share >= 300 lux per trace, averaged per plan over the four sun skies",
+  "unit": "plan, 15 per family, ranked within its family",
+  "verdict": "consistent",
+  "note": ""
+ },
+ {
+  "bench": "6.2",
+  "quantity": "reference convergence, fine vs default settings (plans; Spearman; median gap)",
+  "article": "15; 0.41; 43 %",
+  "recomputed": "15; 0.41; 43 %",
+  "source": "p62_radiance/v4/readings.csv",
+  "formula": "mean lux of the same plan, overcast, default vs finer -aa/-ad/-as/-ar/snap",
+  "unit": "plan, 15 plans of three families",
+  "verdict": "consistent",
+  "note": "the finer run also snaps the geometry at 0.05 m: the gap mixes sampling and geometry"
+ },
+ {
   "bench": "6.3",
   "quantity": "Spearman rho: perceptron / ensemble / floor area / analytic",
   "article": "+0.711 / +0.763 / +0.526 / +0.395",
