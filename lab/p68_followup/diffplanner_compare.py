@@ -179,6 +179,7 @@ def main() -> None:
         expected = sum(r["category"] != BALCONY for r in entry["rooms"])
         region = reference(entry, scale)
         row = {"name": entry["name"], "interior_rooms": expected, "ax_cell": arb["cell"]}
+        row["ax_iou_median"] = arb["iou_median"]
         row |= flatten("ax", archlux_rooms(arb), expected, region)
         row |= flatten("dp", diffplanner_rooms(entry, dp, scale), expected, region)
         rows.append(row)
@@ -192,6 +193,9 @@ def main() -> None:
         "scale_m_per_px": scale,
         "archlux": summarize(rows, "ax"),
         "diffplanner_post_processing": summarize(rows, "dp"),
+        "archlux_iou_median": statistics.median(
+            r["ax_iou_median"] for r in rows if r["ax_iou_median"] is not None
+        ),
         "paired": {k: mcnemar(rows, k) for k in ("every_room", "tiling", "widths", "valid")},
     }
     (out / "diffplanner_compare.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")

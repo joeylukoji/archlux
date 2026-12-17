@@ -6,6 +6,7 @@ The cases are geometries computable by hand, not solver oracles.
 from __future__ import annotations
 
 from archlux.certify.proof import verify_exactly
+from archlux.geom.rectilinear import RectilinearRoom
 from archlux.types import (
     Context,
     Orientation,
@@ -79,3 +80,34 @@ class TestStructure:
         )
         proof = verify_exactly(plan, ctx)
         assert proof.structure_kept is False
+
+
+class TestFusedRoomWidth:
+    """A fused room is checked as a whole: a narrow notch is a violation."""
+
+    def _fused(self, notch: float) -> tuple[Plan, Context, RectilinearRoom]:
+        a = Room(id="l__0", type="living_room", x=0.0, y=0.0, w=0.35, h=2.0 + notch)
+        b = Room(id="l__1", type="living_room", x=0.35, y=notch, w=2.65, h=2.0)
+        fused = RectilinearRoom(id="l", rectangles=(a, b), merges=((0, 1, "partage_bord_droit"),))
+        outline = ((0.0, 0.0), (3.0, 0.0), (3.0, 2.0 + notch), (0.0, 2.0 + notch))
+        ctx = Context(
+            structure=Structure(load_bearing_walls=()),
+            orientation=Orientation(deg=0.0),
+            outline=outline,
+            regulation=Regulation(min_areas=(), min_width=0.5),
+        )
+        rooms: tuple[Room, ...] = (a, b)
+        if notch:
+            rooms += (Room(id="c", type="storage", x=0.35, y=0.0, w=2.65, h=notch),)
+        return Plan(rooms=rooms, walls=(), openings=(), outline=outline), ctx, fused
+
+    def test_strip_glued_along_its_length_is_valid(self) -> None:
+        plan, ctx, fused = self._fused(0.0)
+        proof = verify_exactly(plan, ctx, merges=(fused,))
+        assert proof.valid, proof.violations
+
+    def test_notch_narrower_than_the_rule_is_a_violation(self) -> None:
+        plan, ctx, fused = self._fused(0.6)
+        proof = verify_exactly(plan, ctx, merges=(fused,))
+        assert not proof.valid
+        assert any(v.startswith("width l:") for v in proof.violations), proof.violations

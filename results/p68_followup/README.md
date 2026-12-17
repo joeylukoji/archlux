@@ -42,11 +42,20 @@ interior rooms; paired exact McNemar test. The raw DiffPlanner outputs are not s
 | check (320 plans) | archlux | DiffPlanner post-processing | McNemar p |
 |---|:--:|:--:|--:|
 | plan returned | 310 certified, 10 refused | 320, no guarantee | — |
-| every interior room kept | 309 (96.6 %) | 296 (92.5 %) | 0.035 |
-| one-piece tiling | 307 (95.9 %) | 292 (91.2 %) | 0.017 |
-| width ≥ 0.50 m everywhere (opening) | 156 (48.8 %) | 194 (60.6 %) | 0.002 |
-| tiling and width | 155 (48.4 %) | 177 (55.3 %) | 0.071 |
-| median deviation from the true outline | 1.71 % | 2.05 % | — |
+| every interior room kept | 309 (96.6 %) | 296 (92.5 %) | 0.024 |
+| one-piece tiling | 308 (96.2 %) | 292 (91.2 %) | 0.007 |
+| width ≥ 0.50 m everywhere (opening) | 310 (96.9 %) | 194 (60.6 %) | 1e-32 |
+| tiling and width | 308 (96.2 %) | 177 (55.3 %) | 2e-38 |
+| median deviation from the true outline | 1.74 % | 2.05 % | — |
 
-archlux checks the width of every rectangle and every seam of a fused room, not its
-notches: an L-shaped room can keep a 0.35 m jog, which the morphological opening flags.
+The first run of this comparison found certified L-shaped rooms with a 0.35 m notch:
+the certificate checked the width of every rectangle and every seam of a fused room,
+not of the room as a whole (archlux then: width 48.8 %, tiling and width 48.4 %). Two
+changes followed. `geom.width.local_width` measures a fused room's width at every point,
+exactly, and `verify_exactly` and `validate_plan` use it. `read_boxes` hands every part
+of a room narrower than `min_width + cell_m` to the nearest other room before snapping.
+Without that handover the strengthened certificate keeps 228 of 320 plans; with it,
+310. Median room IoU with the generated boxes: 0.83 with the handover, 0.84 without.
+B12 (`defect_bench.py`, 60/60) and the 96 houses of B13 (`results/p67_annual/corpus.pkl`)
+stay certified under the strengthened check; B6 runs with `min_width = 0` and B8 has no
+fused room.

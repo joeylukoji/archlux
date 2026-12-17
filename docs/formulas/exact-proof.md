@@ -61,6 +61,15 @@ solver imposes (`geom.rectilinear.overlap_constraints`). Connectivity alone woul
 accept a foot that slid to another edge, or a neck of \(10^{-7}\) m. Parts that do not
 form one polygon through edges (detached, or touching at a corner) are refused.
 
+The union must also be at least `min_width` wide at every point (minus `SNAP_M`):
+every point of \(U\) lies in a square of side `min_width` inside \(U\), the
+morphological opening of \(U\) being \(U\) itself. A seam can be long enough while a
+part runs past the end of its neighbour and leaves a notch as thin as the part. The
+width is computed exactly over `Fraction` by `geom.width.local_width`: every inner
+square lies in a maximal inner rectangle whose edges are on the coordinates of the
+parts, so the largest short side of such rectangles, cell by cell of that grid, is
+the width at each point.
+
 ### Structure
 
 No room crosses a load-bearing wall of `ctx.structure`: for every wall segment

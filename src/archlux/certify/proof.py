@@ -57,6 +57,7 @@ from shapely.ops import unary_union
 
 from archlux._deprecation import renamed_parameters
 from archlux.geom.rectilinear import MERGE_RIGHT, RectilinearRoom, seam_floor
+from archlux.geom.width import local_width
 from archlux.tolerances import AREA_PROOF_M2, GAP_M2, OVERLAP_M2, SNAP_M, WALL_M
 from archlux.types import Context, GeometricProof, Plan, Room, Wall
 
@@ -339,9 +340,39 @@ def _fused_area(
         return seams
     if not _edge_connected(members):
         return (f"area {room_id}: sub-rectangles do not form one polygon",)
+    narrow = _fused_width(room_id, members, ctx.regulation.min_width)
+    if narrow:
+        return narrow
     area = float(unary_union([_rectangle(member) for member in members]).area)
     if minimum > 0.0 and area + _AREA_TOLERANCE_M2 < minimum:
         return (f"area {room_id}: {_format_m2(area)} < {_format_m2(minimum)}",)
+    return ()
+
+
+def _fused_width(room_id: str, members: list[Room], min_width: float) -> tuple[str, ...]:
+    """The width violation of a fused room, measured exactly at its narrowest point.
+
+    Parameters
+    ----------
+    room_id
+        Identifier of the fused room.
+    members
+        Its sub-rectangles.
+    min_width
+        Minimum width, in metres.
+
+    Returns
+    -------
+    tuple of str
+        One message when a point of the room is narrower than ``min_width``, else empty.
+    """
+    boxes = [
+        (Fraction(m.x), Fraction(m.y), Fraction(m.x) + Fraction(m.w), Fraction(m.y) + Fraction(m.h))
+        for m in members
+    ]
+    width = local_width(boxes, Fraction(SNAP_M))
+    if width < Fraction(min_width) - Fraction(SNAP_M):
+        return (f"width {room_id}: {float(width):.3g} m < {min_width:g} m",)
     return ()
 
 

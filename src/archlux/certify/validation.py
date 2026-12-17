@@ -24,7 +24,8 @@ Hard constraints
 (:math:`\lambda(C \setminus U) \le \tau_g`), ``outline.contains_rooms``
 (:math:`\lambda(U \setminus C) \le \tau_g`), ``rooms.min_area``
 (:math:`w h \ge a_{\min} - \tau_a`, a fused room as a whole), ``rooms.min_width``
-(:math:`\min(w, h) \ge w_{\min} - \tau_s` for every rectangle),
+(:math:`\min(w, h) \ge w_{\min} - \tau_s` for every rectangle; a fused room as a
+whole, at its narrowest point),
 ``structure.not_crossed``, ``structure.not_moved``, ``walls.non_degenerate``,
 ``openings.on_known_wall``, ``openings.within_wall``, ``openings.disjoint``,
 ``openings.sill_below_head`` and, when a budget is given, ``displacement.budget``. Any
@@ -114,6 +115,7 @@ from archlux.certify.proof import (
 )
 from archlux.errors import ArchluxError, InvalidInput
 from archlux.geom.rectilinear import RectilinearRoom
+from archlux.geom.width import local_width
 from archlux.tolerances import AREA_PROOF_M2, GAP_M2, OVERLAP_M2, SNAP_M
 from archlux.types import Context, Evidence, Plan
 
@@ -412,9 +414,9 @@ def _check_min_area(
 def _check_min_width(
     plan: Plan, ctx: Context, merges: tuple[RectilinearRoom, ...] = ()
 ) -> ConstraintResult:
-    # A rectangle of a fused room is a piece of a decomposition, not a room: an L may
-    # have a 0.55 m arm (a wall jog). Its seams carry the minimum contact instead
-    # (``geom.rectilinear.overlap_constraints``), so it is not checked here.
+    # A rectangle of a fused room is a piece of a decomposition, not a room: a thin
+    # piece glued along its length is not narrow. A fused room is measured as a whole,
+    # at its narrowest point (``geom.width.local_width``), so a notch is caught.
     width = ctx.regulation.min_width
     fused = _merged_ids(merges)
     spec = _hard(
@@ -428,6 +430,7 @@ def _check_min_width(
     if not plan.rooms:
         return _result(spec, True, None, "no room")
     margins = {r.id: min(_q(r.w), _q(r.h)) - _q(width) for r in plan.rooms if r.id not in fused}
+    margins |= _fused_width_margins(plan, merges, _q(width))
     if not margins:
         return _result(spec, True, None, "every room is fused; seams carry the width")
     bad = [f"{rid} ({float(m):.3g} m)" for rid, m in margins.items() if m + _q(SNAP_M) < 0]
@@ -437,6 +440,35 @@ def _check_min_width(
         float(min(margins.values())),
         f"too narrow: {_listing(bad)}" if bad else f"all at least {width:g} m wide",
     )
+
+
+def _fused_width_margins(
+    plan: Plan, merges: tuple[RectilinearRoom, ...], width: Fraction
+) -> dict[str, Fraction]:
+    """Exact width margin of every fused room, measured at its narrowest point.
+
+    Parameters
+    ----------
+    plan : Plan
+        Plan whose rooms hold the sub-rectangles.
+    merges : tuple of RectilinearRoom
+        Fused rooms.
+    width : Fraction
+        Minimum width.
+
+    Returns
+    -------
+    dict of str to Fraction
+        Fused room id to its width minus ``width``.
+    """
+    by_id = {r.id: r for r in plan.rooms}
+    margins = {}
+    for fused_room in merges:
+        members = [by_id[r.id] for r in fused_room.rectangles if r.id in by_id]
+        boxes = [(_q(m.x), _q(m.y), _q(m.x) + _q(m.w), _q(m.y) + _q(m.h)) for m in members]
+        if boxes:
+            margins[fused_room.id] = local_width(boxes, _q(SNAP_M)) - width
+    return margins
 
 
 # --- structure and walls -----------------------------------------------------------

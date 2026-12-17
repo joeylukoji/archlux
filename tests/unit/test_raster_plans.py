@@ -100,6 +100,18 @@ def test_an_unlabelled_room_behind_a_door_is_kept() -> None:
     assert len(reading.drawn.plan.rooms) == 2
 
 
+def test_a_notch_narrower_than_the_rule_goes_to_the_neighbour() -> None:
+    # The bedroom box stops 0.3 m short of the left wall: the living room keeps a
+    # 0.3 m x 0.6 m notch that no fused-room seam can see.
+    outline = [(0.0, 0.0), (6.0, 0.0), (6.0, 4.0), (0.0, 4.0)]
+    rooms = [("living_room", (0.0, 0.0, 6.0, 4.0)), ("bedroom", (0.3, 0.0, 6.0, 1.6))]
+    drawn = read_boxes(rooms, outline, regulation=french_house_regulation(min_width=0.5))
+    bedroom = [r for r in drawn.plan.rooms if r.type == "bedroom"]
+    assert min(r.x for r in bedroom) == pytest.approx(0.0, abs=1e-6)
+    certificate = _legalize(drawn)
+    assert certificate.geometry.valid, certificate.geometry.violations
+
+
 def test_boxes_that_miss_the_outline_are_refused() -> None:
     outline = [(0.0, 0.0), (8.0, 0.0), (8.0, 6.0), (0.0, 6.0)]
     with pytest.raises(InvalidInput):

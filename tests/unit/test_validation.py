@@ -280,6 +280,20 @@ class TestFusedRooms:
         assert _status(report, "rooms.min_area") == "satisfied", report.summary()
         assert report.evidence == "numeric"
 
+    def test_fused_room_width_is_its_narrowest_point(self) -> None:
+        # The 0.3 m piece runs 0.6 m past the end of its neighbour: a 0.3 m notch.
+        parts = (
+            _room("l0", 0.0, 0.0, 0.3, 3.0, "living_room"),
+            _room("l1", 0.3, 0.6, 3.7, 2.4, "living_room"),
+        )
+        rest = _room("c", 0.3, 0.0, 3.7, 0.6)
+        fused = RectilinearRoom(id="l", rectangles=parts, merges=((0, 1, "partage_bord_droit"),))
+        report = validate_plan(Plan(rooms=(*parts, rest)), _ctx(min_width=0.5), merges=(fused,))
+        result = report.result("rooms.min_width")
+        assert result.status == "violated"
+        assert result.measure == pytest.approx(-0.2)
+        assert "l (" in result.reason
+
 
 class TestFingerprintAndSerialization:
     def test_report_is_bound_to_its_plan(self) -> None:

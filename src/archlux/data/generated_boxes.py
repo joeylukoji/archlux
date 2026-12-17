@@ -43,7 +43,11 @@ def read_boxes(
        bathroom nested in a living room box keeps its place);
     2. pixels no box covers, and the stray fragments of a room cut in two, go to the
        nearest room;
-    3. the result is regularized on a shared grid of ``cell_m``, as for a raster image.
+    3. with a ``regulation``, every part of a room that no square of side
+       ``min_width + cell_m`` inside the room covers (a notch, a thin arm) goes to the
+       nearest other room, three times over; the extra ``cell_m`` absorbs the snap of
+       the next step, which moves each wall by up to half a cell;
+    4. the result is regularized on a shared grid of ``cell_m``, as for a raster image.
 
     A room whose box is entirely covered by smaller boxes disappears; the caller sees
     it in the room count.
@@ -88,6 +92,10 @@ def read_boxes(
         raise InvalidInput("rooms", "no box covers the outline")
     for _ in range(2):
         labels = _nearest_fill(_largest_parts(labels), inside)
+    if regulation is not None and regulation.min_width > 0.0:
+        side = math.ceil((regulation.min_width + cell_m) / px_m - 1e-9)
+        for _ in range(3):  # a notch handed over can leave one in the neighbour
+            labels = _nearest_fill(_largest_parts(_give_narrow_parts(labels, side)), inside)
     cells, xs, ys = cell_labels(labels, int(0.4 / px_m), max(3, int(cell_m / px_m)))
     raw = []
     for index, (room_type, _) in enumerate(rooms, start=1):
@@ -148,6 +156,41 @@ def _largest_parts(labels: np.ndarray) -> np.ndarray:
         if count > 1:
             sizes = np.bincount(parts.ravel())[1:]
             out[(parts > 0) & (parts != int(np.argmax(sizes)) + 1)] = 0
+    return out
+
+
+def _give_narrow_parts(labels: np.ndarray, side: int) -> np.ndarray:
+    """Hand every part of a room narrower than ``side`` pixels to the nearest other room.
+
+    A pixel keeps its room when a ``side`` x ``side`` square inside the room contains it
+    (morphological opening). The rest of the room, a notch or a thin arm, goes to the
+    nearest pixel of another room. A room with no such square at all is left whole: it
+    is narrow everywhere, and the legalization widens it or refuses the plan.
+
+    Parameters
+    ----------
+    labels : numpy.ndarray
+        Room index per pixel, every inside pixel assigned.
+    side : int
+        Minimum width, in pixels.
+
+    Returns
+    -------
+    numpy.ndarray
+        The labels, narrow parts reassigned.
+    """
+    out = labels.copy()
+    square = np.ones((side, side), bool)
+    for index in range(1, int(labels.max()) + 1):
+        mask = out == index
+        narrow = mask & ~ndi.binary_opening(mask, structure=square)
+        if not narrow.any() or narrow.sum() == mask.sum():
+            continue
+        others = (out > 0) & ~mask
+        if not others.any():
+            continue
+        _, (iy, ix) = ndi.distance_transform_edt(~others, return_indices=True)
+        out[narrow] = out[iy[narrow], ix[narrow]]
     return out
 
 
