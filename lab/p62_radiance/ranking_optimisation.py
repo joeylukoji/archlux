@@ -122,7 +122,7 @@ def prepare(out: Path) -> None:
                         ),
                     )
                 )
-    (out / "plans.json").write_text(json.dumps(plans), encoding="utf-8", newline="\n")
+    (out / "plans.json").write_text(json.dumps(plans) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(plans)} plans written")
 
 

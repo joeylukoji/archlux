@@ -331,7 +331,7 @@ def _p62_optimisation(root: Path) -> list[Claim]:
         f"{diffs}; dense before - after {old_new.mean():+.2f}, "
         f"p = {float(scipy_stats.wilcoxon(old_new).pvalue):.2f}"
     )
-    rest = dict(source=source.as_posix(), unit=f"plan, {len(gains['oracle'])} plans x 4 objectives")
+    unit = f"plan, {len(gains['oracle'])} plans x 4 objectives"
     return [
         _claim(
             "6.2",
@@ -339,7 +339,8 @@ def _p62_optimisation(root: Path) -> list[Claim]:
             "+2.93 / +2.05 / +2.02 / +1.89; largest Wilcoxon p = 9e-07",
             f"{means}; largest Wilcoxon p = {worst:.1g}",
             formula="mean of the total-flux gain per objective; scipy Wilcoxon against 0",
-            **rest,
+            source=source.as_posix(),
+            unit=unit,
         ),
         _claim(
             "6.2",
@@ -347,9 +348,58 @@ def _p62_optimisation(root: Path) -> list[Claim]:
             "+0.88 / +1.04 / +0.91; dense before - after +0.16, p = 0.94",
             paired_text,
             formula="paired differences on the same plan; scipy Wilcoxon",
-            **rest,
+            source=source.as_posix(),
+            unit=unit,
         ),
     ]
+
+
+def _seasonal(rows: Sequence[dict[str, str]]) -> list[dict[str, str]]:
+    """One row per plan, its lit fraction averaged over the four clear skies.
+
+    Parameters
+    ----------
+    rows : sequence of dict
+        Rows of ``v4/readings.csv``.
+
+    Returns
+    -------
+    list of dict
+        The first clear-sky row of each plan read under every clear sky, with
+        ``lit_fraction`` replaced by the mean over those skies.
+    """
+    clear: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in rows:
+        if row["sky"] in P62_SKIES[1:]:
+            clear[row["base"]].append(row)
+    return [
+        {**g[0], "lit_fraction": str(np.mean([float(r["lit_fraction"]) for r in g]))}
+        for g in clear.values()
+        if len(g) == len(P62_SKIES) - 1
+    ]
+
+
+def _convergence(rows: Sequence[dict[str, str]]) -> str:
+    """Default against fine Radiance settings, overcast: plans, rho and median gap.
+
+    Parameters
+    ----------
+    rows : sequence of dict
+        Rows of ``v4/readings.csv``.
+
+    Returns
+    -------
+    str
+        ``n; rho; gap %`` on the plans run with both settings.
+    """
+    fine = {r["base"]: r for r in rows if r["sky"] == "overcast_fine"}
+    default = {r["base"]: r for r in rows if r["sky"] == "overcast" and r["base"] in fine}
+    plans = sorted(fine)
+    usual = np.array([float(default[p]["mean"]) for p in plans])
+    finer = np.array([float(fine[p]["mean"]) for p in plans])
+    gap = float(np.median(np.abs(usual - finer) / np.abs(finer)))
+    rho = float(scipy_stats.spearmanr(usual, finer).statistic)
+    return f"{len(plans)}; {rho:.2f}; {100 * gap:.0f} %"
 
 
 def _p62_ranking(root: Path) -> list[Claim]:
@@ -372,23 +422,8 @@ def _p62_ranking(root: Path) -> list[Claim]:
         f"{_within_family_rho([r for r in rows if r['sky'] == sky], oracle, 'mean'):+.2f}"
         for sky in P62_SKIES
     )
-    clear: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for row in rows:
-        if row["sky"] in P62_SKIES[1:]:
-            clear[row["base"]].append(row)
-    seasonal = [
-        {**g[0], "lit_fraction": str(np.mean([float(r["lit_fraction"]) for r in g]))}
-        for g in clear.values()
-        if len(g) == len(P62_SKIES) - 1
-    ]
-    fine = {r["base"]: r for r in rows if r["sky"] == "overcast_fine"}
-    default = {r["base"]: r for r in rows if r["sky"] == "overcast" and r["base"] in fine}
-    a = [float(default[b]["mean"]) for b in fine]
-    b = [float(fine[b]["mean"]) for b in fine]
-    gap = float(np.median(np.abs(np.subtract(a, b)) / np.abs(b)))
-    convergence = (
-        f"{len(fine)}; {float(scipy_stats.spearmanr(a, b).statistic):.2f}; {100 * gap:.0f} %"
-    )
+    seasonal = _seasonal(rows)
+    convergence = _convergence(rows)
     unit = "plan, 15 per family, ranked within its family"
     return [
         _claim(

@@ -20,11 +20,11 @@ Research scripts, kept as run (they import each other from this directory). Only
 
 ```bash
 R=results/p62_radiance
-python experiments/p62_radiance/ranking_optimisation.py prepare $R/v3   # no Radiance, minutes
-python experiments/p62_radiance/ranking_optimisation.py measure $R/v3   # Radiance, resumable
-python experiments/p62_radiance/skies_reliability.py prepare $R/v4
-python experiments/p62_radiance/skies_reliability.py measure $R/v4      # resumable
-python experiments/p62_radiance/summary.py $R
+python lab/p62_radiance/ranking_optimisation.py prepare $R/v3   # no Radiance, minutes
+python lab/p62_radiance/ranking_optimisation.py measure $R/v3   # Radiance, resumable
+python lab/p62_radiance/skies_reliability.py prepare $R/v4
+python lab/p62_radiance/skies_reliability.py measure $R/v4      # resumable
+python lab/p62_radiance/summary.py $R
 (cd $R && sha256sum -c SHA256SUMS)
 ```
 

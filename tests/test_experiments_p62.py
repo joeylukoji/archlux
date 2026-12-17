@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "experiments" / "p62_radiance"
+SCRIPTS = ROOT / "lab" / "p62_radiance"
 RESULTS = ROOT / "results" / "p62_radiance"
 
 pytest.importorskip("pandas")

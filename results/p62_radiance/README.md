@@ -3,7 +3,7 @@
 `PLAN.md` 6.2. Every model of the paper (the frozen `SplitFluxOracle`, the
 `AnalyticSurrogate`, and the `DenseSurrogate` before and after commit `04061bb`) set
 against Radiance 6.1a (LBNL release `39b99660`, Windows build) through
-`archlux.light.radiance.RadianceReference`. Scripts: [`experiments/p62_radiance/`](../../experiments/p62_radiance/README.md).
+`archlux.light.radiance.RadianceReference`. Scripts: [`lab/p62_radiance/`](../../lab/p62_radiance/README.md).
 
 | file | what |
 |---|---|

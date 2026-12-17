@@ -83,7 +83,7 @@ def prepare(out: Path) -> None:
                     )
                 )
     runs += fine  # last: the slow runs no longer hold back the sky runs
-    (out / "plans.json").write_text(json.dumps(runs), encoding="utf-8", newline="\n")
+    (out / "plans.json").write_text(json.dumps(runs) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(runs)} runs written")
 
 
