@@ -50,3 +50,21 @@ projets, ni l'étude auprès de concepteurs : sans ces trois éléments, une rev
 | 3. Validation Radiance | Rien de nouveau : Radiance n'est pas installé, `github.com/NREL/Radiance` est hors du périmètre de la session, et **le pipeline de B11 et B13 n'est pas dans le dépôt**. | Verser dans le dépôt le générateur de maisons, les scripts, les étiquettes (143 200) et la configuration Radiance ; puis ajouter un contrôle contre des mesures ou un second outil. |
 | 4. Robustesse statistique | Nouvelles analyses (`p67_robustness.py`) : B8 à 19,6 % passe de [16,9 ; 22,6] (Wilson) à [14,5 ; 24,8] par programme (effet de plan 1,95) ; B6 tiling [91,7 ; 94,0] par logement, effet de plan 2,46, écart avec legalize +57,0 points [+55,2 ; +58,7]. Holm remplace Bonferroni : Rayleigh 0,036, Friedman 0,06. | Sensibilité à α, à `w_min` et aux graines pour B4 et B9 ; analyse de puissance pour B9 (6 plans). |
 | 5. Supplément de reproductibilité | `SUPPLEMENT_REPRODUCTIBILITE.fr.md` : état de chaque banc. Il révèle que B10, B11, B13, B15 ne sont pas reproductibles depuis le dépôt, et B4c, B15 introuvables ; la phrase du manuscrit qui affirmait le contraire est corrigée. | Fusionner la branche 6.5 (B10), publier les chronométrages de B9, étendre `reconcile.py`. |
+
+---
+
+# Itération 3 (version 9) : quatre problèmes bloquants et architecture de l'article
+
+| Problème | Fait | Reste |
+|---|---|---|
+| 1. Reproductibilité | Branche 6.5 fusionnée et **exécutée** : B10 est reproductible (les chiffres de 40 plans sont retrouvés à l'identique). B15 recréé par `p68_decision_scenarios.py` (nouveau module `designer_simulation`, 3 tests). Les deux sont dans `make reproduce`. | B11 et B13 (Radiance) : le code et les étiquettes ne sont pas dans le dépôt ; B10b et B4c : script introuvable. |
+| 2. Comparaison des générateurs | Rien de nouveau (poids et Radiance absents ici). La conclusion « supériorité sur les post-traitements natifs » reste explicitement non revendiquée. | Exécuter les trois générateurs avec leur post-traitement d'origine, à budget égal, sur les mêmes contours. |
+| 3. Généralisation | B10 élargi à **200 plans** : archlux 190/200 [91,0 ; 97,3], grille 126, MILP 199/200, coût de l'ordre fixé +5,9 % [+0,115 ; +0,238 m]. Résultat honnête : l'écart de validité avec le MILP (95,0 % contre 99,5 %) était masqué à 40 plans. | B9 (6 plans reconstruits) et B2 (1 plan) restent petits ; B14 (320 contours). |
+| 4. Constructibilité | La limite est écrite noir sur blanc (« aucune validation de constructibilité »). | Plans réels avec épaisseur des murs, circulation, structure : à conduire avec des architectes. |
+
+**Architecture du manuscrit.** Suivant votre recommandation : contribution A (légalisation géométrique certifiée) au centre,
+contribution B (éclairement : Frank-Wolfe, conforme, Radiance) explicitement exploratoire. Résumé, introduction, questions
+(Q3 et Q4 « exploratoires »), conclusion et limites le disent, et l'article ne se présente plus comme une méthode complète
+d'optimisation architecturale physique. Je n'ai pas déplacé B en annexe : c'est une option si la revue veut un article plus court.
+
+Autre trouvaille : le tableau de B15 diffère de ±0,3 point du manuscrit d'origine (graine) ; la version 9 reprend le script.

@@ -156,6 +156,21 @@ assert resemblance(solution.plan, plan).program_kept
 - **Pas** une note de qualité du plan : ressembler à une entrée fautive récompense le fait
   de garder ses défauts ; les colonnes « source » disent combien de l'intention revient.
 
+## Mesures (B10)
+
+Plans en guillotine de 4 à 8 pièces, coordonnées perturbées de 0,30 m au plus, graine 17, limite de 5 s pour
+le MILP (`make reproduce` ; lignes brutes dans `results/p65_repair_baselines_raw.csv`, grande série dans
+`results/p65_large/`) :
+
+| plans | archlux | arrondi sur grille | MILP (ordre libre) | coût de l'ordre fixé (L1) |
+|--:|--:|--:|--:|--:|
+| 40 | 39 (97,5 %) | 27 (67,5 %) | 40 | +0,200 m [0,072 ; 0,359], +6,7 % |
+| 200 | 190 (95,0 %) [91,0 ; 97,3] | 126 (63,0 %) | 199 (99,5 %) | +0,173 m [0,115 ; 0,238], +5,9 % |
+
+La grande série montre ce que 40 plans masquaient : archlux est valide sur 95,0 % des plans contre 99,5 %
+pour le MILP, valide dans 9 cas où archlux ne l'est pas. L'ordre fixé coûte de la validité, pas seulement du
+déplacement. Non mesuré : le temps à budget de calcul égal, et des entrées générées (non perturbées).
+
 ## Source
 
 - Meller, R. D., Chen, W., Sherali, H. D. (2007). Applying the sequence-pair

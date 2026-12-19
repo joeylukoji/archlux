@@ -1,0 +1,80 @@
+{
+ "git": {
+  "commit": "de9a7e3a1fdcee283d392b6617b9eb93ec3ef55d",
+  "dirty": true
+ },
+ "manifest": {
+  "version": "0.10.0.dev0",
+  "timestamp": "2026-12-19T20:56:46.178532+00:00",
+  "seed": 17,
+  "data_fingerprint": null,
+  "split": null,
+  "environment": [
+   [
+    "networkx",
+    "3.7"
+   ],
+   [
+    "numpy",
+    "2.5.3"
+   ],
+   [
+    "ortools",
+    "9.15.6755"
+   ],
+   [
+    "python",
+    "3.13.18"
+   ],
+   [
+    "scipy",
+    "1.18.1"
+   ],
+   [
+    "shapely",
+    "2.2.0"
+   ]
+  ],
+  "parameters": [],
+  "model": null
+ },
+ "platform": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "seed": 17,
+ "command": "python experiments/p65_repair_baselines.py results/p65_large 90 200 5",
+ "parameters": {
+  "n_two_by_two": 90,
+  "n_guillotine": 200,
+  "time_limit": 5.0,
+  "jitter_m": 0.3,
+  "grid_step_m": 0.1,
+  "budgets": [
+   0,
+   4,
+   8,
+   16
+  ],
+  "min_widths": [
+   0.0,
+   2.0,
+   3.0
+  ],
+  "two_by_two_amplitude_m": 0.25
+ },
+ "files": [
+  {
+   "path": "results/p65_large/p65_repair_baselines_raw.csv",
+   "sha256": "cfd4019094853cd9451f212f0e8048c59c0c7fd7b216eb421d1c7e2bfe7a85f8",
+   "role": "output",
+   "redistributable": true
+  },
+  {
+   "path": "results/p65_large/p65_repair_baselines.md",
+   "sha256": "b596d4919a4573632f510d8188b9d71b772d5feb624118d0ec350f498982395c",
+   "role": "output",
+   "redistributable": true
+  }
+ ]
+}

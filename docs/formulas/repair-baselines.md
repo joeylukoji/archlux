@@ -150,6 +150,21 @@ assert resemblance(solution.plan, plan).program_kept
 - **Not** a plan-quality score: resemblance to a faulty input rewards keeping its faults;
   the source columns say how much of the intent came back.
 
+## Measured (B10)
+
+Guillotine plans of 4 to 8 rooms, coordinates jittered by up to 0.30 m, seed 17, 5 s MILP limit
+(`make reproduce`; raw rows in `results/p65_repair_baselines_raw.csv`, large run in
+`results/p65_large/`):
+
+| plans | archlux | grid snap | MILP (free order) | cost of the fixed order (L1) |
+|--:|--:|--:|--:|--:|
+| 40 | 39 (97.5 %) | 27 (67.5 %) | 40 | +0.200 m [0.072 ; 0.359], +6.7 % |
+| 200 | 190 (95.0 %) [91.0 ; 97.3] | 126 (63.0 %) | 199 (99.5 %) | +0.173 m [0.115 ; 0.238], +5.9 % |
+
+The larger run shows what 40 plans hid: archlux is valid on 95.0 % of the plans against 99.5 % for the
+MILP, which is valid in 9 cases where archlux is not. The fixed order costs validity, not only displacement.
+Not measured: runtime at equal compute budget, and generated (not jittered) inputs.
+
 ## Source
 
 - Meller, R. D., Chen, W., Sherali, H. D. (2007). Applying the sequence-pair

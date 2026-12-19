@@ -144,6 +144,7 @@ nav:
       - Per-room scalarisation: formulas/scalarisation.md
       - Tokens: formulas/tokens.md
       - Gradient validation: formulas/gradient-validation.md
+      - Repair baselines (B10): formulas/repair-baselines.md
       - Statistics (milestone 5): formulas/statistics.md
       - Bibliography: formulas/sources.md
   - Reference:

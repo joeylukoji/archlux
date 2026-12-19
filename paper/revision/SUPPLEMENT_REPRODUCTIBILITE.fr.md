@@ -15,16 +15,17 @@ d'après le manuscrit. Commande de base : `make reproduce` (bancs sans corpus re
 | B7 | `j7_sd_*.py` | résumés seulement | Swiss Dwellings | **non recalculable** sans le corpus (`reconcile` : `cannot_verify`) |
 | B8 | `j8_generation.py`, `j8_summary.py` | `j8_*_raw.csv` | poids HouseDiffusion ; sorties non conservées | résumé recalculable ; génération non reproductible |
 | B9 | `j9_orientation.py`, `j9_review.py` | `orientation/*.md`, `j9_*.csv` | plans reconstruits à ~1 mm | variantes reproductibles ; **chronométrages bruts non publiés** (160 exécutions) |
-| B10, B10b | code dans le bundle `handoff/wip-2026-12-16.bundle` (branche 6.5) | **aucun** | non | **non fusionné, résultats non relancés** |
+| B10 | `p65_repair_baselines.py` (branche 6.5 fusionnée) | `results/p65_repair_baselines_raw.csv` (40 plans), `results/p65_large/` (200 plans) | non | **reproductible** (grille, MILP CP-SAT, 5 s) ; chiffres de 40 plans retrouvés à l'identique |
+| B10b | post-traitement de DiffPlanner sur plans synthétiques | non identifié | non | **à retrouver** |
 | B11, B13 (Radiance) | `light/radiance.py` (enveloppe seulement) | **aucun** | Radiance, TMY3, générateur de maisons | **absents du dépôt** : ni script, ni étiquettes, ni résultats |
 | B12 | `lab/archlux_by_models/realistic_bench.py` | `lab/.../results/realistic*.json` | non | présent, non relié à `make paper` |
 | B14 | `lab/.../diffplanner_bench.py`, `graph2plan_bench.py` | `diffplanner_raw.csv`, `graph2plan_raw.csv` | poids officiels, jeu RPLAN | résumé recalculable ; génération : entrées externes |
-| B15 | non identifié | non identifié | non | **à retrouver** |
+| B15 | `p68_decision_scenarios.py` | `results/p68_decision_scenarios.md` (lit les lignes brutes de B8) | non | **reproductible** ; les valeurs du tableau diffèrent de ±0,3 point du manuscrit v6 (graine), et le manuscrit v9 reprend celles du script |
 
 ## Écarts qui touchent le manuscrit
 
-1. B10, B11, B13, B15 : le manuscrit les rapporte, le dépôt public ne permet pas de les refaire. La phrase
-   « les scripts qui produisent chaque nombre sont publics » a été remplacée dans la version 8 par l'état réel.
+1. B11 et B13 : le manuscrit les rapporte, le dépôt public ne permet pas de les refaire (B10 et B15 ont été
+   ajoutés dans la version 9). La phrase « les scripts qui produisent chaque nombre sont publics » reflète l'état réel.
 2. `reconcile.py` ne couvre que B1 à B9 ; il faut l'étendre à B10 à B15 (voir `handoff/HANDOFF.fr.md`, n° 7).
 3. Aucune graine, version de Radiance ni fichier météo n'est consignée dans le dépôt pour B11 et B13.
 
