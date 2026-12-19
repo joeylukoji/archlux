@@ -38,3 +38,15 @@ vient du manuscrit ou de `results/` (`RECONCILIATION.md`, `j7_repair.md`, `j9_re
 Ces corrections traitent la cohérence, la portée des affirmations, l'équité des comparaisons et le
 positionnement. Elles ne remplacent ni l'audit des démonstrations par un tiers, ni la validation sur de vrais
 projets, ni l'étude auprès de concepteurs : sans ces trois éléments, une revue de premier rang le demandera.
+
+---
+
+# Itération 2 : priorités 1 à 5 (version 8)
+
+| Priorité | Fait | Reste |
+|---|---|---|
+| 1. Nouveauté vs FLOORIST | Le tableau 1 et le paragraphe de positionnement disent que la comparaison porte sur un **substitut** de FLOORIST (légalisation LP sans pavage), pas sur son code. | Implémenter ou obtenir FLOORIST et le comparer sur B1 et B6 ; je ne l'ai pas fait, et je n'ai pas pu lire l'article d'origine ici. |
+| 2. Comparaison équitable des générateurs | Déjà structurée en niveaux (v7). | Impossible ici : pas de poids de générateurs, pas de torch, sorties HouseDiffusion non conservées. Il faut exécuter les trois générateurs sur les mêmes contours, avec leur post-traitement d'origine (niveau 4). |
+| 3. Validation Radiance | Rien de nouveau : Radiance n'est pas installé, `github.com/NREL/Radiance` est hors du périmètre de la session, et **le pipeline de B11 et B13 n'est pas dans le dépôt**. | Verser dans le dépôt le générateur de maisons, les scripts, les étiquettes (143 200) et la configuration Radiance ; puis ajouter un contrôle contre des mesures ou un second outil. |
+| 4. Robustesse statistique | Nouvelles analyses (`p67_robustness.py`) : B8 à 19,6 % passe de [16,9 ; 22,6] (Wilson) à [14,5 ; 24,8] par programme (effet de plan 1,95) ; B6 tiling [91,7 ; 94,0] par logement, effet de plan 2,46, écart avec legalize +57,0 points [+55,2 ; +58,7]. Holm remplace Bonferroni : Rayleigh 0,036, Friedman 0,06. | Sensibilité à α, à `w_min` et aux graines pour B4 et B9 ; analyse de puissance pour B9 (6 plans). |
+| 5. Supplément de reproductibilité | `SUPPLEMENT_REPRODUCTIBILITE.fr.md` : état de chaque banc. Il révèle que B10, B11, B13, B15 ne sont pas reproductibles depuis le dépôt, et B4c, B15 introuvables ; la phrase du manuscrit qui affirmait le contraire est corrigée. | Fusionner la branche 6.5 (B10), publier les chronométrages de B9, étendre `reconcile.py`. |

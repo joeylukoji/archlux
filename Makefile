@@ -13,6 +13,7 @@ PYTHONPATH_SRC ?=
 reproduce: results
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_selection.py results 400 10
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/p64_selection.py results 400 24
+	$(PYTHONPATH_SRC) $(PYTHON) experiments/p67_robustness.py results
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/ablations.py results 90 3
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_coverage.py results 200
 	$(PYTHONPATH_SRC) $(PYTHON) experiments/j5_coverage_summary.py results 200
