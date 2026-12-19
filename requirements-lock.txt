@@ -76,7 +76,7 @@ pytest-benchmark==5.3.1
 pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
 python-discovery==1.9.14
-pyyaml==6.0.3
+pyyaml==6.0.5
 pyyaml-env-tag==1.1
 radon==6.0.1
 referencing==0.37.0
