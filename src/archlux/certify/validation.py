@@ -64,6 +64,7 @@ from math import isfinite
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
+from archlux.certify._outline import OutlineBox, exact_vertices, is_rectilinear, outline_boxes
 from archlux.certify._validation_model import (
     _FIELDS as _FIELDS,
     _REPORT_VERSION as _REPORT_VERSION,
@@ -110,7 +111,6 @@ from archlux.certify.proof import (
     _fused_area,
     _outline_polygon,
     _rectangle,
-    _rectangular_outline,
     _share_an_edge,
 )
 from archlux.errors import ArchluxError, InvalidInput
@@ -269,7 +269,7 @@ def _covered_lengths(
 def _exact_coverage(
     plan: Plan, bounds: tuple[Fraction, Fraction, Fraction, Fraction]
 ) -> tuple[Fraction, Fraction]:
-    """Exact uncovered area of a rectangular outline, and exact overhang outside it.
+    """Exact uncovered area of one box, and exact area of the rooms outside it.
 
     A sweep over the x-slabs between consecutive vertical edges: in each slab, the union
     of the y-intervals of the rooms spanning it is merged exactly.
@@ -279,7 +279,7 @@ def _exact_coverage(
     plan : Plan
         Plan whose rooms are swept.
     bounds : tuple of Fraction
-        ``(x0, y0, x1, y1)`` of the rectangular outline.
+        ``(x0, y0, x1, y1)`` of the box.
 
     Returns
     -------
@@ -301,8 +301,26 @@ def _exact_coverage(
     return outline_area - inside, union - inside
 
 
+def _exact_outline(ctx: Context) -> list[OutlineBox] | None:
+    """Disjoint boxes of a rectilinear outline, ``None`` for any other outline.
+
+    Parameters
+    ----------
+    ctx : Context
+        Context providing the outline.
+
+    Returns
+    -------
+    list of OutlineBox or None
+        The boxes, or ``None`` when the outline is degenerate or has an oblique edge.
+    """
+    if _outline_polygon(ctx.outline) is None or not is_rectilinear(ctx.outline):
+        return None
+    return outline_boxes(exact_vertices(ctx.outline))
+
+
 def _coverage(plan: Plan, ctx: Context) -> tuple[Method, float, float]:
-    """``(method, uncovered, overhang)`` areas, exact on a rectangular outline.
+    """``(method, uncovered, overhang)`` areas, exact on a rectilinear outline.
 
     Parameters
     ----------
@@ -321,9 +339,14 @@ def _coverage(plan: Plan, ctx: Context) -> tuple[Method, float, float]:
     InvalidInput
         If the outline is degenerate.
     """
-    bounds = _rectangular_outline(ctx.outline)
-    if bounds is not None:
-        uncovered, overhang = _exact_coverage(plan, bounds)
+    outline = _exact_outline(ctx)
+    if outline is not None:
+        areas = [(x1 - x0) * (y1 - y0) for x0, x1, y0, y1 in outline]
+        parts = [_exact_coverage(plan, (x0, y0, x1, y1)) for x0, x1, y0, y1 in outline]
+        uncovered = sum((missing for missing, _ in parts), Fraction(0))
+        # Rooms' union = its part in any one box plus its part outside that box.
+        union = areas[0] - parts[0][0] + parts[0][1]
+        overhang = union - (sum(areas, Fraction(0)) - uncovered)
         return "exact_rational", float(uncovered), float(overhang)
     envelope = _outline_polygon(ctx.outline)
     if envelope is None:
@@ -337,7 +360,7 @@ def _coverage(plan: Plan, ctx: Context) -> tuple[Method, float, float]:
 
 
 def _check_coverage(plan: Plan, ctx: Context) -> tuple[ConstraintResult, ConstraintResult]:
-    method: Method = "exact_rational" if _rectangular_outline(ctx.outline) else "geos_tolerance"
+    method: Method = "exact_rational" if _exact_outline(ctx) else "geos_tolerance"
     covered = _hard(
         "outline.covered", "the rooms cover the whole outline (no gap)", method, GAP_M2, "m2"
     )

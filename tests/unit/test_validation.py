@@ -151,11 +151,19 @@ class TestDegenerateGeometry:
         report = validate_plan(Plan(rooms=rooms), _ctx(outline=outline))
         assert report.valid and report.evidence == "exact"
 
-    def test_non_rectangular_outline_is_numeric(self) -> None:
+    def test_rectilinear_outline_is_exact(self) -> None:
         outline = ((0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (2.0, 3.0), (2.0, 6.0), (0.0, 6.0))
         rooms = (_room("a", 0.0, 0.0, 2.0, 6.0), _room("b", 2.0, 0.0, 2.0, 3.0))
         report = validate_plan(Plan(rooms=rooms), _ctx(outline=outline))
         assert report.valid
+        assert report.evidence == "exact"
+        assert report.result("outline.covered").spec.method == "exact_rational"
+        assert report.result("outline.contains_rooms").spec.method == "exact_rational"
+
+    def test_oblique_outline_is_numeric(self) -> None:
+        outline = ((0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (0.0, 3.0 + 1e-9))
+        rooms = (_room("a", 0.0, 0.0, 2.0, 3.0), _room("b", 2.0, 0.0, 2.0, 3.0))
+        report = validate_plan(Plan(rooms=rooms), _ctx(outline=outline))
         assert report.evidence == "numeric"
         assert report.result("outline.covered").spec.method == "geos_tolerance"
 

@@ -56,6 +56,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 from archlux._deprecation import renamed_parameters
+from archlux.certify._outline import OutlineBox, exact_vertices, is_rectilinear, outline_boxes
 from archlux.geom.rectilinear import MERGE_RIGHT, RectilinearRoom, seam_floor
 from archlux.geom.width import local_width
 from archlux.tolerances import AREA_PROOF_M2, GAP_M2, OVERLAP_M2, SNAP_M, WALL_M
@@ -562,37 +563,6 @@ def _structure(
     return (not violations, tuple(violations))
 
 
-_Bounds = tuple[Fraction, Fraction, Fraction, Fraction]  # (x0, y0, x1, y1)
-
-
-def _rectangular_outline(
-    outline: tuple[tuple[float, float], ...],
-) -> _Bounds | None:
-    """Exact bounds of an axis-aligned rectangular outline, ``None`` for any other shape.
-
-    Every vertex lies on the bounding box and the polygon fills it: collinear vertices
-    along an edge are accepted, an L-shaped outline is not.
-
-    Parameters
-    ----------
-    outline
-        Vertices of the outline.
-
-    Returns
-    -------
-    _Bounds or None
-        ``(x0, y0, x1, y1)`` when the outline is an axis-aligned rectangle, ``None`` otherwise.
-    """
-    polygon = _outline_polygon(outline)
-    if polygon is None:
-        return None
-    x0, y0, x1, y1 = polygon.bounds
-    on_box = all(x in (x0, x1) or y in (y0, y1) for x, y in outline)
-    if not on_box or abs(polygon.area - (x1 - x0) * (y1 - y0)) > 1e-12 * polygon.area:
-        return None
-    return Fraction(x0), Fraction(y0), Fraction(x1), Fraction(y1)
-
-
 def _identify(values: list[Fraction], tolerance: Fraction) -> dict[Fraction, Fraction]:
     """Map each value to the first value of its group; a group spans at most ``tolerance``.
 
@@ -622,10 +592,27 @@ def _identify(values: list[Fraction], tolerance: Fraction) -> dict[Fraction, Fra
 
 
 _Box = tuple[str, Fraction, Fraction, Fraction, Fraction]
-_OutlineBox = tuple[Fraction, Fraction, Fraction, Fraction]  # (x0, x1, y0, y1)
 
 
-def _box_violations(boxes: list[_Box], outline: _OutlineBox) -> list[str]:
+def _area_inside(room: OutlineBox, outline: list[OutlineBox]) -> Fraction:
+    """Exact area of a room inside the outline, summed over the disjoint outline boxes.
+
+    Parameters
+    ----------
+    room
+        Room box ``(x0, x1, y0, y1)``.
+    outline
+        Disjoint boxes of the outline.
+
+    Returns
+    -------
+    Fraction
+        Area of the intersection, in square metres.
+    """
+    return sum((_area(_intersection(room, part)) for part in outline), Fraction(0))
+
+
+def _box_violations(boxes: list[_Box], outline: list[OutlineBox]) -> list[str]:
     """A room thinner than the identification tolerance, or lying outside the outline.
 
     Extracted from :func:`rational_tiling` (PLAN.md phase 4, block 9).
@@ -635,19 +622,18 @@ def _box_violations(boxes: list[_Box], outline: _OutlineBox) -> list[str]:
     boxes
         Exact boxes ``(id, x0, x1, y0, y1)`` of the rooms.
     outline
-        Outline box ``(x0, x1, y0, y1)``.
+        Disjoint boxes of the outline.
 
     Returns
     -------
     list of str
         One message per thin room or room outside the outline.
     """
-    ox0, ox1, oy0, oy1 = outline
     violations: list[str] = []
     for rid, x0, x1, y0, y1 in boxes:
         if x1 <= x0 or y1 <= y0:
             violations.append(f"gap: room {rid} is thinner than the identification tolerance")
-        elif x0 < ox0 or x1 > ox1 or y0 < oy0 or y1 > oy1:
+        elif _area_inside((x0, x1, y0, y1), outline) != (x1 - x0) * (y1 - y0):
             violations.append(f"gap: room {rid} lies partly outside the outline")
     return violations
 
@@ -677,11 +663,13 @@ def _pairwise_overlaps(boxes: list[_Box]) -> list[str]:
     return violations
 
 
-def _identified_boxes(plan: Plan, bounds: _Bounds) -> tuple[list[_Box], list[_Box], _OutlineBox]:
+def _identified_boxes(
+    plan: Plan, vertices: list[tuple[Fraction, Fraction]]
+) -> tuple[list[_Box], list[_Box], list[OutlineBox]]:
     """Rooms and outline as exact ``Fraction`` boxes, edges within ``SNAP_M`` identified.
 
     Returns the identified boxes, the raw (pre-identification) boxes for
-    :func:`_raw_residuals`, and the identified outline box.
+    :func:`_raw_residuals`, and the boxes of the identified outline.
 
     Extracted from :func:`rational_tiling` (PLAN.md phase 4, block 9).
 
@@ -689,15 +677,14 @@ def _identified_boxes(plan: Plan, bounds: _Bounds) -> tuple[list[_Box], list[_Bo
     ----------
     plan
         Plan to check.
-    bounds
-        Outline bounds ``(x0, y0, x1, y1)``.
+    vertices
+        Exact vertices of the outline.
 
     Returns
     -------
     tuple
-        The identified boxes, the raw boxes, and the identified outline box.
+        The identified boxes, the raw boxes, and the boxes of the identified outline.
     """
-    ox0, oy0, ox1, oy1 = bounds
     raw: list[_Box] = [
         (
             room.id,
@@ -709,16 +696,16 @@ def _identified_boxes(plan: Plan, bounds: _Bounds) -> tuple[list[_Box], list[_Bo
         for room in plan.rooms
     ]
     tolerance = Fraction(SNAP_M)
-    same_x = _identify([ox0, ox1, *(v for r in raw for v in (r[1], r[2]))], tolerance)
-    same_y = _identify([oy0, oy1, *(v for r in raw for v in (r[3], r[4]))], tolerance)
-    outline_box: _OutlineBox = (same_x[ox0], same_x[ox1], same_y[oy0], same_y[oy1])
+    same_x = _identify([*(x for x, _ in vertices), *(v for r in raw for v in r[1:3])], tolerance)
+    same_y = _identify([*(y for _, y in vertices), *(v for r in raw for v in r[3:5])], tolerance)
+    outline = outline_boxes([(same_x[x], same_y[y]) for x, y in vertices])
     boxes: list[_Box] = [
         (rid, same_x[a], same_x[b], same_y[c], same_y[d]) for rid, a, b, c, d in raw
     ]
-    return boxes, raw, outline_box
+    return boxes, raw, outline
 
 
-def _coverage_violation(boxes: list[_Box], outline: _OutlineBox) -> str | None:
+def _coverage_violation(boxes: list[_Box], outline: list[OutlineBox]) -> str | None:
     """Uncovered area, if the rooms' area does not exactly equal the outline's.
 
     Extracted from :func:`rational_tiling` (PLAN.md phase 4, block 9).
@@ -728,16 +715,15 @@ def _coverage_violation(boxes: list[_Box], outline: _OutlineBox) -> str | None:
     boxes
         Exact boxes of the rooms.
     outline
-        Outline box ``(x0, x1, y0, y1)``.
+        Disjoint boxes of the outline.
 
     Returns
     -------
     str or None
         The uncovered-area message, or ``None`` when the rooms cover the outline exactly.
     """
-    ox0, ox1, oy0, oy1 = outline
     covered = sum(((x1 - x0) * (y1 - y0) for _, x0, x1, y0, y1 in boxes), Fraction(0))
-    outline_area = (ox1 - ox0) * (oy1 - oy0)
+    outline_area = sum((_area(part) for part in outline), Fraction(0))
     if covered == outline_area:
         return None
     missing = float(outline_area - covered)
@@ -745,7 +731,7 @@ def _coverage_violation(boxes: list[_Box], outline: _OutlineBox) -> str | None:
 
 
 def rational_tiling(plan: Plan, ctx: Context) -> tuple[str, ...] | None:
-    """Prove, in exact rational arithmetic, that the rooms tile a rectangular outline.
+    """Prove, in exact rational arithmetic, that the rooms tile a rectilinear outline.
 
     Edges closer than ``SNAP_M`` (1e-7 m) are identified: that is the only tolerance,
     on lengths, and it does not depend on the size of the rooms. Every coordinate is
@@ -754,6 +740,9 @@ def rational_tiling(plan: Plan, ctx: Context) -> tuple[str, ...] | None:
     1. every room lies inside the outline;
     2. the interiors of any two rooms are disjoint;
     3. the sum of the room areas equals the area of the outline.
+
+    The outline may be any simple polygon with horizontal and vertical edges: it is cut
+    into disjoint boxes (:mod:`archlux.certify._outline`), over which both areas are sums.
 
     **Theorem.** 1 and 2 give ``λ(∪ R_i) = Σ λ(R_i) ≤ λ(C)``; with 3, the part of ``C``
     left uncovered has area ``λ(C) − Σ λ(R_i) = 0``: the rooms tile ``C`` up to a null
@@ -766,6 +755,11 @@ def rational_tiling(plan: Plan, ctx: Context) -> tuple[str, ...] | None:
     ``OVERLAP_M2``, and the raw overhang and an upper bound of the raw uncovered area
     are at most ``GAP_M2``, the tolerances of the GEOS path and of the test checker.
 
+    On an outline that is not a rectangle, these raw bounds decide alone, as the GEOS areas
+    did before: an edge 2e-7 m off its line is accepted while the areas stay within the
+    tolerances. The verdict is the same as with GEOS, without its rounding. Violations of
+    the identified plan are then reported only when a raw bound is exceeded.
+
     Parameters
     ----------
     plan : Plan
@@ -776,23 +770,25 @@ def rational_tiling(plan: Plan, ctx: Context) -> tuple[str, ...] | None:
     Returns
     -------
     tuple of str or None
-        Violation messages (empty: exact tiling), or ``None`` when the outline is not an
-        axis-aligned rectangle, in which case :func:`verify_exactly` falls back on the
-        GEOS area checks and their tolerances.
+        Violation messages (empty: exact tiling), or ``None`` when the outline is
+        degenerate or has an oblique edge, in which case :func:`verify_exactly` falls
+        back on the GEOS area checks and their tolerances.
     """
-    bounds = _rectangular_outline(ctx.outline)
-    if bounds is None:
+    if _outline_polygon(ctx.outline) is None or not is_rectilinear(ctx.outline):
         return None
-    boxes, raw, outline_box = _identified_boxes(plan, bounds)
+    vertices = exact_vertices(ctx.outline)
+    boxes, raw, outline = _identified_boxes(plan, vertices)
 
-    violations = _box_violations(boxes, outline_box)
+    violations = _box_violations(boxes, outline)
     violations += _pairwise_overlaps(boxes)
     if not violations:
-        coverage = _coverage_violation(boxes, outline_box)
+        coverage = _coverage_violation(boxes, outline)
         if coverage is not None:
             violations.append(coverage)
-    if not violations:
-        violations.extend(_raw_residuals(raw, bounds))
+    if not violations or len(outline) > 1:
+        residuals = _raw_residuals(raw, outline_boxes(vertices))
+        # Off a rectangle the areas decide, as they did with GEOS: no residual, no violation.
+        violations = violations if violations and residuals else residuals
     return tuple(violations)
 
 
@@ -827,7 +823,7 @@ def _area(box_: tuple[Fraction, Fraction, Fraction, Fraction] | None) -> Fractio
     return (box_[1] - box_[0]) * (box_[3] - box_[2])
 
 
-def _raw_residuals(raw: list[_Box], bounds: _Bounds) -> list[str]:
+def _raw_residuals(raw: list[_Box], outline: list[OutlineBox]) -> list[str]:
     """Bound, on the raw coordinates, what the identification may have erased.
 
     With ``C`` the outline and ``R_i`` the raw rooms, Bonferroni's inequality
@@ -839,18 +835,17 @@ def _raw_residuals(raw: list[_Box], bounds: _Bounds) -> list[str]:
     ----------
     raw
         Raw boxes of the rooms, before identification.
-    bounds
-        Outline bounds ``(x0, y0, x1, y1)``.
+    outline
+        Disjoint boxes of the outline, before identification.
 
     Returns
     -------
     list of str
         Messages for each bound the identification may have exceeded.
     """
-    ox0, oy0, ox1, oy1 = bounds
-    outline = (ox0, ox1, oy0, oy1)
     violations: list[str] = []
-    inside = [(rid, _intersection((x0, x1, y0, y1), outline)) for rid, x0, x1, y0, y1 in raw]
+    rooms = [(x0, x1, y0, y1) for _, x0, x1, y0, y1 in raw]
+    inside = sum((_area_inside(room, outline) for room in rooms), Fraction(0))
     overlaps = Fraction(0)
     for i, (a, ax0, ax1, ay0, ay1) in enumerate(raw):
         for b, bx0, bx1, by0, by1 in raw[i + 1 :]:
@@ -859,18 +854,12 @@ def _raw_residuals(raw: list[_Box], bounds: _Bounds) -> list[str]:
                 pair = "|".join(sorted((a, b)))
                 violations.append(f"overlap {pair}: {float(common):.6g} m² (exact, raw)")
             overlaps += common
-    overhang = sum(
-        (
-            _area((x0, x1, y0, y1)) - _area(part)
-            for (_, x0, x1, y0, y1), (_, part) in zip(raw, inside, strict=True)
-        ),
-        Fraction(0),
-    )
+    overhang = sum((_area(room) for room in rooms), Fraction(0)) - inside
     if overhang > GAP_TOLERANCE_M2:
         violations.append(
             f"gap: overhang outside the outline {float(overhang):.6g} m² (exact, raw)"
         )
-    uncovered = _area(outline) - sum((_area(part) for _, part in inside), Fraction(0)) + overlaps
+    uncovered = sum((_area(part) for part in outline), Fraction(0)) - inside + overlaps
     if uncovered > GAP_TOLERANCE_M2:
         violations.append(f"gap: uncovered area at most {float(uncovered):.6g} m² (exact, raw)")
     return violations
@@ -945,7 +934,7 @@ def _overlap_and_gaps(
 ) -> tuple[bool, tuple[str, ...], bool, tuple[str, ...]]:
     """Overlap/gap verdicts and their violation messages.
 
-    From the exact rational check when the outline is a rectangle (``rational`` is not
+    From the exact rational check when the outline is rectilinear (``rational`` is not
     ``None``), from GEOS otherwise. With overlapping rooms the sum of areas no longer
     measures coverage, so the rational check cannot see a gap: the gap diagnosis then
     falls back to GEOS too, keeping the report complete. The plan is invalid either way.
@@ -1016,9 +1005,10 @@ def verify_exactly(
 
     Guarantees
     ----------
-    - Geometric, rectangular outline: tiling proved in **exact rational arithmetic**
-      (:func:`rational_tiling`), the only tolerance being the identification of edges
-      closer than ``SNAP_M`` (1e-7 m). Other outlines: GEOS areas, tolerances
+    - Geometric, rectilinear outline: tiling proved in **exact rational arithmetic**
+      (:func:`rational_tiling`). On a rectangle, the only tolerance is the identification
+      of edges closer than ``SNAP_M`` (1e-7 m); on the others, the exact areas are held
+      to ``OVERLAP_M2`` and ``GAP_M2``. Outlines with an oblique edge: GEOS areas, tolerances
       ``_AREA_TOLERANCE_M2`` and ``GAP_TOLERANCE_M2``. ``valid`` is the conjunction.
     - Performance: **none**.
 

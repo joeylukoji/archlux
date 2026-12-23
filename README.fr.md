@@ -24,7 +24,7 @@ murs porteurs du lot 1.1 et seront remesurés (PLAN.md, J7 et J8).
 | | Géométrique | Lumière |
 |---|---|---|
 | **Nature** | Exacte, sur le modèle (rectangles axés) | Probabiliste |
-| **Vérification** | `certify.proof.verify_exactly` : arithmétique rationnelle sur contour rectangulaire axé (seule tolérance : arêtes à moins de 1e-7 m identifiées), GEOS et tolérances déclarées sinon | Prédiction conforme sur un jeu de calibration |
+| **Vérification** | `certify.proof.verify_exactly` : arithmétique rationnelle sur contour à côtés horizontaux et verticaux (rectangle : arêtes à moins de 1e-7 m identifiées ; autres : tolérances de surface déclarées), GEOS si un côté est oblique | Prédiction conforme sur un jeu de calibration |
 | **Infaisabilité** | Certificat de Farkas vérifié exactement, **pour l'ordre relatif proposé** (« infeasible for this relative order ») | — |
 | **Régime** | — | `"exchangeable"` : couverture ≥ 1 − α garantie. `"selected"` : plan choisi par l'optimiseur, couverture **non** garantie |
 

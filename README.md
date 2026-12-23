@@ -387,13 +387,15 @@ This is the core of the project, and the two must never be confused.
 | **Statement** | "these rectangles do not overlap, tile the outline, meet the minimum areas, stay on their side of load-bearing walls, move at most `budget`" | "the oracle value lies in this interval" |
 | **Checked by** | `certify.proof.verify_exactly`, after the solver, never trusting it | Split conformal prediction on a calibration set |
 | **Assumptions** | Rooms are axis-aligned rectangles (or rectangles fused into L-shapes); outline and walls as given | Exchangeability with the calibration set (`regime="exchangeable"`) |
-| **Can it be wrong?** | Only through its declared tolerances: exact rational arithmetic on axis-aligned rectangular outlines, edges closer than 1e-7 m identified (`SNAP_M`); floating-point GEOS checks with area tolerances on other outlines | Yes, in at most alpha of the cases for an exchangeable plan; **no guarantee at all** for a plan chosen by the optimizer (`regime="selected"`) |
+| **Can it be wrong?** | Only through its declared tolerances: exact rational arithmetic on outlines with horizontal and vertical edges, with edges closer than 1e-7 m identified on a rectangle (`SNAP_M`) and area tolerances on the others; floating-point GEOS checks when an edge is oblique | Yes, in at most alpha of the cases for an exchangeable plan; **no guarantee at all** for a plan chosen by the optimizer (`regime="selected"`) |
 
 - **Geometry, exact.** On an axis-aligned rectangular outline, overlaps and gaps are
   decided in rational arithmetic (`certify.proof.rational_tiling`; theorem and proof in
   `docs/formulas/exact-proof.md`). The only tolerance is the identification of edges
   closer than `SNAP_M`, and the raw plan is bounded as well so that this identification
-  cannot accept a plan the floating-point check would reject. Other outlines use GEOS
+  cannot accept a plan the floating-point check would reject. An L, T or U outline
+  is cut into boxes and its areas are computed exactly, with the same area tolerances.
+  Outlines with an oblique edge use GEOS
   with the tolerances of `archlux/tolerances.py`. Infeasibility is proved by a Farkas
   certificate verified in exact arithmetic, and only for the relative order read from
   the proposal.

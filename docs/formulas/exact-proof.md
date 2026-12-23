@@ -103,7 +103,7 @@ variables), so it was always true.*
 
 `reference=None` returns \(0\).
 
-## Exact rational proof of the tiling (rectangular outlines)
+## Exact rational proof of the tiling (rectilinear outlines)
 
 Since batch 1.5b, when the outline is an axis-aligned rectangle \(C\), overlaps and
 gaps are no longer decided by GEOS areas with tolerances, but proved in exact rational
@@ -125,8 +125,18 @@ arithmetic (`certify.proof.rational_tiling`):
 \(C\) up to a null set: no gap, no overlap.
 
 When rooms overlap, (iii) no longer measures coverage; the gap diagnosis then comes from
-GEOS, so that the report stays complete (the plan is invalid either way). Outlines that
-are not rectangles keep the GEOS area checks and their tolerances.
+GEOS, so that the report stays complete (the plan is invalid either way).
+
+**Outlines that are not rectangles.** An L, T or U outline, and any simple polygon with
+horizontal and vertical edges, is first cut into disjoint boxes \(C = \bigcup_k C_k\)
+(`certify._outline`): vertical strips between consecutive vertices, each bounded two by
+two by the horizontal edges that span it. Then
+\(\lambda(R_i \cap C) = \sum_k \lambda(R_i \cap C_k)\) and
+\(\lambda(C) = \sum_k \lambda(C_k)\), so the three conditions and the bounds below are
+computed exactly as on a rectangle. One rule differs: on these outlines the bounds on the
+raw plan decide alone, as the GEOS areas did before. An edge 2e-7 m off its line is
+accepted while the areas stay within `OVERLAP_M2` and `GAP_M2`, where a rectangle
+requires the identified tiling as well. Only outlines with an oblique edge keep GEOS.
 
 **What the identification erases.** The theorem is about the *identified* rectangles.
 Moving edges by less than \(\varepsilon = \) `SNAP_M` can hide up to \(\varepsilon\) times a

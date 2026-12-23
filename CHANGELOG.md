@@ -8,6 +8,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnement s
 
 ## [Non publie]
 
+### Added — exact proofs for minimum areas and rectilinear outlines
+
+- `certify.farkas.verify_infeasibility` accepts tangents of the minimum areas (`AreaTangent`), each rebuilt exactly from the regulation. `lmo.area_certificate` searches for them when the multipliers of the rows prove nothing. On 1,200 noisy plans, the 138 infeasible verdicts all verify, against 62 before. `Infeasible.area_tangents` carries them and `origins` names the rooms (`surface <id>`).
+- `certify.proof.rational_tiling` and `validate_plan` compute the areas exactly on any outline with horizontal and vertical edges (`certify._outline`), not only on rectangles. Tolerances and verdicts are unchanged; GEOS is kept for oblique edges.
+
+### Fixed — auxiliary problem of the Farkas certificate
+
+- The cuts were added twice, once hard and once relaxed, so the auxiliary problem did not relax them as documented. They are now added once, relaxed (`lmo.solver.phase_one`).
+
 ### Added — physical validation in the paper draft (§7.8)
 
 - `paper/draft/PAPER.template.md`: §7.8 "Physical validation", abstract, contributions, §8 and §9 updated with the 6.2 Radiance results; `PAPER.md` re-rendered. Five 6.2 claims in `bench._reconcile_phase6` (`_p62_optimisation`, `_p62_ranking`), recomputed from `results/p62_radiance/`, all `consistent`.

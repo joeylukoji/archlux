@@ -96,7 +96,7 @@ Norme \(\ell_\infty\) sur les quatre cotes, max sur les pièces de même `id` :
 
 `reference=None` rend \(0\).
 
-## Preuve rationnelle exacte du pavage (contours rectangulaires)
+## Preuve rationnelle exacte du pavage (contours rectilignes)
 
 Depuis le lot 1.5b, lorsque le contour est un rectangle \(C\) aligné sur les axes, les
 chevauchements et les jours ne sont plus décidés par des aires GEOS à tolérances, mais
@@ -119,8 +119,18 @@ pavent \(C\) à un ensemble négligeable près : ni jour, ni chevauchement.
 
 Quand des pièces se chevauchent, (iii) ne mesure plus la couverture ; le diagnostic des
 jours vient alors de GEOS, pour que le rapport reste complet (le plan est invalide dans
-tous les cas). Les contours non rectangulaires gardent les vérifications d'aire GEOS et
-leurs tolérances.
+tous les cas).
+
+**Contours non rectangulaires.** Un contour en L, en T ou en U, et tout polygone simple à
+côtés horizontaux et verticaux, est d'abord découpé en boîtes disjointes
+\(C = \bigcup_k C_k\) (`certify._outline`) : des bandes verticales entre sommets
+consécutifs, bornées deux à deux par les côtés horizontaux qui les traversent. On a alors
+\(\lambda(R_i \cap C) = \sum_k \lambda(R_i \cap C_k)\) et
+\(\lambda(C) = \sum_k \lambda(C_k)\) : les trois conditions et les bornes ci-dessous se
+calculent exactement comme sur un rectangle. Une règle diffère : sur ces contours, les
+bornes du plan brut décident seules, comme le faisaient les aires GEOS. Un bord décalé de
+2e-7 m est accepté tant que les aires restent sous `OVERLAP_M2` et `GAP_M2`, là où un
+rectangle exige aussi le pavage identifié. Seuls les contours à côté oblique gardent GEOS.
 
 **Ce que l'identification efface.** Le théorème porte sur les rectangles *identifiés*.
 Déplacer des bords de moins de \(\varepsilon = \) `SNAP_M` peut masquer jusqu'à
