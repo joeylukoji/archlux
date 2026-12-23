@@ -5,8 +5,11 @@ Split from :mod:`archlux.api` (tech-debt D1); import from there.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from archlux.certify.farkas import AreaTangent, verify_infeasibility
 from archlux.geom.graph import RelativeOrder
 from archlux.geom.polytope import (
     Polytope,
@@ -14,6 +17,7 @@ from archlux.geom.polytope import (
 from archlux.geom.rectilinear import (
     RectilinearRoom,
 )
+from archlux.lmo.area_certificate import area_certificate
 from archlux.lmo.solver import LPSolution
 from archlux.tolerances import SNAP_M
 from archlux.types import GeometricProof
@@ -57,6 +61,61 @@ def _active_origins(sol: LPSolution, poly: Polytope) -> tuple[str, ...]:
             if abs(float(weight)) > _DUAL_THRESHOLD
         ]
     return tuple(labels)
+
+
+def _area_origins(tangents: tuple[AreaTangent, ...]) -> tuple[str, ...]:
+    """Labels of the minimum areas a certificate uses, one per room.
+
+    Parameters
+    ----------
+    tangents
+        Area tangents of the certificate.
+
+    Returns
+    -------
+    tuple of str
+        ``"surface <room>"`` for each room with a non-zero weight, in order.
+    """
+    used = (t.room for t in tangents if t.weight > _DUAL_THRESHOLD)
+    return tuple(f"surface {room}" for room in dict.fromkeys(used))
+
+
+def _checked_certificate(
+    minima: Mapping[str, float], poly: Polytope, sol: LPSolution
+) -> tuple[LPSolution, tuple[AreaTangent, ...], bool | None]:
+    """The certificate of a refusal, checked exactly, with the minimum areas if needed.
+
+    The multipliers of the solver come first. When they prove nothing, the conflict may
+    need a minimum area, which is not a row of the polytope: a certificate that uses the
+    areas is searched for, and replaces the first one only if it verifies.
+
+    Parameters
+    ----------
+    minima
+        Minimum area of each room, by identifier.
+    poly
+        Polytope the refusal is about.
+    sol
+        Solver result of the refusal.
+
+    Returns
+    -------
+    tuple
+        The solver result with the certificate to report, the area tangents it uses, and
+        whether it verifies (``None`` without any certificate).
+    """
+    if sol.farkas_certificate is None:
+        return sol, (), None
+    if verify_infeasibility(poly, sol.farkas_certificate, sol.farkas_certificate_eq).verified:
+        return sol, (), True
+    found = area_certificate(poly, minima)
+    if found is None:
+        return sol, (), False
+    y, z, raw = found
+    tangents = tuple(AreaTangent(*tangent) for tangent in raw)
+    if not verify_infeasibility(poly, y, z, tangents=tangents, minima=minima).verified:
+        return sol, (), False
+    return replace(sol, farkas_certificate=y, farkas_certificate_eq=z), tangents, True
 
 
 def _only_a_gap(geometric_proof: GeometricProof, budget: float | None) -> bool:

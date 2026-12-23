@@ -147,6 +147,9 @@ class Infeasible(ArchluxError):
         exact proof **for this same order**: they, not the order, are the cause. Only
         the tiling grid and the budget are tested, each dropped alone: an empty tuple
         does not rule out the other restrictions, nor the two dropped together.
+    area_tangents : tuple
+        Minimum areas the certificate uses (:class:`archlux.certify.farkas.AreaTangent`),
+        empty when the rows of the polytope contradict each other without them.
 
     Notes
     -----
@@ -164,6 +167,7 @@ class Infeasible(ArchluxError):
         verified: bool | None = None,
         scope: tuple[str, ...] = (),
         relaxable: tuple[str, ...] = (),
+        area_tangents: tuple[object, ...] = (),
     ) -> None:
         """Retain the Farkas certificate and the origins in conflict.
 
@@ -179,12 +183,15 @@ class Infeasible(ArchluxError):
             Restrictions beyond the relative order.
         relaxable
             Restrictions whose removal makes this order admit a plan.
+        area_tangents
+            Minimum areas the certificate uses.
         """
         self.farkas_certificate = farkas_certificate
         self.origins = origins
         self.verified = verified
         self.scope = scope
         self.relaxable = relaxable
+        self.area_tangents = area_tangents
         detail = " ; ".join(origins) if origins else "no constraint identified"
         status = {
             True: " [certificate verified exactly]",

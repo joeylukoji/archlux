@@ -91,6 +91,23 @@ exact) : un certificat vérifié est donc une preuve même si le solveur a arron
 certificat bruité peut échouer à la vérification, jamais valider un système faisable.
 Sur le banc bruité, 88 certificats sur 89 sont vérifiés.
 
+**Surfaces minimales.** \(w h \ge a\) n'est pas une ligne de \(A\) : quand elle participe au
+conflit, les multiplicateurs des seules lignes ne prouvent rien. Le certificat peut alors
+ajouter des tangentes à l'hyperbole. Pour tout \(p > 0\) et tous \(w, h \ge 0\) tels que
+\(w h \ge a\),
+
+\[
+p\,w + \frac{a}{p}\,h \;\ge\; 2a .
+\]
+
+Le certificat nomme la pièce, \(p\) et un poids ; `verify_infeasibility` reconstruit
+\(a/p\) et \(2a\) en fractions exactes à partir du référentiel : un mauvais \(p\) affaiblit
+l'inégalité, sans jamais la rendre fausse. \(a\) est le minimum diminué de
+`AREA_PROOF_M2`, le déficit que la preuve du plan accepte. `lmo.area_certificate` cherche
+ces tangentes, seulement si le premier certificat n'est pas vérifié. Le minimum d'une
+pièce **fusionnée** intervient par les parts de ses sous-rectangles : la preuve vaut alors
+pour ces parts (`Infeasible.scope`).
+
 **Portée.** Le certificat prouve que le polytope de **cet ordre relatif** est vide. Un
 autre ordre pourrait admettre un plan valide : `Infeasible` et `is_feasible` le disent.
 

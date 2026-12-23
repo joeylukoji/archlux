@@ -25,7 +25,6 @@ from archlux._deprecation import renamed_parameters
 from archlux._log import event
 from archlux.arrays import FloatVector
 from archlux.certify.dual import translate_duals
-from archlux.certify.farkas import verify_infeasibility
 from archlux.certify.proof import verify_exactly
 from archlux.certify.validation import validate_plan
 from archlux.errors import GapNeedsTiling, Infeasible, InvariantViolation
@@ -75,6 +74,8 @@ from archlux.api._scope import (  # split, re-exported  # split, re-exported
     _DUAL_THRESHOLD as _DUAL_THRESHOLD,
     GRID_LABEL as GRID_LABEL,
     _active_origins as _active_origins,
+    _area_origins as _area_origins,
+    _checked_certificate as _checked_certificate,
     _only_a_gap as _only_a_gap,
     _scope as _scope,
     budget_label as budget_label,
@@ -156,6 +157,17 @@ class _Problem:
             )
             l1 = replace(l1, bounds=bounds)
         return geometric, l1
+
+    def minimum_areas(self) -> dict[str, float]:
+        """Minimum area of each room: its share if fused, else its type's.
+
+        Returns
+        -------
+        dict of str to float
+            Minimum area in square metres, by room identifier.
+        """
+        by_type = self.ctx.regulation.min_area
+        return {r.id: self.minima.get(r.id, by_type(r.type)) for r in self.plan.rooms}
 
     def solve(self, l1: Polytope) -> LPSolution:
         """Minimize the L1 displacement over ``l1``, with the area cuts.
@@ -325,11 +337,7 @@ def _refusal(problem: _Problem, poly_l1: Polytope, sol: LPSolution) -> Infeasibl
     Infeasible
         The exception with the certificate, its scope and its causes.
     """
-    check = (
-        verify_infeasibility(poly_l1, sol.farkas_certificate, sol.farkas_certificate_eq)
-        if sol.farkas_certificate is not None
-        else None
-    )
+    sol, tangents, verified = _checked_certificate(problem.minimum_areas(), poly_l1, sol)
     # The certificate is about this domain, not about the order alone (final review of
     # phase 1, C1): name every restriction, and test the ones legalize added.
     scope = _scope(problem.order, problem.merges, problem.grid is not None, problem.budget)
@@ -342,8 +350,9 @@ def _refusal(problem: _Problem, poly_l1: Polytope, sol: LPSolution) -> Infeasibl
         relaxable.append(budget_label(problem.budget))
     return Infeasible(
         farkas_certificate=sol.farkas_certificate,
-        origins=_active_origins(sol, poly_l1),
-        verified=None if check is None else check.verified,
+        origins=_active_origins(sol, poly_l1) + _area_origins(tangents),
+        verified=verified,
+        area_tangents=tangents,
         scope=scope,
         relaxable=tuple(relaxable),
     )

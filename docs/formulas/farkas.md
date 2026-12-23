@@ -89,6 +89,21 @@ in exact rational arithmetic (a float multiplier is an exact rational), so a ver
 certificate is a proof even if the solver rounded; a noisy one can fail to verify, never
 verify a feasible system. On the noisy benchmark, 88 of 89 certificates verify.
 
+**Minimum areas.** \(w h \ge a\) is not a row of \(A\): when it takes part in the conflict,
+multipliers of the rows alone prove nothing. The certificate may then add tangents of the
+hyperbola. For any \(p > 0\) and any \(w, h \ge 0\) with \(w h \ge a\),
+
+\[
+p\,w + \frac{a}{p}\,h \;\ge\; 2a .
+\]
+
+The certificate names the room, \(p\) and a weight; `verify_infeasibility` rebuilds
+\(a/p\) and \(2a\) as exact fractions from the regulation, so a wrong \(p\) weakens the
+inequality and never makes it false. \(a\) is the minimum less `AREA_PROOF_M2`, the deficit
+the plan proof accepts. `lmo.area_certificate` searches for these tangents, only when the
+first certificate does not verify. The minimum of a **fused** room enters through the
+shares of its sub-rectangles: the proof then holds for these shares (`Infeasible.scope`).
+
 **Scope.** The certificate proves that the polytope of **this relative order** is empty.
 Another order might admit a valid plan: `Infeasible` and `is_feasible` say so.
 

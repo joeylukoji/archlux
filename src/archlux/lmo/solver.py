@@ -349,6 +349,130 @@ def _is_feasible(poly: Polytope, cuts: list[Cut] | None) -> bool:
     return _status(solver.Solve()) == "optimal"
 
 
+@dataclass(frozen=True, slots=True)
+class PhaseOne:
+    """Optimum of the auxiliary problem that relaxes every row and every cut.
+
+    Attributes
+    ----------
+    y : numpy.ndarray
+        One multiplier per row of ``A``, non-negative up to solver noise.
+    z : numpy.ndarray
+        One multiplier per row of ``A_eq``, any sign.
+    cut_weights : numpy.ndarray
+        One multiplier per cut, non-negative up to solver noise.
+    x : numpy.ndarray
+        Point that violates the rows and the cuts the least, in total.
+    total : float
+        Sum of the slacks: positive when the rows and the cuts contradict each other.
+    """
+
+    y: FloatVector
+    z: FloatVector
+    cut_weights: FloatVector
+    x: FloatVector
+    total: float
+
+
+def _relaxed_cut(
+    solver: Any,  # noqa: ANN401 - an untyped OR-Tools model, no stubs
+    poly: Polytope,
+    variables: list[Any],
+    cut: Cut,
+) -> Any:  # noqa: ANN401
+    """Add a cut relaxed by a slack that the objective counts.
+
+    Cuts are relaxed the other way round from the rows of ``A``: they are written ``≥``.
+
+    Parameters
+    ----------
+    solver
+        GLOP model of the auxiliary problem.
+    poly
+        Polytope providing the columns.
+    variables
+        GLOP variables, in column order.
+    cut
+        Cut to add.
+
+    Returns
+    -------
+    Any
+        The OR-Tools constraint, whose dual is the multiplier of the cut.
+    """
+    slack = solver.NumVar(0.0, solver.infinity(), "")
+    constraint = solver.RowConstraint(cut.lower_bound, solver.infinity())
+    for name, coefficient in cut.coefficients:
+        constraint.SetCoefficient(variables[poly.index[name]], float(coefficient))
+    constraint.SetCoefficient(slack, 1.0)
+    solver.Objective().SetCoefficient(slack, 1.0)
+    return constraint
+
+
+def _relax_equalities(
+    solver: Any,  # noqa: ANN401 - an untyped OR-Tools model, no stubs
+    equalities: list[Any],
+) -> None:
+    """Relax each equality by two slacks, one per side, that the objective counts.
+
+    Parameters
+    ----------
+    solver
+        GLOP model of the auxiliary problem.
+    equalities
+        Its equality rows, modified in place.
+    """
+    objective = solver.Objective()
+    for rank, equality in enumerate(equalities):
+        above = solver.NumVar(0.0, solver.infinity(), f"eq_plus_{rank}")
+        below = solver.NumVar(0.0, solver.infinity(), f"eq_minus_{rank}")
+        equality.SetCoefficient(above, 1.0)
+        equality.SetCoefficient(below, -1.0)
+        objective.SetCoefficient(above, 1.0)
+        objective.SetCoefficient(below, 1.0)
+
+
+def phase_one(poly: Polytope, cuts: list[Cut] | None) -> PhaseOne | None:
+    """Minimise the total violation of the rows and of the cuts.
+
+    Parameters
+    ----------
+    poly
+        Polytope whose rows are relaxed; its variable bounds are kept.
+    cuts
+        Extra cut rows, relaxed too, or ``None``.
+
+    Returns
+    -------
+    PhaseOne or None
+        The optimum and its multipliers, or ``None`` when the solver finds none.
+    """
+    # Without the cuts: they are added below, relaxed. Built here, they would stay hard.
+    solver, variables, constraints = _build_model(poly, None)
+    objective = solver.Objective()
+
+    slacks = [solver.NumVar(0.0, solver.infinity(), f"ecart_{i}") for i in range(len(constraints))]
+    for constraint, gap in zip(constraints, slacks, strict=True):
+        constraint.SetCoefficient(gap, -1.0)
+        objective.SetCoefficient(gap, 1.0)
+
+    # Equality rows were created right after the rows of A (see _construire_modele).
+    n_rows = len(constraints)
+    equalities = solver.constraints()[n_rows : n_rows + poly.A_eq.shape[0]]
+    _relax_equalities(solver, equalities)
+    cut_rows = [_relaxed_cut(solver, poly, variables, cut) for cut in cuts or ()]
+    objective.SetMinimization()
+    if _status(solver.Solve()) != "optimal":
+        return None
+    return PhaseOne(
+        y=-np.array([c.dual_value() for c in constraints], dtype=float),
+        z=-np.array([c.dual_value() for c in equalities], dtype=float),
+        cut_weights=np.array([c.dual_value() for c in cut_rows], dtype=float),
+        x=np.array([v.solution_value() for v in variables], dtype=float),
+        total=float(objective.Value()),
+    )
+
+
 def _farkas_certificate(poly: Polytope, cuts: list[Cut] | None) -> tuple[FloatVector, FloatVector]:
     """Extract a proof of infeasibility through the **auxiliary problem**.
 
@@ -397,41 +521,13 @@ def _farkas_certificate(poly: Polytope, cuts: list[Cut] | None) -> tuple[FloatVe
     canonical form ``y ≥ 0``, the only one :mod:`archlux.certify.dual` can use without
     every reader having to know the backend's internal convention.
     """
-    solver, variables, constraints = _build_model(poly, cuts)
-    objective = solver.Objective()
-
-    slacks = [solver.NumVar(0.0, solver.infinity(), f"ecart_{i}") for i in range(len(constraints))]
-    for constraint, gap in zip(constraints, slacks, strict=True):
-        constraint.SetCoefficient(gap, -1.0)
-        objective.SetCoefficient(gap, 1.0)
-
-    # Equality rows were created right after the rows of A (see _construire_modele).
-    n_rows = len(constraints)
-    equalities = solver.constraints()[n_rows : n_rows + poly.A_eq.shape[0]]
-    for rank, equality in enumerate(equalities):
-        above = solver.NumVar(0.0, solver.infinity(), f"eq_plus_{rank}")
-        below = solver.NumVar(0.0, solver.infinity(), f"eq_minus_{rank}")
-        equality.SetCoefficient(above, 1.0)
-        equality.SetCoefficient(below, -1.0)
-        objective.SetCoefficient(above, 1.0)
-        objective.SetCoefficient(below, 1.0)
-
-    # Cuts are relaxed the other way round: they are written ``≥``.
-    for position, cut in enumerate(cuts or ()):
-        slack = solver.NumVar(0.0, solver.infinity(), f"ecart_coupe_{position}")
-        constraint = solver.RowConstraint(cut.lower_bound, solver.infinity())
-        for name, coefficient in cut.coefficients:
-            constraint.SetCoefficient(variables[poly.index[name]], float(coefficient))
-        constraint.SetCoefficient(slack, 1.0)
-        objective.SetCoefficient(slack, 1.0)
-
-    objective.SetMinimization()
-    if _status(solver.Solve()) != "optimal":
-        return np.zeros(len(constraints), dtype=float), np.zeros(len(equalities), dtype=float)
-    return (
-        -np.array([c.dual_value() for c in constraints], dtype=float),
-        -np.array([c.dual_value() for c in equalities], dtype=float),
-    )
+    phase = phase_one(poly, cuts)
+    if phase is None:
+        return (
+            np.zeros(poly.A.shape[0], dtype=float),
+            np.zeros(poly.A_eq.shape[0], dtype=float),
+        )
+    return phase.y, phase.z
 
 
 def _infeasible_solution(

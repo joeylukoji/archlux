@@ -16,6 +16,23 @@ arithmetic: a float multiplier is an exact rational, so the conclusion is rigoro
 if the solver rounded. A noisy certificate can fail to verify; it can never verify a
 feasible system.
 
+Minimum areas
+-------------
+``w h >= a`` is not a row of ``A``, so a conflict that needs a minimum area cannot be
+proved from the rows alone. The certificate may therefore also use tangents of the
+hyperbola. For any slope ``p > 0`` and any ``w, h >= 0`` with ``w h >= a``, the
+arithmetic-geometric mean inequality gives
+
+.. math::
+
+    p\,w + \frac{a}{p}\,h \;\ge\; 2\sqrt{p\,w \cdot \tfrac{a}{p}\,h} \;\ge\; 2a .
+
+The certificate only names the room, ``p`` and a weight. The other coefficient ``a / p``
+and the right-hand side ``2 a`` are rebuilt here as exact fractions from the minimum
+area, so no tangent has to be trusted: a wrong slope gives a weak inequality, never a
+false one. ``a`` is the minimum less ``AREA_PROOF_M2``, the deficit the plan proof
+accepts, so that no plan it would accept is excluded.
+
 Scope: the certificate proves infeasibility **of this polytope**, that is for the
 relative order read from the proposed plan. Another order might admit a valid plan.
 """
@@ -27,13 +44,36 @@ from fractions import Fraction
 from math import isfinite
 from typing import TYPE_CHECKING
 
+from archlux.tolerances import AREA_PROOF_M2
+
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
     from scipy.sparse import csr_matrix
 
     from archlux.arrays import FloatVector
     from archlux.geom.polytope import Polytope
 
-__all__ = ["FarkasCheck", "verify_infeasibility"]
+__all__ = ["AreaTangent", "FarkasCheck", "verify_infeasibility"]
+
+
+@dataclass(frozen=True, slots=True)
+class AreaTangent:
+    """One use of a minimum area in a certificate: ``p w + (a / p) h >= 2 a``.
+
+    Attributes
+    ----------
+    room : str
+        Room whose minimum area is used.
+    slope : float
+        Coefficient ``p`` of the width, in metres, strictly positive.
+    weight : float
+        Multiplier of the inequality; a negative one (solver noise) counts as zero.
+    """
+
+    room: str
+    slope: float
+    weight: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,8 +172,108 @@ def _lowest_over_box(poly: Polytope, r: list[Fraction]) -> Fraction | str:
     return lowest
 
 
-def verify_infeasibility(poly: Polytope, y: FloatVector, z: FloatVector | None) -> FarkasCheck:
+def _exact_tangent(
+    poly: Polytope, tangent: AreaTangent, minima: Mapping[str, float]
+) -> tuple[int, int, Fraction] | str:
+    """Columns and exact area of a tangent, or why it cannot be used.
+
+    Parameters
+    ----------
+    poly
+        Polytope providing the columns and their bounds.
+    tangent
+        Tangent named by the certificate.
+    minima
+        Minimum area of each room, by identifier.
+
+    Returns
+    -------
+    tuple or str
+        ``(width column, height column, area)``, or the reason of the refusal.
+    """
+    width, height = (poly.index.get(f"{tangent.room}.{side}") for side in ("w", "h"))
+    area = Fraction(float(minima.get(tangent.room, 0.0))) - Fraction(AREA_PROOF_M2)
+    if area <= 0 or tangent.slope <= 0 or width is None or height is None:
+        return f"no minimum area to use for {tangent.room}"
+    if poly.bounds[width][0] < 0 or poly.bounds[height][0] < 0:
+        return f"a dimension of {tangent.room} may be negative"
+    return width, height, area
+
+
+def _finite(y: FloatVector, z: FloatVector | None, tangents: Sequence[AreaTangent]) -> bool:
+    """Whether every number of the certificate is finite.
+
+    Parameters
+    ----------
+    y
+        Multipliers of ``A``.
+    z
+        Multipliers of ``A_eq``, or ``None``.
+    tangents
+        Area tangents.
+
+    Returns
+    -------
+    bool
+        ``True`` when no multiplier and no slope is infinite or undefined.
+    """
+    multipliers = [float(v) for v in y] + ([] if z is None else [float(v) for v in z])
+    multipliers += [v for tangent in tangents for v in (tangent.slope, tangent.weight)]
+    return all(isfinite(v) for v in multipliers)
+
+
+def _add_tangents(
+    poly: Polytope,
+    tangents: Sequence[AreaTangent],
+    minima: Mapping[str, float],
+    r: list[Fraction],
+    beta: Fraction,
+) -> Fraction | str:
+    """Add the area tangents, rebuilt exactly from the minima, to ``r`` and ``beta``.
+
+    Parameters
+    ----------
+    poly
+        Polytope providing the columns and their bounds.
+    tangents
+        Tangents named by the certificate.
+    minima
+        Minimum area of each room, by identifier.
+    r
+        Combination of the rows, updated in place.
+    beta
+        Running right-hand side.
+
+    Returns
+    -------
+    Fraction or str
+        The updated ``beta``, or why a tangent cannot be used.
+    """
+    for tangent in tangents:
+        weight, slope = Fraction(max(tangent.weight, 0.0)), Fraction(tangent.slope)
+        if weight == 0:
+            continue
+        exact = _exact_tangent(poly, tangent, minima)
+        if isinstance(exact, str):
+            return exact
+        width, height, area = exact
+        r[width] -= weight * slope
+        r[height] -= weight * area / slope
+        beta -= weight * 2 * area
+    return beta
+
+
+def verify_infeasibility(
+    poly: Polytope,
+    y: FloatVector,
+    z: FloatVector | None,
+    *,
+    tangents: Sequence[AreaTangent] = (),
+    minima: Mapping[str, float] | None = None,
+) -> FarkasCheck:
     """Check exactly that ``(y, z)`` proves ``poly`` empty.
+
+    With ``tangents``, the claim is that no point of ``poly`` meets the areas ``minima``.
 
     Parameters
     ----------
@@ -144,19 +284,28 @@ def verify_infeasibility(poly: Polytope, y: FloatVector, z: FloatVector | None) 
         zero, which keeps the combination valid.
     z : numpy.ndarray or None
         One multiplier per row of ``A_eq``, any sign; ``None`` means none.
+    tangents : sequence of AreaTangent, optional
+        Uses of the minimum areas, each rebuilt exactly before being added.
+    minima : mapping of str to float, optional
+        Minimum area of each room, in square metres. Taken from the regulation, never
+        from the certificate.
 
     Returns
     -------
     FarkasCheck
         ``verified`` is True only if the proof holds in exact arithmetic.
     """
-    multipliers = [float(v) for v in y] + ([] if z is None else [float(v) for v in z])
-    if not all(isfinite(v) for v in multipliers):
+    if not _finite(y, z, tangents):
         return FarkasCheck(False, float("nan"), "non-finite multiplier")
     r = [Fraction(0)] * len(poly.index)
     beta = _accumulate(poly.A.tocsr(), poly.b, y, r, Fraction(0), clip_negative=True)
     if z is not None and poly.A_eq.shape[0]:
         beta = _accumulate(poly.A_eq.tocsr(), poly.b_eq, z, r, beta, clip_negative=False)
+
+    with_areas = _add_tangents(poly, tangents, minima or {}, r, beta)
+    if isinstance(with_areas, str):
+        return FarkasCheck(False, float("nan"), with_areas)
+    beta = with_areas
 
     lowest = _lowest_over_box(poly, r)
     if isinstance(lowest, str):
